@@ -1,0 +1,43 @@
+@model AmazonButtonModel
+
+@* Buy on Amazon — theme-agnostic button, relocated right after the PayPal container by script *@
+<div id="tk-amazon-btn-wrap" class="tk-amazon-btn-wrap" style="margin:12px 0">
+    <a id="tk-amazon-btn"
+       href="@Model.Url"
+       class="tk-amazon-btn"
+       style="display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 30px;min-height:48px;font-size:15px;font-weight:700;line-height:1;letter-spacing:.01em;text-decoration:none;cursor:pointer;border:0;box-sizing:border-box;background:@Model.BackgroundColor;color:@Model.TextColor;border-radius:@Model.BorderRadius px;"
+       @(Model.OpenInNewTab ? "target=\"_blank\" rel=\"noopener noreferrer\"" : null)>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex:0 0 auto">
+            <path d="M3 6h18l-2 12H5L3 6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M9 10v4M15 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="9" cy="20" r="1.6" fill="currentColor"/>
+            <circle cx="17" cy="20" r="1.6" fill="currentColor"/>
+        </svg>
+        <span>@Model.Text</span>
+    </a>
+</div>
+
+<script asp-location="Footer">
+(function () {
+    var place = function () {
+        var wrap = document.getElementById('tk-amazon-btn-wrap');
+        if (!wrap) return;
+        // move directly after the PayPal button container (Payments.PayPalCommerce)
+        var paypal = document.querySelector('[id^="paypal-button-container"]');
+        if (paypal && paypal.parentNode && paypal.nextSibling !== wrap) {
+            paypal.parentNode.insertBefore(wrap, paypal.nextSibling);
+        }
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { setTimeout(place, 300); });
+    } else {
+        setTimeout(place, 300);
+    }
+    // PayPal renders async — retry a couple of times
+    var tries = 0;
+    var timer = setInterval(function () {
+        place();
+        if (++tries > 6) clearInterval(timer);
+    }, 700);
+})();
+</script>

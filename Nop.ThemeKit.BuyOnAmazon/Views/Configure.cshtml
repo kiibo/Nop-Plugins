@@ -1,0 +1,210 @@
+@model ConfigurationModel
+
+@{
+    Layout = "_ConfigurePlugin";
+}
+
+@* ===== 1. Amazon Buy Button Settings (own form) ===== *@
+<form asp-controller="BuyOnAmazonConfig" asp-action="Configure" method="post" id="tk-amazon-settings-form">
+    <section class="content">
+        <div class="container-fluid">
+            <div class="card card-default">
+                <div class="card-header">
+                    <i class="fas fa-cog"></i>
+                    Amazon Buy Button Settings
+                </div>
+                <div class="card-body">
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="Enabled" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="Enabled" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="ButtonText" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="ButtonText" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="ButtonBackgroundColor" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9">
+                            <input asp-for="ButtonBackgroundColor" class="form-control" style="max-width:180px" />
+                            <div class="tk-amazon-presets" style="margin-top:10px">
+                                @foreach (var preset in new[] { "#FF9900", "#FFD814", "#111111", "#232F3E", "#008577", "#B12704", "#4AB3F4", "#6d28d9" })
+                                {
+                                    <button type="button" class="tk-amazon-preset" data-target="ButtonBackgroundColor" data-color="@preset"
+                                            style="width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ddd;background:@preset;cursor:pointer;margin-right:6px"></button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="ButtonTextColor" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9">
+                            <input asp-for="ButtonTextColor" class="form-control" style="max-width:180px" />
+                            <div class="tk-amazon-presets" style="margin-top:10px">
+                                @foreach (var preset in new[] { "#111111", "#FFFFFF", "#232F3E", "#FF9900" })
+                                {
+                                    <button type="button" class="tk-amazon-preset" data-target="ButtonTextColor" data-color="@preset"
+                                            style="width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ddd;background:@preset;cursor:pointer;margin-right:6px"></button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="BorderRadius" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><input asp-for="BorderRadius" class="form-control" style="max-width:120px" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="OpenInNewTab" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="OpenInNewTab" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="ShowOnAllProducts" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="ShowOnAllProducts" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="GlobalLinkUrl" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9">
+                            <input asp-for="GlobalLinkUrl" class="form-control" style="max-width:640px"
+                                   placeholder="https://www.amazon.com/stores/YOURSTORE/..." />
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><label class="col-form-label">Preview</label></div>
+                        <div class="col-md-9">
+                            <div id="tk-amazon-preview"
+                                 style="display:inline-flex;align-items:center;gap:10px;padding:14px 30px;min-height:48px;font-size:15px;font-weight:700;line-height:1;border-radius:@Model.BorderRadius px;">
+                                <span id="tk-amazon-preview-text">@Model.ButtonText</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="far fa-floppy-disk"></i>
+                        @T("Admin.Common.Save").Text
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</form>
+
+@* ===== 2. Individual product links (standalone row forms — never nested) ===== *@
+<section class="content">
+    <div class="container-fluid">
+        <div class="card card-default">
+            <div class="card-header">
+                <i class="fas fa-link"></i>
+                Individual product links
+                <div title="Per-product Amazon links. Individual links override the global link. A link is also editable on the product edit page (Buy on Amazon panel)." data-toggle="tooltip" class="ico-help"><i class="fas fa-circle-question"></i></div>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Products with an individual Amazon link. The link is used on that product's button and takes priority over the Global link URL.
+                    Products appear here automatically when you save a link on the product edit page
+                    (<em>Catalog → Products → Edit → Buy on Amazon panel</em>).
+                </p>
+
+                @if (Model.Links.Count == 0)
+                {
+                    <p><em>No individual links yet.</em></p>
+                }
+                else
+                {
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th style="width:80px">Image</th>
+                                <th>Product name</th>
+                                <th style="width:42%">Buy on Amazon link</th>
+                                <th style="width:130px">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var link in Model.Links)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(link.PictureUrl))
+                                        {
+                                            <img src="@link.PictureUrl" alt="@link.ProductName" style="width:56px;height:56px;object-fit:contain;border:1px solid #eee;border-radius:6px" />
+                                        }
+                                        else
+                                        {
+                                            <div style="width:56px;height:56px;background:#f3f3f3;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#aaa">n/a</div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("Edit", "Product", new { id = link.ProductId })" target="_blank">@link.ProductName</a>
+                                    </td>
+                                    <td>
+                                        <form asp-controller="BuyOnAmazonConfig" asp-action="UpdateLink" method="post" style="display:flex;gap:8px">
+                                            <input type="hidden" name="productId" value="@link.ProductId" />
+                                            <input type="text" name="url" value="@link.Url" class="form-control"
+                                                   placeholder="https://www.amazon.com/dp/XXXXXXXXXX" />
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">@T("Admin.Common.Save").Text</button>
+                                        </form>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("DeleteLink", new { productId = link.ProductId })"
+                                           class="btn btn-sm btn-outline-danger"
+                                           onclick="return confirm('Remove this link? The button will use the global fallback (or hide) for this product.');">Remove</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    (function () {
+        var bg = document.getElementById('@Html.IdFor(m => m.ButtonBackgroundColor)');
+        var fg = document.getElementById('@Html.IdFor(m => m.ButtonTextColor)');
+        var txt = document.getElementById('@Html.IdFor(m => m.ButtonText)');
+        var rad = document.getElementById('@Html.IdFor(m => m.BorderRadius)');
+        var preview = document.getElementById('tk-amazon-preview');
+        var previewText = document.getElementById('tk-amazon-preview-text');
+        var sync = function () {
+            preview.style.background = bg.value;
+            preview.style.color = fg.value;
+            preview.style.borderRadius = (rad.value || 999) + 'px';
+            previewText.textContent = txt.value || 'Buy on Amazon';
+        };
+        [bg, fg, txt, rad].forEach(function (el) { el.addEventListener('input', sync); });
+        document.querySelectorAll('.tk-amazon-preset').forEach(function (b) {
+            b.addEventListener('click', function () {
+                var target = b.getAttribute('data-target') === 'ButtonTextColor' ? fg : bg;
+                target.value = b.getAttribute('data-color');
+                sync();
+            });
+        });
+        sync();
+    })();
+</script>

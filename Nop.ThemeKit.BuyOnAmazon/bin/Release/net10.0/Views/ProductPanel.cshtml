@@ -1,0 +1,36 @@
+@model Nop.Plugin.ThemeKit.BuyOnAmazon.Components.ProductAmazonPanelModel
+
+<div class="card card-default" style="margin-top:16px">
+    <div class="card-header">
+        <i class="fas fa-shopping-cart"></i>
+        Buy on Amazon
+    </div>
+    <div class="card-body">
+        <div class="form-group row">
+            <div class="col-md-3">
+                <label class="control-label">Amazon redirect URL</label>
+            </div>
+            <div class="col-md-9">
+                @if (Model.ProductId <= 0)
+                {
+                    <input type="text" name="@Nop.Plugin.ThemeKit.BuyOnAmazon.BuyOnAmazonDefaults.AmazonUrlField"
+                           class="form-control" placeholder="https://www.amazon.com/dp/XXXXXXXXXX"
+                           value="@Model.Url" disabled />
+                    <span class="form-text text-muted">Save the product first, then enter the Amazon link here.</span>
+                }
+                else
+                {
+                    <input type="text" name="@Nop.Plugin.ThemeKit.BuyOnAmazon.BuyOnAmazonDefaults.AmazonUrlField"
+                           class="form-control" style="max-width:640px"
+                           placeholder="https://www.amazon.com/dp/XXXXXXXXXX"
+                           value="@Model.Url" />
+                    <span class="form-text text-muted">
+                        Per-product link shown on the "Buy on Amazon" button (after the PayPal button).
+                        <strong>Leave empty to hide the button for this product.</strong>
+                        Button text and colours are configured under Plugins → ThemeKit buy on Amazon.
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+</div>

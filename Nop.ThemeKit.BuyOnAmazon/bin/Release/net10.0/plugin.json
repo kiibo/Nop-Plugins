@@ -1,0 +1,11 @@
+{
+  "Group": "ThemeKit",
+  "FriendlyName": "ThemeKit buy on Amazon",
+  "SystemName": "ThemeKit.BuyOnAmazon",
+  "Version": "5.00.4",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "NopThemeCollection500",
+  "DisplayOrder": 6,
+  "FileName": "Nop.ThemeKit.BuyOnAmazon.dll",
+  "Description": "Adds a customizable 'Buy on Amazon' button to product details pages, right after the PayPal button. Per-product redirect URL, custom button text and colors, hidden when no link is set."
+}

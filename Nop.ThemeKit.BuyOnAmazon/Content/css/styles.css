@@ -1,0 +1,32 @@
+/* ThemeKit.BuyOnAmazon — minimal styles (the button itself is inline-styled
+   so it looks right in any theme). */
+.tk-amazon-btn-wrap { display: block; }
+.tk-amazon-btn {
+    transition: filter 0.15s ease, transform 0.15s ease;
+}
+.tk-amazon-btn:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+
+/* blue question-mark hint badge (native title tooltip) */
+.tk-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #2196f3;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: help;
+    vertical-align: middle;
+    margin-left: 6px;
+    user-select: none;
+}
+.tk-hint:hover {
+    background: #1769aa;
+}
