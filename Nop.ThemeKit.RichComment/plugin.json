@@ -1,0 +1,11 @@
+{
+  "Group": "ThemeKit",
+  "FriendlyName": "ThemeKit Rich Comment",
+  "SystemName": "ThemeKit.RichComment",
+  "Version": "5.00.1",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "NopThemeCollection500",
+  "DisplayOrder": 8,
+  "FileName": "Nop.ThemeKit.RichComment.dll",
+  "Description": "Rich comments with pictures. Adds image upload (with live preview) to product reviews and blog comments, displays the pictures inside the comment itself, and keeps the native comment flow untouched. Includes moderation and configurable limits."
+}
