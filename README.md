@@ -4,6 +4,7 @@ nopCommerce **5.00** 插件集合（ThemeKit 系列） · Nopcommerce plugins fo
 
 | 插件 | 版本 | 一句话说明 |
 |---|---|---|
+| [Nop.ThemeKit.RichComment](Nop.ThemeKit.RichComment) | 5.00.1 | 富评论（带图评论）：商品评论 / 博客评论支持图片上传与带图显示，零侵入原生评论流程 |
 | [Nop.ThemeKit.LlmsTxt](Nop.ThemeKit.LlmsTxt) | 5.00.1 | 生成 `/llms.txt` 与 `/llms-full.txt`，页脚加入 AI 可读站点信息链接，方便 AI Agent 获取网站信息 |
 | [Nop.ThemeKit.BuyOnAmazon](Nop.ThemeKit.BuyOnAmazon) | 5.00.4 | 商品详情页 "Buy on Amazon" 跳转按钮，支持逐商品链接与全局兜底，外观可自定义 |
 
@@ -51,6 +52,23 @@ ThemeKit.LlmsTxt/            ← 根目录（= SystemName）
 把 `bin/Release/net10.0/` 输出复制到站点 `Plugins/<SystemName>/` 目录（如 `Plugins/ThemeKit.LlmsTxt/`），重启站点，再在后台安装。
 
 > 部署时无需包含 `Nop.Core.dll` / `Nop.Services.dll` 等框架程序集（站点自带；重复携带会触发插件冲突检测），也无需 `*.pdb`。
+
+---
+
+## Nop.ThemeKit.RichComment — 富评论（带图评论）
+
+在原生**商品评论**与**博客评论**基础上增加图片上传（即时预览、逐张删除）与带图显示，完全不侵入原生评论提交流程。
+
+### 功能
+
+- **图片上传**：评论表单旁"＋ 添加图片"，多选上传、缩略图预览、逐张删除，扩展名/大小/数量可配置
+- **带图显示**：图片网格渲染在评论内容下方（点开看大图）
+- **零侵入**：图片 AJAX 暂存，提交评论时由事件消费者自动挂接（`EntityInsertedEvent<ProductReview/BlogComment>`）
+- **原生图片管线**：图片存 nopCommerce `Picture` 表（`IPictureService`），缩略图自动处理
+- **审核可控**：自动通过 / 人工审核（后台列表：通过、隐藏、删除）
+- **自动清理**：暂存超过 24 小时未提交的图片自动清除
+
+详见 [Nop.ThemeKit.RichComment/README.md](Nop.ThemeKit.RichComment/README.md)。
 
 ---
 
@@ -126,9 +144,10 @@ ThemeKit.LlmsTxt/            ← 根目录（= SystemName）
 
 ```
 Nop-Plugins/
-├── Nop.ThemeKit.LlmsTxt/        # 插件源码（csproj + plugin.json + 源码 + Views + logo）
-├── Nop.ThemeKit.BuyOnAmazon/    # 插件源码（同上）
-├── LICENSE                      # MIT
+├── Nop.ThemeKit.RichComment/        # 插件源码（csproj + plugin.json + 源码 + Views + logo）
+├── Nop.ThemeKit.LlmsTxt/            # 插件源码（同上）
+├── Nop.ThemeKit.BuyOnAmazon/        # 插件源码（同上）
+├── LICENSE                          # MIT
 └── README.md
 ```
 
