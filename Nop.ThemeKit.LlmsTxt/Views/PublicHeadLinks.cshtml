@@ -1,0 +1,5 @@
+@model FooterLinksModel
+
+@* AI crawler discovery: llmstxt.org-style alternate links in <head> *@
+<link rel="alternate" type="text/plain" title="llms.txt — AI-readable site info" href="@Model.LlmsUrl" />
+<link rel="alternate" type="text/plain" title="llms-full.txt — full AI-readable site content" href="@Model.LlmsFullUrl" />

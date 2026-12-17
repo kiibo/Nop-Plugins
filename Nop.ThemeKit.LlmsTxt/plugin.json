@@ -1,0 +1,11 @@
+{
+  "Group": "ThemeKit",
+  "FriendlyName": "ThemeKit AI Info (llms.txt)",
+  "SystemName": "ThemeKit.LlmsTxt",
+  "Version": "5.00.1",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "NopThemeCollection500",
+  "DisplayOrder": 7,
+  "FileName": "Nop.ThemeKit.LlmsTxt.dll",
+  "Description": "Generates /llms.txt and /llms-full.txt from your store content (pages, categories, brands, products, blog) so AI agents can easily read your site, and adds matching links to the storefront footer. Existing content is included automatically and new or edited content is picked up on the next request."
+}

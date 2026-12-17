@@ -1,0 +1,9 @@
+@model FooterLinksModel
+
+@* llms.txt / llms-full.txt — AI-readable site info links (theme-agnostic, inline styles) *@
+<div class="tk-llms-footer" style="margin:8px 0;font-size:12px;line-height:1.8;opacity:.85">
+    <span class="tk-llms-label">@Model.Label:</span>
+    <a href="@Model.LlmsUrl" class="tk-llms-link" style="margin:0 4px;text-decoration:underline">llms.txt</a>
+    <span aria-hidden="true">·</span>
+    <a href="@Model.LlmsFullUrl" class="tk-llms-link" style="margin:0 4px;text-decoration:underline">llms-full.txt</a>
+</div>

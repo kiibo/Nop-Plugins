@@ -1,0 +1,157 @@
+@model ConfigurationModel
+
+@{
+    Layout = "_ConfigurePlugin";
+}
+
+<form asp-controller="LlmsTxtConfig" asp-action="Configure" method="post" id="tk-llms-settings-form">
+    <section class="content">
+        <div class="container-fluid">
+            <div class="card card-default">
+                <div class="card-header">
+                    <i class="fas fa-robot"></i>
+                    llms.txt / llms-full.txt Settings
+                </div>
+                <div class="card-body">
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="Enabled" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="Enabled" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="ShowFooterLinks" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="ShowFooterLinks" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="FooterLinkText" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="FooterLinkText" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="ShowHeadLinks" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="ShowHeadLinks" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="SiteSummary" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-textarea asp-for="SiteSummary" /></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-default">
+                <div class="card-header">
+                    <i class="fas fa-list"></i>
+                    Content Sections
+                </div>
+                <div class="card-body">
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="IncludePages" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="IncludePages" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="IncludeCategories" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="IncludeCategories" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="IncludeBrands" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="IncludeBrands" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="IncludeProducts" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="IncludeProducts" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="IncludeBlogPosts" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="IncludeBlogPosts" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="MaxItemsPerSection" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="MaxItemsPerSection" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="SummaryLength" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="SummaryLength" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="CacheMinutes" asp-display-hint="true" />
+                        </div>
+                        <div class="col-md-9"><nop-editor asp-for="CacheMinutes" /></div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</form>
+
+<form asp-controller="LlmsTxtConfig" asp-action="Regenerate" method="post">
+    <section class="content">
+        <div class="container-fluid">
+            <div class="card card-default">
+                <div class="card-header">
+                    <i class="fas fa-sync-alt"></i>
+                    Current Output
+                </div>
+                <div class="card-body">
+                    <p>
+                        The files below are generated from the live store content. Adding or editing
+                        products, categories, brands, content pages or blog posts refreshes them automatically.
+                    </p>
+                    <div class="form-group">
+                        <label><b>/llms.txt</b> — <a href="/@LlmsTxtDefaults.LlmsFileName" target="_blank">open</a></label>
+                        <textarea class="form-control" rows="12" readonly style="font-family:monospace;font-size:12px">@Model.LlmsPreview</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label><b>/llms-full.txt</b> — <a href="/@LlmsTxtDefaults.LlmsFullFileName" target="_blank">open</a></label>
+                        <textarea class="form-control" rows="12" readonly style="font-family:monospace;font-size:12px">@Model.LlmsFullPreview</textarea>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-secondary">
+                        <i class="fas fa-sync-alt"></i>
+                        Rebuild now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</form>
