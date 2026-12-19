@@ -1,0 +1,11 @@
+{
+  "Group": "ThemeKit",
+  "FriendlyName": "ThemeKit Rich Blog Comments",
+  "SystemName": "ThemeKit.RichBlogComments",
+  "Version": "5.00.1",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "NopThemeCollection500",
+  "DisplayOrder": 9,
+  "FileName": "Nop.ThemeKit.RichBlogComments.dll",
+  "Description": "Blog comments with pictures. Adds image upload (with live preview) to the blog comment form, shows the pictures inside each blog comment, and adds an image column to the admin Blog comments list for easy comment+picture moderation."
+}

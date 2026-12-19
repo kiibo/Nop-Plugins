@@ -1,0 +1,239 @@
+@model AdminImagesColumnModel
+@using System.Text.Json
+
+@* Adds an "images" column to the admin Blog comments grid (DataTables #comments-grid).
+   Rendered through the native admin_blog_comment_list_buttons widget zone, so no
+   native view is modified: the column is added right after the "Comment" column and
+   the pictures of the visible rows are loaded with one AJAX call per grid draw. *@
+
+<script>
+    (function () {
+        'use strict';
+
+        var cfg = {
+            tableId: 'comments-grid',
+            picturesUrl: @Html.Raw(JsonSerializer.Serialize(Model.PicturesUrl)),
+            imagesTitle: @Html.Raw(JsonSerializer.Serialize(Model.ImagesTitle)),
+            pendingTitle: @Html.Raw(JsonSerializer.Serialize(Model.PendingTitle))
+        };
+
+        // ---------- shared: fill the picture cells of the current page ----------
+        var fillTimer = null;
+        var inFlight = {};
+
+        function scheduleFill() {
+            if (fillTimer) return;
+            fillTimer = window.setTimeout(function () { fillTimer = null; fill(); }, 50);
+        }
+
+        function unloadedCells() {
+            return document.querySelectorAll('#' + cfg.tableId + ' .tk-rbc-imgs:not([data-tk-loaded])');
+        }
+
+        function fill() {
+            var cells = unloadedCells();
+            if (!cells.length) return;
+
+            var ids = [];
+            for (var i = 0; i < cells.length; i++) {
+                var id = cells[i].getAttribute('data-commentid');
+                if (!id) {
+                    cells[i].setAttribute('data-tk-loaded', '1');
+                    continue;
+                }
+                if (!inFlight[id] && ids.indexOf(id) < 0) ids.push(id);
+            }
+            if (!ids.length) return;
+
+            for (i = 0; i < ids.length; i++) inFlight[ids[i]] = true;
+
+            fetch(cfg.picturesUrl + '?ids=' + encodeURIComponent(ids.join(',')), {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' }
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    var map = (res && res.pictures) || {};
+                    var list = unloadedCells();
+                    for (var j = 0; j < list.length; j++) {
+                        var id = list[j].getAttribute('data-commentid');
+                        if (id && ids.indexOf(id) < 0) continue;
+                        renderCell(list[j], id ? (map[id] || []) : []);
+                    }
+                })
+                .catch(function () {
+                    var list = unloadedCells();
+                    for (var j = 0; j < list.length; j++) list[j].setAttribute('data-tk-loaded', '1');
+                })
+                .then(function () {
+                    for (var k = 0; k < ids.length; k++) delete inFlight[ids[k]];
+                    scheduleFill();
+                });
+        }
+
+        function renderCell(cell, list) {
+            cell.setAttribute('data-tk-loaded', '1');
+            if (!list.length) {
+                cell.innerHTML = '<span style="opacity:.4;font-size:12px">—</span>';
+                return;
+            }
+
+            var html = '';
+            for (var i = 0; i < list.length; i++) {
+                var p = list[i];
+                var style = 'width:44px;height:44px;object-fit:cover;display:block;border:1px solid rgba(0,0,0,.15);border-radius:3px';
+                if (!p.approved) style += ';opacity:.45';
+                html += '<a href="' + esc(p.fullUrl) + '" target="_blank" rel="noopener noreferrer" title="' +
+                    (p.approved ? '' : esc(cfg.pendingTitle)) + '" style="display:inline-block;margin:2px;vertical-align:top;line-height:0">' +
+                    '<img src="' + esc(p.thumbUrl) + '" alt="" loading="lazy" style="' + style + '" /></a>';
+            }
+            cell.innerHTML = html;
+        }
+
+        function esc(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '\u0026')
+                .replace(/</g, '\u003c')
+                .replace(/>/g, '\u003e')
+                .replace(/"/g, '\u0022')
+                .replace(/'/g, '\u0027');
+        }
+
+        // ---------- path 1: extend the native DataTables definition ----------
+        function extendOptions(options) {
+            var cols = options.columns;
+            if (!cols || !cols.length) return;
+
+            var index = -1, i;
+            for (i = 0; i < cols.length; i++) {
+                if (cols[i] && cols[i].data === 'Comment') { index = i; break; }
+            }
+            if (index < 0) {
+                for (i = 0; i < cols.length; i++) {
+                    if (cols[i] && cols[i].data === 'IsApproved') { index = i - 1; break; }
+                }
+            }
+            if (index < 0) index = cols.length - 1;
+            if (index < 0) index = 0;
+
+            cols.splice(index + 1, 0, {
+                title: cfg.imagesTitle,
+                data: 'Id',
+                width: '150',
+                orderable: false,
+                searchable: false,
+                className: 'tk-rbc-imgcol',
+                render: function (data, type, row) {
+                    if (type !== 'display') return '';
+                    var id = data || (row && row.Id) || 0;
+                    return '<div class="tk-rbc-imgs" data-commentid="' + esc(id) + '"></div>';
+                }
+            });
+
+            var drawCallback = options.drawCallback;
+            options.drawCallback = function () {
+                try { if (typeof drawCallback === 'function') drawCallback.apply(this, arguments); } catch (e) { }
+                scheduleFill();
+            };
+        }
+
+        function patchGrid() {
+            if (!window.jQuery || !window.jQuery.fn) return false;
+
+            var jq = window.jQuery;
+            var patched = false;
+            var names = ['DataTable', 'dataTable'];
+            for (var i = 0; i < names.length; i++) {
+                var original = jq.fn[names[i]];
+                if (typeof original !== 'function') continue;
+                patched = true;
+                if (original.tkRbcPatched) continue;
+                original.tkRbcPatched = true;
+                jq.fn[names[i]] = (function (fn) {
+                    return function (options) {
+                        try {
+                            if (options && typeof options === 'object' && this && this.length && this[0].id === cfg.tableId && !this[0].tkRbcExtended) {
+                                this[0].tkRbcExtended = true;
+                                extendOptions(options);
+                            }
+                        } catch (e) { }
+                        return fn.apply(this, arguments);
+                    };
+                })(original);
+            }
+            return patched;
+        }
+
+        // ---------- path 2: DOM fallback (grid created without the patch) ----------
+        function ensureDomColumn() {
+            var table = document.getElementById(cfg.tableId);
+            if (!table || table.tkRbcExtended) return;
+
+            var body = table.querySelector('tbody');
+            var row = body && body.querySelector('tr');
+            if (!row) return;
+
+            var cells = row.querySelectorAll('td');
+            var commentIndex = -1;
+            for (var i = 0; i < cells.length; i++) {
+                if (cells[i].getAttribute('data-columnname') === 'Comment') { commentIndex = i; break; }
+            }
+            if (commentIndex < 0) return;
+
+            var headerRow = table.querySelector('thead tr');
+            if (headerRow && !headerRow.querySelector('th.tk-rbc-imgcol')) {
+                var th = document.createElement('th');
+                th.className = 'tk-rbc-imgcol';
+                th.style.cursor = 'default';
+                th.textContent = cfg.imagesTitle;
+                headerRow.insertBefore(th, headerRow.children[commentIndex + 1] || null);
+            }
+
+            var rows = table.querySelectorAll('tbody tr');
+            for (i = 0; i < rows.length; i++) {
+                var tr = rows[i];
+                if (tr.querySelector('td.tk-rbc-imgcol')) continue;
+
+                var tds = tr.querySelectorAll('td');
+                var anchor = null;
+                for (var j = 0; j < tds.length; j++) {
+                    if (tds[j].getAttribute('data-columnname') === 'Comment') { anchor = tds[j + 1] || null; break; }
+                }
+
+                var checkbox = tr.querySelector('input[type=checkbox][value]');
+                var id = checkbox ? checkbox.getAttribute('value') : '';
+
+                var td = document.createElement('td');
+                td.className = 'tk-rbc-imgcol';
+                td.innerHTML = '<div class="tk-rbc-imgs" data-commentid="' + esc(id) + '"></div>';
+                tr.insertBefore(td, anchor);
+            }
+
+            scheduleFill();
+        }
+
+        // ---------- start ----------
+        if (!patchGrid()) return;
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () { ensureDomColumn(); scheduleFill(); });
+        } else {
+            ensureDomColumn();
+            scheduleFill();
+        }
+
+        if (window.MutationObserver) {
+            var observer = new window.MutationObserver(function () {
+                ensureDomColumn();
+                scheduleFill();
+            });
+            var startObserve = function () {
+                var table = document.getElementById(cfg.tableId);
+                if (table) observer.observe(table, { childList: true, subtree: true });
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startObserve);
+            else startObserve();
+        }
+    })();
+</script>
