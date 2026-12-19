@@ -6,6 +6,7 @@ nopCommerce **5.00** 插件集合（ThemeKit 系列） · Nopcommerce plugins fo
 |---|---|---|
 | [Nop.ThemeKit.RichComment](Nop.ThemeKit.RichComment) | 5.00.1 | 富评论（带图评论）：商品评论 / 博客评论支持图片上传与带图显示，零侵入原生评论流程 |
 | [Nop.ThemeKit.RichBlogComments](Nop.ThemeKit.RichBlogComments) | 5.00.1 | 博客带图评论：博客评论图片上传 + 带图显示，后台 Blog comments 列表新增"图片"列方便审核 |
+| [Nop.ThemeKit.RichProductReview](Nop.ThemeKit.RichProductReview) | 5.00.1 | 商品带图评论：商品评论图片上传 + 带图显示，后台 Product reviews 列表新增"图片"列方便审核 |
 | [Nop.ThemeKit.LlmsTxt](Nop.ThemeKit.LlmsTxt) | 5.00.1 | 生成 `/llms.txt` 与 `/llms-full.txt`，页脚加入 AI 可读站点信息链接，方便 AI Agent 获取网站信息 |
 | [Nop.ThemeKit.BuyOnAmazon](Nop.ThemeKit.BuyOnAmazon) | 5.00.4 | 商品详情页 "Buy on Amazon" 跳转按钮，支持逐商品链接与全局兜底，外观可自定义 |
 
@@ -88,6 +89,20 @@ ThemeKit.LlmsTxt/            ← 根目录（= SystemName）
 
 ---
 
+## Nop.ThemeKit.RichProductReview — 商品带图评论（含后台图片列）
+
+商品页评论模块的带图评论：评论表单**图片上传**（即时预览、逐张删除）、评论内**显示图片**，并在后台 **Content management → Catalog → Product reviews** 列表里自动新增 **Images** 列（缩略图直接落在评论行内），审核更直观。
+
+- **零侵入**：图片 AJAX 暂存，提交评论时事件消费者自动挂接（`EntityInsertedEvent<ProductReview>`）；后台列表通过原生 widget 区块 `admin_product_review_list_buttons` 注入，不改任何 nopCommerce 原生视图
+- **图片列**：未过审图片半透明（悬停提示）、点开大图、无图显示"—"；翻页 / 搜索 / 排序后自动重新加载
+- **审核**：原生列表直接通过 / 隐藏 / 删除评论；插件配置页可按图片通过 / 隐藏 / 删除
+- **限额**：每评论图片数、单张大小、扩展名、缩略图 / 大图尺寸可配置
+- 与 [Nop.ThemeKit.RichBlogComments](Nop.ThemeKit.RichBlogComments) 互不冲突，可同时安装；与 ThemeKit.RichComment 的"商品评论图片"重叠，同装时请在 Rich Comment 里关闭 "Images on product reviews"
+
+详见 [Nop.ThemeKit.RichProductReview/README.md](Nop.ThemeKit.RichProductReview/README.md)。
+
+---
+
 ## Nop.ThemeKit.LlmsTxt — AI 可读站点信息（llms.txt）
 
 为商城生成 [llmstxt.org](https://llmstxt.org/) 标准的两份 Markdown 文件，供 AI Agent 抓取网站信息：
@@ -162,6 +177,7 @@ ThemeKit.LlmsTxt/            ← 根目录（= SystemName）
 Nop-Plugins/
 ├── Nop.ThemeKit.RichComment/           # 插件源码（csproj + plugin.json + 源码 + Views + logo）
 ├── Nop.ThemeKit.RichBlogComments/      # 插件源码（同上）
+├── Nop.ThemeKit.RichProductReview/     # 插件源码（同上）
 ├── Nop.ThemeKit.LlmsTxt/               # 插件源码（同上）
 ├── Nop.ThemeKit.BuyOnAmazon/          # 插件源码（同上）
 ├── LICENSE                          # MIT
