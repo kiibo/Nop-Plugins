@@ -1,0 +1,11 @@
+{
+  "Group": "ThemeKit",
+  "FriendlyName": "ThemeKit Rich Product Review",
+  "SystemName": "ThemeKit.RichProductReview",
+  "Version": "5.00.1",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "NopThemeCollection500",
+  "DisplayOrder": 10,
+  "FileName": "Nop.ThemeKit.RichProductReview.dll",
+  "Description": "Product reviews with pictures. Adds image upload (with live preview) to the product review form, shows the pictures inside each product review, and adds an image column to the admin Product reviews list for easy review+picture moderation."
+}

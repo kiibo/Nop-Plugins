@@ -4,7 +4,6 @@ nopCommerce **5.00** 插件集合（ThemeKit 系列） · Nopcommerce plugins fo
 
 | 插件 | 版本 | 一句话说明 |
 |---|---|---|
-| [Nop.ThemeKit.RichComment](Nop.ThemeKit.RichComment) | 5.00.1 | 富评论（带图评论）：商品评论 / 博客评论支持图片上传与带图显示，零侵入原生评论流程 |
 | [Nop.ThemeKit.RichBlogComments](Nop.ThemeKit.RichBlogComments) | 5.00.1 | 博客带图评论：博客评论图片上传 + 带图显示，后台 Blog comments 列表新增"图片"列方便审核 |
 | [Nop.ThemeKit.RichProductReview](Nop.ThemeKit.RichProductReview) | 5.00.1 | 商品带图评论：商品评论图片上传 + 带图显示，后台 Product reviews 列表新增"图片"列方便审核 |
 | [Nop.ThemeKit.LlmsTxt](Nop.ThemeKit.LlmsTxt) | 5.00.1 | 生成 `/llms.txt` 与 `/llms-full.txt`，页脚加入 AI 可读站点信息链接，方便 AI Agent 获取网站信息 |
@@ -14,9 +13,9 @@ nopCommerce **5.00** 插件集合（ThemeKit 系列） · Nopcommerce plugins fo
 
 ---
 
-## 构建（两个插件通用）
+## 构建（各插件通用）
 
-两个插件均通过 `NopRepoDir` 指向本地 nopCommerce 源码目录（项目引用 `Nop.Core` / `Nop.Services` / `Nop.Web.Framework`）：
+各插件均通过 `NopRepoDir` 指向本地 nopCommerce 源码目录（项目引用 `Nop.Core` / `Nop.Services` / `Nop.Web.Framework`）：
 
 ```bash
 # 准备 nopCommerce 5.00 源码（官方 5.00 发布版或 5.00-bug-fixes 分支均可）
@@ -31,7 +30,7 @@ dotnet build -c Release -p:NopRepoDir=/path/to/nopCommerce
 
 产物位于 `bin/Release/net10.0/`。
 
-## 安装（两个插件通用）
+## 安装（各插件通用）
 
 **方式 A — 后台上传（推荐）**
 
@@ -57,23 +56,6 @@ ThemeKit.LlmsTxt/            ← 根目录（= SystemName）
 
 ---
 
-## Nop.ThemeKit.RichComment — 富评论（带图评论）
-
-在原生**商品评论**与**博客评论**基础上增加图片上传（即时预览、逐张删除）与带图显示，完全不侵入原生评论提交流程。
-
-### 功能
-
-- **图片上传**：评论表单旁"＋ 添加图片"，多选上传、缩略图预览、逐张删除，扩展名/大小/数量可配置
-- **带图显示**：图片网格渲染在评论内容下方（点开看大图）
-- **零侵入**：图片 AJAX 暂存，提交评论时由事件消费者自动挂接（`EntityInsertedEvent<ProductReview/BlogComment>`）
-- **原生图片管线**：图片存 nopCommerce `Picture` 表（`IPictureService`），缩略图自动处理
-- **审核可控**：自动通过 / 人工审核（后台列表：通过、隐藏、删除）
-- **自动清理**：暂存超过 24 小时未提交的图片自动清除
-
-详见 [Nop.ThemeKit.RichComment/README.md](Nop.ThemeKit.RichComment/README.md)。
-
----
-
 ## Nop.ThemeKit.RichBlogComments — 博客带图评论（含后台图片列）
 
 只做博客场景的带图评论：博客评论表单**图片上传**（即时预览）、评论内**显示图片**，并在后台 **Content management → Blog → Blog comments** 列表里自动新增 **Images** 列（缩略图直接落在评论行内），"评论 + 图片"一眼看清，审核更直观。
@@ -83,7 +65,7 @@ ThemeKit.LlmsTxt/            ← 根目录（= SystemName）
 - **审核**：原生列表直接通过 / 隐藏 / 删除评论；插件配置页可按图片通过 / 隐藏 / 删除
 - **限额**：每评论图片数、单张大小、扩展名、缩略图 / 大图尺寸可配置
 
-> ⚠️ 与 ThemeKit.RichComment 的"博客图片"功能重叠，两个插件同时安装时请在 Rich Comment 里关闭 "Images on blog comments"。
+> ⚠️ 若站点仍装有旧版 **ThemeKit Rich Comment**（已从仓库下架），请卸载它或关闭其 "Images on blog comments"，否则博客评论表单会出现两个上传入口。
 
 详见 [Nop.ThemeKit.RichBlogComments/README.md](Nop.ThemeKit.RichBlogComments/README.md)。
 
@@ -97,7 +79,7 @@ ThemeKit.LlmsTxt/            ← 根目录（= SystemName）
 - **图片列**：未过审图片半透明（悬停提示）、点开大图、无图显示"—"；翻页 / 搜索 / 排序后自动重新加载
 - **审核**：原生列表直接通过 / 隐藏 / 删除评论；插件配置页可按图片通过 / 隐藏 / 删除
 - **限额**：每评论图片数、单张大小、扩展名、缩略图 / 大图尺寸可配置
-- 与 [Nop.ThemeKit.RichBlogComments](Nop.ThemeKit.RichBlogComments) 互不冲突，可同时安装；与 ThemeKit.RichComment 的"商品评论图片"重叠，同装时请在 Rich Comment 里关闭 "Images on product reviews"
+- 与 [Nop.ThemeKit.RichBlogComments](Nop.ThemeKit.RichBlogComments) 互不冲突，可同时安装；若站点仍装有旧版 ThemeKit Rich Comment（已下架），请卸载或关闭其商品评论图片功能，避免两个上传入口
 
 详见 [Nop.ThemeKit.RichProductReview/README.md](Nop.ThemeKit.RichProductReview/README.md)。
 
@@ -175,8 +157,7 @@ ThemeKit.LlmsTxt/            ← 根目录（= SystemName）
 
 ```
 Nop-Plugins/
-├── Nop.ThemeKit.RichComment/           # 插件源码（csproj + plugin.json + 源码 + Views + logo）
-├── Nop.ThemeKit.RichBlogComments/      # 插件源码（同上）
+├── Nop.ThemeKit.RichBlogComments/      # 插件源码（csproj + plugin.json + 源码 + Views + logo）
 ├── Nop.ThemeKit.RichProductReview/     # 插件源码（同上）
 ├── Nop.ThemeKit.LlmsTxt/               # 插件源码（同上）
 ├── Nop.ThemeKit.BuyOnAmazon/          # 插件源码（同上）
@@ -185,7 +166,7 @@ Nop-Plugins/
 ```
 
 - 命名约定：目录 `Nop.ThemeKit.*`，命名空间 `Nop.Plugin.ThemeKit.*`，`SystemName` = `ThemeKit.*`，视图路径 `~/Plugins/<SystemName>/Views/...`
-- 两个插件均为 `BasePlugin` + `IWidgetPlugin`（挂前台 widget 区块），后台配置页走 `[AuthorizeAdmin]` + `Area(Admin)` 控制器
+- 各插件均为 `BasePlugin` + `IWidgetPlugin`（挂前台 widget 区块），后台配置页走 `[AuthorizeAdmin]` + `Area(Admin)` 控制器
 - 支持版本仅 nopCommerce **5.00**（其插件 API 与 4.x 不兼容：`IWidgetPlugin.GetWidgetZonesAsync`、事件消费者 `IConsumer<T>.HandleEventAsync` 等均为 5.00 签名）
 
 ## License

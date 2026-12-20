@@ -81,8 +81,7 @@
 ## 说明与限制
 
 - 仅支持**商品评论**；博客评论带图请用 [Nop.ThemeKit.RichBlogComments](../Nop.ThemeKit.RichBlogComments)，两者可同时安装（互不冲突）
-- ⚠️ 与 **ThemeKit Rich Comment** 的"商品评论图片"功能重叠：若两个插件同时安装，请在 Rich Comment 配置中关闭
-  "Images on product reviews"，否则商品页评论表单会出现两个上传入口
+- ⚠️ 若站点仍装有旧版 **ThemeKit Rich Comment**（已从仓库下架），请卸载它或关闭其 "Images on product reviews"，否则商品页评论表单会出现两个上传入口
 - 上传按钮 / 提示文案为中英混合（见 `Views/PublicUpload.cshtml`，可自行修改）
 - 与主题无关：控件自动挪入原生评论表单按钮区上方，样式全部内联
 
