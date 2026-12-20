@@ -138,6 +138,36 @@ public class RichBlogCommentService : IRichBlogCommentService
             await _pictureService.DeletePictureAsync(picture);
     }
 
+    public virtual async Task<int> DeleteCommentPicturesAsync(int blogCommentId)
+    {
+        if (blogCommentId <= 0)
+            return 0;
+
+        var rows = await _pictureRepository.Table
+            .Where(p => p.BlogCommentId == blogCommentId)
+            .ToListAsync();
+
+        foreach (var row in rows)
+            await DeletePictureAsync(row);
+
+        return rows.Count;
+    }
+
+    public virtual async Task<int> DeleteCommentRepliesAsync(int blogCommentId)
+    {
+        if (blogCommentId <= 0)
+            return 0;
+
+        var rows = await _replyRepository.Table
+            .Where(r => r.BlogCommentId == blogCommentId)
+            .ToListAsync();
+
+        foreach (var row in rows)
+            await _replyRepository.DeleteAsync(row);
+
+        return rows.Count;
+    }
+
     public virtual async Task SetApprovedAsync(int id, bool approved)
     {
         var row = await GetPictureRowByIdAsync(id);

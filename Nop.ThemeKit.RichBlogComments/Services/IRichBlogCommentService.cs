@@ -32,6 +32,12 @@ public interface IRichBlogCommentService
     /// <summary>Deletes a picture row together with the underlying picture.</summary>
     Task DeletePictureAsync(RichBlogCommentPicture row);
 
+    /// <summary>Deletes all pictures (rows + underlying pictures) attached to a blog comment.</summary>
+    Task<int> DeleteCommentPicturesAsync(int blogCommentId);
+
+    /// <summary>Deletes all replies of a blog comment.</summary>
+    Task<int> DeleteCommentRepliesAsync(int blogCommentId);
+
     /// <summary>Approves or hides a picture.</summary>
     Task SetApprovedAsync(int id, bool approved);
 

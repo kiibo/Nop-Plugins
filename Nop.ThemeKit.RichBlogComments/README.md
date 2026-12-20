@@ -16,6 +16,8 @@
   - comments without pictures show "—"
   - reloads automatically on paging / searching / sorting
 - **Zero invasion**: pictures are staged via AJAX and attached automatically on `EntityInsertedEvent<BlogComment>`; the admin column is injected through the native `admin_blog_comment_list_buttons` widget zone — no native view is modified
+- **URL auto-linking**: bare URLs in comment text and replies are detected automatically and become clickable links (open in a new tab)
+- **Delete cleanup**: deleting a comment (single, bulk, or via the native list) removes its pictures (incl. the stored images) and replies; deleting a blog post cleans up the data of its comments
 - **Native picture pipeline**: pictures live in the nopCommerce `Picture` table (`IPictureService`), thumbnails handled natively
 - **Guests supported**: attachment is matched by CustomerId (guest accounts have ids too)
 - **Auto cleanup**: staged pictures older than 24 hours are removed automatically

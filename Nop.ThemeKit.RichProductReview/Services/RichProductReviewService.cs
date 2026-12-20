@@ -135,6 +135,21 @@ public class RichProductReviewService : IRichProductReviewService
             await _pictureService.DeletePictureAsync(picture);
     }
 
+    public virtual async Task<int> DeleteReviewPicturesAsync(int productReviewId)
+    {
+        if (productReviewId <= 0)
+            return 0;
+
+        var rows = await _pictureRepository.Table
+            .Where(p => p.ProductReviewId == productReviewId)
+            .ToListAsync();
+
+        foreach (var row in rows)
+            await DeletePictureAsync(row);
+
+        return rows.Count;
+    }
+
     public virtual async Task SetApprovedAsync(int id, bool approved)
     {
         var row = await GetPictureRowByIdAsync(id);

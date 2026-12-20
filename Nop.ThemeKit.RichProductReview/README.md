@@ -11,6 +11,8 @@
   - reviews without pictures show "—"
   - reloads automatically on paging / searching / sorting
 - **Zero invasion**: pictures are staged via AJAX and attached automatically on `EntityInsertedEvent<ProductReview>`; the admin column is injected through the native `admin_product_review_list_buttons` widget zone — no native view is modified
+- **URL auto-linking**: bare URLs in review text and the store reply are detected automatically and become clickable links (open in a new tab)
+- **Delete cleanup**: deleting a review (single or bulk) removes its pictures (incl. the stored images); deleting a product cleans up the pictures of its reviews
 - **Native picture pipeline**: pictures live in the nopCommerce `Picture` table (`IPictureService`), thumbnails handled natively
 - **Moderation**: approve / hide / delete review+picture in the native list (hiding the review hides its pictures); picture-level approve / hide / delete on the plugin config page
 - **Guests supported**: attachment is matched by CustomerId (guest accounts have ids too)

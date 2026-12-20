@@ -12,6 +12,8 @@ using Nop.Services.Localization;
 using Nop.Services.Media;
 using Nop.Web.Framework.Components;
 using Nop.Web.Framework.Infrastructure;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Nop.Plugin.ThemeKit.RichBlogComments.Components;
 
@@ -81,7 +83,7 @@ public class RichBlogCommentPicturesViewComponent : NopViewComponent
                 Id = reply.Id,
                 IsAdminReply = reply.IsAdminReply,
                 AuthorName = reply.AuthorName,
-                ReplyTextHtml = _htmlFormatter.FormatText(reply.ReplyText),
+                ReplyTextHtml = Linkify(_htmlFormatter.FormatText(reply.ReplyText)),
                 CreatedOn = reply.CreatedOnUtc.ToString("g")
             });
         }
@@ -102,6 +104,42 @@ public class RichBlogCommentPicturesViewComponent : NopViewComponent
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
         return !await _customerService.IsGuestAsync(customer) || _blogSettings.AllowNotRegisteredUsersToLeaveComments;
+    }
+
+    protected static readonly Regex UrlRegex =
+        new(@"\b((?:https?:\/\/|www\.)[^\s<>""']+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    /// <summary>
+    /// Turns bare URLs inside already formatted (HTML-encoded) text into clickable links.
+    /// The input is escaped, so attribute injection is not possible.
+    /// </summary>
+    protected static string Linkify(string formattedText)
+    {
+        if (string.IsNullOrEmpty(formattedText))
+            return string.Empty;
+
+        var result = new StringBuilder();
+        var last = 0;
+        foreach (Match match in UrlRegex.Matches(formattedText))
+        {
+            var url = match.Value;
+            var tail = string.Empty;
+            while (url.Length > 0 && ".,;:!?)]".IndexOf(url[^1]) >= 0)
+            {
+                tail = url[^1] + tail;
+                url = url[..^1];
+            }
+            if (url.Length == 0)
+                continue;
+
+            var href = url.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? "https://" + url : url;
+            result.Append(formattedText[last..match.Index]);
+            result.Append("<a href=\"").Append(href).Append("\" target=\"_blank\" rel=\"noopener noreferrer\">")
+                .Append(url).Append("</a>").Append(tail);
+            last = match.Index + match.Value.Length;
+        }
+        result.Append(formattedText[last..]);
+        return result.ToString();
     }
 
     /// <summary>Extracts the blog comment id from the widget payload (comment model).</summary>

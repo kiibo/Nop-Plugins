@@ -4,8 +4,8 @@ nopCommerce **5.00** plugin collection (ThemeKit series) · Nopcommerce plugins 
 
 | Plugin | Version | Description |
 |---|---|---|
-| [Nop.ThemeKit.RichBlogComments](Nop.ThemeKit.RichBlogComments) | 5.00.4 | Blog comments with pictures & replies: image upload, pictures inside comments, customer replies, store replies — plus an "Images" column in the admin Blog comments list for comment+picture moderation |
-| [Nop.ThemeKit.RichProductReview](Nop.ThemeKit.RichProductReview) | 5.00.2 | Product reviews with pictures: image upload, pictures inside reviews — plus an "Images" column in the admin Product reviews list for review+picture moderation |
+| [Nop.ThemeKit.RichBlogComments](Nop.ThemeKit.RichBlogComments) | 5.00.5 | Blog comments with pictures & replies: image upload, pictures inside comments, customer replies, store replies — plus an "Images" column in the admin Blog comments list for comment+picture moderation |
+| [Nop.ThemeKit.RichProductReview](Nop.ThemeKit.RichProductReview) | 5.00.3 | Product reviews with pictures: image upload, pictures inside reviews — plus an "Images" column in the admin Product reviews list for review+picture moderation |
 | [Nop.ThemeKit.LlmsTxt](Nop.ThemeKit.LlmsTxt) | 5.00.1 | Generates `/llms.txt` and `/llms-full.txt` with AI-readable site information, linked from the footer |
 | [Nop.ThemeKit.BuyOnAmazon](Nop.ThemeKit.BuyOnAmazon) | 5.00.4 | "Buy on Amazon" button on product pages, per-product links with a global fallback, customisable look |
 

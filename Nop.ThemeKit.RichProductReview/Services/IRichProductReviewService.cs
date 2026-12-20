@@ -32,6 +32,9 @@ public interface IRichProductReviewService
     /// <summary>Deletes a picture row together with the underlying picture.</summary>
     Task DeletePictureAsync(RichProductReviewPicture row);
 
+    /// <summary>Deletes all pictures (rows + underlying pictures) attached to a product review.</summary>
+    Task<int> DeleteReviewPicturesAsync(int productReviewId);
+
     /// <summary>Approves or hides a picture.</summary>
     Task SetApprovedAsync(int id, bool approved);
 

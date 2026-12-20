@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.00.5
+- **URL auto-linking**: bare URLs in comment text and replies are detected automatically and open in a new tab (comment text is linkified client-side since the native view renders it; replies are linkified server-side; trailing punctuation is kept outside the link)
+- **Delete cleanup**: deleting a comment (single, bulk or the native list) now also deletes its pictures (incl. the stored images) and replies; deleting a blog post cleans up the data of its comments (nopCommerce keeps those comments untouched, so the plugin removes its own rows)
+
 ## 5.00.4
 - **Fixed the admin page crash** ("'AdminImagesColumnModel' does not contain a definition for 'AnchorTitle'"): the property was missing from the blog plugin model. Razor views are runtime-compiled, so `dotnet build` cannot catch this — a static model/view reference check is now part of the release routine
 - **Inline reply forms**: the reply form now sits directly under each comment (opened in place by the "Reply" link) instead of one shared form at the top — no more scrolling/jumping. Captcha (when enabled) is rendered inside each inline form

@@ -124,3 +124,64 @@
     }, 500);
 })();
 </script>
+
+<script asp-location="Footer">
+    @* Auto-link URLs in the native review text and store reply (rendered by the theme) *@
+    (function () {
+        if (window.tkRprLinkifyDone) return;
+        window.tkRprLinkifyDone = true;
+
+        var URL_RE = /((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
+        var TRAIL = '.,;:!?)]';
+
+        var linkifyNode = function (node) {
+            var text = node.nodeValue;
+            if (!text || (text.indexOf('http') < 0 && text.indexOf('www.') < 0)) return;
+            URL_RE.lastIndex = 0;
+            var frag = document.createDocumentFragment();
+            var last = 0, m;
+            while ((m = URL_RE.exec(text)) !== null) {
+                var url = m[0];
+                var tail = '';
+                while (url.length && TRAIL.indexOf(url.charAt(url.length - 1)) >= 0) {
+                    tail = url.charAt(url.length - 1) + tail;
+                    url = url.slice(0, -1);
+                }
+                if (!url.length) continue;
+                if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+                var a = document.createElement('a');
+                a.href = url.indexOf('www.') === 0 ? 'https://' + url : url;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.textContent = url;
+                frag.appendChild(a);
+                if (tail) frag.appendChild(document.createTextNode(tail));
+                last = m.index + m[0].length;
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            if (frag.childNodes.length && node.parentNode) node.parentNode.replaceChild(frag, node);
+        };
+
+        var linkifyRoot = function (root) {
+            if (!document.createTreeWalker) return;
+            var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+            var nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            for (var i = 0; i < nodes.length; i++) {
+                var node = nodes[i];
+                if (!node.parentNode) continue;
+                var tag = node.parentNode.nodeName;
+                if (tag === 'A' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT') continue;
+                linkifyNode(node);
+            }
+        };
+
+        var run = function () {
+            var roots = document.querySelectorAll('.text-body, .reply-text');
+            for (var i = 0; i < roots.length; i++) linkifyRoot(roots[i]);
+        };
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+        else run();
+    })();
+</script>
