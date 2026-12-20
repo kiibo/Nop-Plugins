@@ -1,16 +1,19 @@
-## 更新记录
+# Changelog
 
-### 5.00.3
-- **顾客回复评论**：每条评论下方新增 "Reply" 入口，共享回复表单（一页仅一个验证码控件），回复一级展示在评论下（不支持楼中楼）
-  - 默认**需审核**后显示（可配置），跟随原生"仅注册用户可评论"设置与验证码设置
-  - 回复长度上限可配置
-- **店铺回复评论**：后台 Blog comments 列表的"图片"列内直接写回复（内联编辑器），回复以 "Store" 标识显示在评论下
-- **回复审核**：网格内可对待审回复一键通过 / 隐藏 / 删除；配置页另有"Replies"审核列表（最近 50 条）
-- 数据表新增 `TK_RBC_CommentReply`（自动迁移，无破坏性变更）
+## 5.00.4
+- **Fixed the admin page crash** ("'AdminImagesColumnModel' does not contain a definition for 'AnchorTitle'"): the property was missing from the blog plugin model. Razor views are runtime-compiled, so `dotnet build` cannot catch this — a static model/view reference check is now part of the release routine
+- **Inline reply forms**: the reply form now sits directly under each comment (opened in place by the "Reply" link) instead of one shared form at the top — no more scrolling/jumping. Captcha (when enabled) is rendered inside each inline form
+- **README and changelog translated to English**
 
-### 5.00.2
-- **修复后台列表加载失败**：图片列注入脚本此前包装了 `$.fn.DataTable`/`$.fn.dataTable` 但未保留其静态方法（原生 `admin.common.js` 的 `$.fn.dataTable.tables()`、`admin.table.js` 的 `$.fn.DataTable.isDataTable()` 因此抛错，导致 Blog comments 列表无法初始化）。现在只包装 `$.fn.DataTable` 并完整继承静态成员，原生脚本不受影响（已用真实 DataTables 回归验证）
-- **界面提示统一为英文**（上传按钮 / 限额提示 / 错误消息）
+## 5.00.3
+- **Customer replies**: "Reply" link under every comment with an inline reply form, replies shown one level deep (no nested threads), moderated by default (configurable), follows the native "registered users only" and captcha settings, configurable reply length
+- **Store replies**: written inline in the admin Blog comments grid cell, shown under the comment with a "Store" badge (multiple replies supported)
+- **Reply moderation**: approve / hide / delete per reply in the grid cell; "Replies (latest 50)" card on the config page
+- New table `TK_RBC_CommentReply` (automatic migration, no breaking change)
 
-### 5.00.1
-- 首个版本：博客评论图片上传、评论内显示图片、后台 Blog comments 列表"图片"列
+## 5.00.2
+- **Fixed the admin list load failure**: the images-column injector wrapped `$.fn.DataTable`/`$.fn.dataTable` without preserving their statics, so the native admin scripts (`$.fn.dataTable.tables()` in `admin.common.js`, `$.fn.DataTable.isDataTable()` in `admin.table.js`) threw during DOM-ready and aborted the jQuery ready chain before the grid could initialise — leaving the lists empty. Now only `$.fn.DataTable` is wrapped and the wrapper inherits all static members (verified against real DataTables)
+- **English-only UI texts** (upload button / limits / error messages)
+
+## 5.00.1
+- Initial release: blog comment image upload, pictures inside comments, "Images" column in the admin Blog comments list

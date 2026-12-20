@@ -63,6 +63,15 @@ public class PicturesModel
 
     /// <summary>Whether the current visitor may reply to this comment.</summary>
     public bool CanReply { get; set; }
+
+    /// <summary>AJAX endpoint used to submit a reply to a comment.</summary>
+    public string ReplyUrl { get; set; } = string.Empty;
+
+    /// <summary>Max length of a reply in characters.</summary>
+    public int MaxReplyLength { get; set; } = 1000;
+
+    /// <summary>Whether a captcha has to be solved before submitting a reply.</summary>
+    public bool ShowCaptcha { get; set; }
 }
 
 public class PictureItemModel
@@ -133,6 +142,9 @@ public class AdminImagesColumnModel
 
     /// <summary>Column header text.</summary>
     public string ImagesTitle { get; set; } = "Images";
+
+    /// <summary>Localized header text of the comment column, used to locate the insert position.</summary>
+    public string AnchorTitle { get; set; } = "Comment";
 
     /// <summary>Size of the thumbnails rendered inside the column.</summary>
     public int ThumbSize { get; set; } = 48;

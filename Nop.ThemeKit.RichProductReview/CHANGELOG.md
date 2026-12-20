@@ -1,8 +1,8 @@
-## 更新记录
+# Changelog
 
-### 5.00.2
-- **修复后台列表加载失败**：图片列注入脚本此前包装了 `$.fn.DataTable`/`$.fn.dataTable` 但未保留其静态方法（原生 `admin.common.js` 的 `$.fn.dataTable.tables()`、`admin.table.js` 的 `$.fn.DataTable.isDataTable()` 因此抛错，导致 Product reviews 列表无法初始化）。现在只包装 `$.fn.DataTable` 并完整继承静态成员，原生脚本不受影响（已用真实 DataTables 回归验证）
-- **界面提示统一为英文**（上传按钮 / 限额提示 / 错误消息）
+## 5.00.2
+- **Fixed the admin list load failure**: the images-column injector wrapped `$.fn.DataTable`/`$.fn.dataTable` without preserving their statics, so the native admin scripts (`$.fn.dataTable.tables()` in `admin.common.js`, `$.fn.DataTable.isDataTable()` in `admin.table.js`) threw during DOM-ready and aborted the jQuery ready chain before the grid could initialise — leaving the lists empty. Now only `$.fn.DataTable` is wrapped and the wrapper inherits all static members (verified against real DataTables)
+- **English-only UI texts** (upload button / limits / error messages)
 
-### 5.00.1
-- 首个版本：商品评论图片上传、评论内显示图片、后台 Product reviews 列表"图片"列
+## 5.00.1
+- Initial release: product review image upload, pictures inside reviews, "Images" column in the admin Product reviews list

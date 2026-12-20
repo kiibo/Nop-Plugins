@@ -27,6 +27,8 @@ public class RichBlogCommentPicturesViewComponent : NopViewComponent
     private readonly IWorkContext _workContext;
     private readonly ICustomerService _customerService;
     private readonly BlogSettings _blogSettings;
+    private readonly CaptchaSettings _captchaSettings;
+    private readonly IWebHelper _webHelper;
 
     public RichBlogCommentPicturesViewComponent(ISettingService settingService,
         IRichBlogCommentService richBlogCommentService,
@@ -34,7 +36,9 @@ public class RichBlogCommentPicturesViewComponent : NopViewComponent
         IHtmlFormatter htmlFormatter,
         IWorkContext workContext,
         ICustomerService customerService,
-        BlogSettings blogSettings)
+        BlogSettings blogSettings,
+        CaptchaSettings captchaSettings,
+        IWebHelper webHelper)
     {
         _settingService = settingService;
         _richBlogCommentService = richBlogCommentService;
@@ -43,6 +47,8 @@ public class RichBlogCommentPicturesViewComponent : NopViewComponent
         _workContext = workContext;
         _customerService = customerService;
         _blogSettings = blogSettings;
+        _captchaSettings = captchaSettings;
+        _webHelper = webHelper;
     }
 
     public async Task<IViewComponentResult> InvokeAsync(string widgetZone, object? additionalData)
@@ -81,6 +87,9 @@ public class RichBlogCommentPicturesViewComponent : NopViewComponent
         }
 
         model.CanReply = settings.EnableCustomerReplies && await CanCurrentCustomerReplyAsync();
+        model.ReplyUrl = _webHelper.GetStoreLocation() + RichBlogCommentDefaults.ReplyPath;
+        model.MaxReplyLength = Math.Max(10, Math.Min(4000, settings.MaxReplyLength));
+        model.ShowCaptcha = _captchaSettings.Enabled && _captchaSettings.ShowOnBlogCommentPage;
 
         if (model.Items.Count == 0 && model.Replies.Count == 0 && !model.CanReply)
             return Content("");
@@ -199,6 +208,7 @@ public class RichBlogCommentAdminColumnViewComponent : NopViewComponent
             ApproveReplyUrl = _webHelper.GetStoreLocation() + "Admin/RichBlogCommentAdmin/ApproveReply",
             DeleteReplyUrl = _webHelper.GetStoreLocation() + "Admin/RichBlogCommentAdmin/DeleteReply",
             ImagesTitle = await GetResourceOrDefaultAsync("Plugins.ThemeKit.RichBlogComments.AdminImagesColumnTitle", "Images"),
+            AnchorTitle = await GetResourceOrDefaultAsync("Admin.ContentManagement.Blog.Comments.Fields.Comment", "Comment"),
             ThumbSize = 48,
             PendingTitle = await GetResourceOrDefaultAsync("Plugins.ThemeKit.RichBlogComments.AdminPendingTitle", "Not approved yet")
         };
