@@ -104,7 +104,7 @@
         // ---------- path 1: extend the native DataTables definition ----------
         function extendOptions(options) {
             var cols = options.columns;
-            if (!cols || !cols.length) return;
+            if (!cols || !cols.length) return false;
 
             var index = -1, i;
             for (i = 0; i < cols.length; i++) {
@@ -137,33 +137,45 @@
                 try { if (typeof drawCallback === 'function') drawCallback.apply(this, arguments); } catch (e) { }
                 scheduleFill();
             };
+
+            return true;
         }
 
         function patchGrid() {
             if (!window.jQuery || !window.jQuery.fn) return false;
 
             var jq = window.jQuery;
-            var patched = false;
-            var names = ['DataTable', 'dataTable'];
-            for (var i = 0; i < names.length; i++) {
-                var original = jq.fn[names[i]];
-                if (typeof original !== 'function') continue;
-                patched = true;
-                if (original.tkRprPatched) continue;
-                original.tkRprPatched = true;
-                jq.fn[names[i]] = (function (fn) {
-                    return function (options) {
-                        try {
-                            if (options && typeof options === 'object' && this && this.length && this[0].id === cfg.tableId && !this[0].tkRprExtended) {
-                                this[0].tkRprExtended = true;
-                                extendOptions(options);
-                            }
-                        } catch (e) { }
-                        return fn.apply(this, arguments);
-                    };
-                })(original);
-            }
-            return patched;
+            var original = jq.fn.DataTable;
+            if (typeof original !== 'function') return false;
+            if (original.tkRprPatched) return true;
+            original.tkRprPatched = true;
+
+            // only $.fn.DataTable is wrapped (the call used by the native grid definition);
+            // $.fn.dataTable keeps its native statics ($.fn.dataTable.tables), and the
+            // wrapper inherits the statics of the original ($.fn.DataTable.isDataTable),
+            // so the native admin scripts keep working unchanged
+            var wrapper = function (options) {
+                try {
+                    if (options && typeof options === 'object' && this && this.length && this[0] && this[0].id === cfg.tableId && !this[0].tkRprExtended) {
+                        if (extendOptions(options)) this[0].tkRprExtended = true;
+                    }
+                } catch (e) { }
+                return original.apply(this, arguments);
+            };
+
+            try {
+                Object.setPrototypeOf(wrapper, original);
+                var own = Object.getOwnPropertyNames(original);
+                for (var i = 0; i < own.length; i++) {
+                    if (own[i] === 'prototype' || own[i] === 'length' || own[i] === 'name' || own[i] === 'caller' || own[i] === 'arguments') continue;
+                    try {
+                        Object.defineProperty(wrapper, own[i], Object.getOwnPropertyDescriptor(original, own[i]));
+                    } catch (e) { }
+                }
+            } catch (e) { }
+
+            jq.fn.DataTable = wrapper;
+            return true;
         }
 
         // ---------- path 2: DOM fallback (grid created without the patch) ----------

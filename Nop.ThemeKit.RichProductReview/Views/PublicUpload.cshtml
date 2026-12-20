@@ -4,9 +4,9 @@
 <div id="tk-rpr-uploader" class="tk-rpr-uploader" style="display:none">
     <div class="tk-rpr-head" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <button type="button" class="tk-rpr-pick button-2" style="padding:6px 14px;border:1px solid rgba(0,0,0,.2);border-radius:4px;background:#fff;cursor:pointer">
-            ＋ @Model.Label
+            + @Model.Label
         </button>
-        <span class="tk-rpr-hint" style="font-size:12px;opacity:.7">最多 @Model.MaxImages 张，支持 @Model.AllowedExtensions</span>
+        <span class="tk-rpr-hint" style="font-size:12px;opacity:.7">Up to @Model.MaxImages images (@Model.AllowedExtensions)</span>
     </div>
     <input type="file" accept="image/*" multiple style="display:none" />
     <div class="tk-rpr-previews" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
@@ -48,7 +48,7 @@
         var say = function (t) { if (msg) { msg.textContent = t || ''; } };
 
         box.querySelector('.tk-rpr-pick').addEventListener('click', function () {
-            if (count >= cfg.maxImages) { say('最多 ' + cfg.maxImages + ' 张图片'); return; }
+            if (count >= cfg.maxImages) { say('Up to ' + cfg.maxImages + ' images allowed'); return; }
             input.click();
         });
 
@@ -60,10 +60,10 @@
 
         var upload = function (file) {
             say('');
-            if (count >= cfg.maxImages) { say('最多 ' + cfg.maxImages + ' 张图片'); return; }
+            if (count >= cfg.maxImages) { say('Up to ' + cfg.maxImages + ' images allowed'); return; }
             var ext = (file.name.split('.').pop() || '').toLowerCase();
-            if (cfg.exts.length && cfg.exts.indexOf(ext) < 0) { say('仅支持 ' + cfg.exts.join('/') + ' 格式'); return; }
-            if (cfg.maxBytes && file.size > cfg.maxBytes) { say('图片过大（最大 ' + Math.round(cfg.maxBytes / 1024) + ' KB）'); return; }
+            if (cfg.exts.length && cfg.exts.indexOf(ext) < 0) { say('Only ' + cfg.exts.join('/') + ' files are allowed'); return; }
+            if (cfg.maxBytes && file.size > cfg.maxBytes) { say('Image is too large (max ' + Math.round(cfg.maxBytes / 1024) + ' KB)'); return; }
 
             var fd = new FormData();
             fd.append('file', file);
@@ -73,11 +73,11 @@
             fetch(cfg.uploadUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
                 .then(function (r) { return r.json(); })
                 .then(function (res) {
-                    if (!res || !res.success) { say((res && res.message) || '上传失败，请重试'); return; }
+                    if (!res || !res.success) { say((res && res.message) || 'Upload failed, please try again'); return; }
                     count++;
                     addPreview(res.id, res.thumbUrl);
                 })
-                .catch(function () { say('上传失败，请重试'); });
+                .catch(function () { say('Upload failed, please try again'); });
         };
 
         var addPreview = function (id, thumbUrl) {
