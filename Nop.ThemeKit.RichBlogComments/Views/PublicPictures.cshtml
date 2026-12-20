@@ -1,11 +1,44 @@
 @model PicturesModel
 
-@* Blog comment pictures grid (theme-agnostic, inline styles) *@
-<div class="tk-rbc-pictures" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px">
-    @foreach (var pic in Model.Items)
-    {
-        <a class="tk-rbc-picture" href="@pic.FullUrl" target="_blank" rel="noopener noreferrer" style="display:block;line-height:0;border:1px solid rgba(0,0,0,.12);border-radius:4px;overflow:hidden">
-            <img src="@pic.ThumbUrl" alt="" loading="lazy" style="width:96px;height:96px;object-fit:cover;display:block" />
-        </a>
-    }
-</div>
+@* Comment pictures + replies block (theme-agnostic, inline styles) *@
+@if (Model.Items.Count > 0)
+{
+    <div class="tk-rbc-pictures" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px">
+        @foreach (var pic in Model.Items)
+        {
+            <a class="tk-rbc-picture" href="@pic.FullUrl" target="_blank" rel="noopener noreferrer" style="display:block;line-height:0;border:1px solid rgba(0,0,0,.12);border-radius:4px;overflow:hidden">
+                <img src="@pic.ThumbUrl" alt="" loading="lazy" style="width:96px;height:96px;object-fit:cover;display:block" />
+            </a>
+        }
+    </div>
+}
+
+@if (Model.Replies.Count > 0 || Model.CanReply)
+{
+    <div class="tk-rbc-replies" id="tk-rbc-replies-@Model.CommentId" style="margin:6px 0 2px;padding-left:10px;border-left:2px solid rgba(0,0,0,.12)">
+        @foreach (var reply in Model.Replies)
+        {
+            <div class="tk-rbc-reply" style="margin:6px 0">
+                <div style="font-size:12px;opacity:.75">
+                    @if (reply.IsAdminReply)
+                    {
+                        <b style="opacity:1">Store</b>
+                    }
+                    else
+                    {
+                        <b style="opacity:1">@reply.AuthorName</b>
+                    }
+                    <span>· @reply.CreatedOn</span>
+                </div>
+                <div class="tk-rbc-reply-text" style="margin-top:2px">@Html.Raw(reply.ReplyTextHtml)</div>
+            </div>
+        }
+    </div>
+}
+
+@if (Model.CanReply)
+{
+    <div style="margin:2px 0 6px">
+        <a href="javascript:void(0)" class="tk-rbc-reply-link" style="font-size:12px" onclick="window.tkRbcReplyTo && window.tkRbcReplyTo(@Model.CommentId); return false;">Reply</a>
+    </div>
+}

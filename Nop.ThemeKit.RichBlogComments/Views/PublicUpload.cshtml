@@ -124,3 +124,95 @@
     }, 500);
 })();
 </script>
+
+@if (Model.ShowReplyForm)
+{
+    @* Shared reply form: one per page, targeted by the Reply links under each comment *@
+    <div id="tk-rbc-reply-form" class="tk-rbc-reply-form" style="display:none;max-width:620px;margin:12px 0;padding:12px;border:1px solid rgba(0,0,0,.15);border-radius:6px;background:rgba(0,0,0,.02)">
+        <form method="post" asp-action="Reply" onsubmit="return false;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+                <b>Reply</b>
+                <span id="tk-rbc-reply-target" style="font-size:12px;opacity:.7"></span>
+                <a href="javascript:void(0)" id="tk-rbc-reply-cancel" style="margin-left:auto;font-size:12px">Cancel</a>
+            </div>
+            <input type="hidden" name="blogCommentId" id="tk-rbc-reply-comment-id" value="0" />
+            <textarea name="replyText" id="tk-rbc-reply-text" rows="3" maxlength="@Model.MaxReplyLength" placeholder="Write your reply..." style="width:100%;box-sizing:border-box;padding:8px;border:1px solid rgba(0,0,0,.2);border-radius:4px"></textarea>
+            @if (Model.ShowCaptcha)
+            {
+                <div style="margin:8px 0"><nop-captcha action-name="RichBlogCommentReply" /></div>
+            }
+            <div class="tk-rbc-reply-msg" style="font-size:12px;margin:6px 0;min-height:14px"></div>
+            <button type="submit" class="button-1" style="padding:6px 16px;border:1px solid rgba(0,0,0,.2);border-radius:4px;cursor:pointer">Submit reply</button>
+        </form>
+    </div>
+
+    <script asp-location="Footer">
+    (function () {
+        var cfg = {
+            replyUrl: '@Model.ReplyUrl',
+            maxLength: @Model.MaxReplyLength
+        };
+
+        var form = document.getElementById('tk-rbc-reply-form');
+        if (!form) return;
+        var targetInput = document.getElementById('tk-rbc-reply-comment-id');
+        var targetLabel = document.getElementById('tk-rbc-reply-target');
+        var textarea = document.getElementById('tk-rbc-reply-text');
+        var msg = form.querySelector('.tk-rbc-reply-msg');
+        var say = function (t) { if (msg) msg.textContent = t || ''; };
+
+        window.tkRbcReplyTo = function (commentId) {
+            if (!commentId) return;
+            targetInput.value = commentId;
+            targetLabel.textContent = 'to comment #' + commentId;
+            form.style.display = '';
+            if (form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (textarea && textarea.focus) textarea.focus();
+        };
+
+        document.getElementById('tk-rbc-reply-cancel').addEventListener('click', function () {
+            form.style.display = 'none';
+            textarea.value = '';
+            say('');
+        });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var text = (textarea.value || '').trim();
+            if (!text) { say('Please enter a reply.'); return; }
+            if (text.length > cfg.maxLength) { say('The reply is too long (max ' + cfg.maxLength + ' characters).'); return; }
+
+            fetch(cfg.replyUrl, { method: 'POST', body: new FormData(form), credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || !res.success) { say((res && res.message) || 'Sorry, your reply could not be saved.'); return; }
+                    say(res.approved ? 'Your reply has been posted.' : 'Thanks! Your reply will be visible after approval.');
+                    textarea.value = '';
+                    if (res.approved && res.reply) appendReply(res.reply);
+                })
+                .catch(function () { say('Sorry, your reply could not be saved.'); });
+        });
+
+        var esc = function (value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '\u0026')
+                .replace(/</g, '\u003c')
+                .replace(/>/g, '\u003e')
+                .replace(/"/g, '\u0022')
+                .replace(/'/g, '\u0027');
+        };
+
+        var appendReply = function (reply) {
+            var list = document.getElementById('tk-rbc-replies-' + targetInput.value);
+            if (!list) return;
+            var div = document.createElement('div');
+            div.className = 'tk-rbc-reply';
+            div.style.cssText = 'margin:6px 0';
+            div.innerHTML = '<div style="font-size:12px;opacity:.75"><b style="opacity:1">' + esc(reply.authorName) + '</b>' +
+                '<span> · ' + esc(reply.createdOn) + '</span></div>' +
+                '<div class="tk-rbc-reply-text" style="margin-top:2px">' + esc(reply.text) + '</div>';
+            list.appendChild(div);
+        };
+    })();
+    </script>
+}

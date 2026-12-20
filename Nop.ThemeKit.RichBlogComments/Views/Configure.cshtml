@@ -42,6 +42,18 @@
                         <div class="col-md-9"><nop-editor asp-for="FullSize" /></div>
                     </div>
                     <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="EnableCustomerReplies" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><nop-editor asp-for="EnableCustomerReplies" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="RepliesRequireApproval" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><nop-editor asp-for="RepliesRequireApproval" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="MaxReplyLength" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><nop-editor asp-for="MaxReplyLength" /></div>
+                    </div>
+                    <div class="form-group row">
                         <div class="col-md-3"> </div>
                         <div class="col-md-9">
                             <div class="alert alert-info" style="margin:0">
@@ -107,6 +119,70 @@
                                             </form>
                                             <form asp-controller="RichBlogCommentConfig" asp-action="DeletePicture" method="post" style="display:inline" onsubmit="return confirm('Delete this picture?');">
                                                 <input type="hidden" name="id" value="@pic.Id" />
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card card-default">
+            <div class="card-header">
+                <i class="fas fa-comments"></i>
+                Replies (latest 50)
+            </div>
+            <div class="card-body">
+                @if (Model.RecentReplies.Count == 0)
+                {
+                    <p>No replies yet.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Comment ID</th>
+                                    <th>Author</th>
+                                    <th>Reply</th>
+                                    <th>Written (UTC)</th>
+                                    <th>Status</th>
+                                    <th style="width:220px">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var reply in Model.RecentReplies)
+                                {
+                                    <tr>
+                                        <td>@reply.BlogCommentId</td>
+                                        <td>@(reply.IsAdminReply ? "Store" : reply.AuthorName)</td>
+                                        <td style="max-width:360px;white-space:pre-wrap">@reply.ReplyText</td>
+                                        <td>@reply.CreatedOn</td>
+                                        <td>@(reply.IsApproved ? "Approved" : "Pending")</td>
+                                        <td>
+                                            @if (!reply.IsAdminReply)
+                                            {
+                                                <form asp-controller="RichBlogCommentConfig" asp-action="ToggleReplyApproved" method="post" style="display:inline">
+                                                    <input type="hidden" name="id" value="@reply.Id" />
+                                                    <button type="submit" class="btn btn-sm @(reply.IsApproved ? "btn-warning" : "btn-success")">
+                                                        @(reply.IsApproved ? "Hide" : "Approve")
+                                                    </button>
+                                                </form>
+                                            }
+                                            <form asp-controller="RichBlogCommentConfig" asp-action="DeleteReply" method="post" style="display:inline" onsubmit="return confirm('Delete this reply?');">
+                                                <input type="hidden" name="id" value="@reply.Id" />
                                                 <button type="submit" class="btn btn-sm btn-danger">
                                                     <i class="fas fa-trash"></i>
                                                     Delete

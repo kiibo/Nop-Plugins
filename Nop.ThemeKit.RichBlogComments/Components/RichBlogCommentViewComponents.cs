@@ -1,9 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Nop.Core;
+using Nop.Core.Domain.Blogs;
+using Nop.Core.Domain.Security;
 using Nop.Plugin.ThemeKit.RichBlogComments.Models;
 using Nop.Plugin.ThemeKit.RichBlogComments.Services;
 using Nop.Services.Configuration;
+using Nop.Services.Customers;
 using Nop.Services.Helpers;
+using Nop.Services.Html;
 using Nop.Services.Localization;
 using Nop.Services.Media;
 using Nop.Web.Framework.Components;
@@ -19,14 +23,26 @@ public class RichBlogCommentPicturesViewComponent : NopViewComponent
     private readonly ISettingService _settingService;
     private readonly IRichBlogCommentService _richBlogCommentService;
     private readonly IPictureService _pictureService;
+    private readonly IHtmlFormatter _htmlFormatter;
+    private readonly IWorkContext _workContext;
+    private readonly ICustomerService _customerService;
+    private readonly BlogSettings _blogSettings;
 
     public RichBlogCommentPicturesViewComponent(ISettingService settingService,
         IRichBlogCommentService richBlogCommentService,
-        IPictureService pictureService)
+        IPictureService pictureService,
+        IHtmlFormatter htmlFormatter,
+        IWorkContext workContext,
+        ICustomerService customerService,
+        BlogSettings blogSettings)
     {
         _settingService = settingService;
         _richBlogCommentService = richBlogCommentService;
         _pictureService = pictureService;
+        _htmlFormatter = htmlFormatter;
+        _workContext = workContext;
+        _customerService = customerService;
+        _blogSettings = blogSettings;
     }
 
     public async Task<IViewComponentResult> InvokeAsync(string widgetZone, object? additionalData)
@@ -39,11 +55,9 @@ public class RichBlogCommentPicturesViewComponent : NopViewComponent
         if (commentId <= 0)
             return Content("");
 
-        var rows = await _richBlogCommentService.GetCommentPicturesAsync(commentId, approvedOnly: true);
-        if (rows.Count == 0)
-            return Content("");
+        var model = new PicturesModel { CommentId = commentId };
 
-        var model = new PicturesModel();
+        var rows = await _richBlogCommentService.GetCommentPicturesAsync(commentId, approvedOnly: true);
         foreach (var row in rows)
         {
             model.Items.Add(new PictureItemModel
@@ -53,7 +67,32 @@ public class RichBlogCommentPicturesViewComponent : NopViewComponent
             });
         }
 
+        //approved replies (store replies + customer replies), one level deep
+        foreach (var reply in await _richBlogCommentService.GetCommentRepliesAsync(commentId, approvedOnly: true))
+        {
+            model.Replies.Add(new ReplyItemModel
+            {
+                Id = reply.Id,
+                IsAdminReply = reply.IsAdminReply,
+                AuthorName = reply.AuthorName,
+                ReplyTextHtml = _htmlFormatter.FormatText(reply.ReplyText),
+                CreatedOn = reply.CreatedOnUtc.ToString("g")
+            });
+        }
+
+        model.CanReply = settings.EnableCustomerReplies && await CanCurrentCustomerReplyAsync();
+
+        if (model.Items.Count == 0 && model.Replies.Count == 0 && !model.CanReply)
+            return Content("");
+
         return View("~/Plugins/ThemeKit.RichBlogComments/Views/PublicPictures.cshtml", model);
+    }
+
+    /// <summary>Whether the current visitor is allowed to reply to a comment.</summary>
+    protected virtual async Task<bool> CanCurrentCustomerReplyAsync()
+    {
+        var customer = await _workContext.GetCurrentCustomerAsync();
+        return !await _customerService.IsGuestAsync(customer) || _blogSettings.AllowNotRegisteredUsersToLeaveComments;
     }
 
     /// <summary>Extracts the blog comment id from the widget payload (comment model).</summary>
@@ -80,11 +119,24 @@ public class RichBlogCommentUploadViewComponent : NopViewComponent
 {
     private readonly ISettingService _settingService;
     private readonly IWebHelper _webHelper;
+    private readonly IWorkContext _workContext;
+    private readonly ICustomerService _customerService;
+    private readonly BlogSettings _blogSettings;
+    private readonly CaptchaSettings _captchaSettings;
 
-    public RichBlogCommentUploadViewComponent(ISettingService settingService, IWebHelper webHelper)
+    public RichBlogCommentUploadViewComponent(ISettingService settingService,
+        IWebHelper webHelper,
+        IWorkContext workContext,
+        ICustomerService customerService,
+        BlogSettings blogSettings,
+        CaptchaSettings captchaSettings)
     {
         _settingService = settingService;
         _webHelper = webHelper;
+        _workContext = workContext;
+        _customerService = customerService;
+        _blogSettings = blogSettings;
+        _captchaSettings = captchaSettings;
     }
 
     public async Task<IViewComponentResult> InvokeAsync(string widgetZone, object? additionalData)
@@ -94,6 +146,14 @@ public class RichBlogCommentUploadViewComponent : NopViewComponent
             return Content("");
 
         var storeLocation = _webHelper.GetStoreLocation();
+
+        var canReply = settings.EnableCustomerReplies;
+        if (canReply)
+        {
+            var customer = await _workContext.GetCurrentCustomerAsync();
+            canReply = !await _customerService.IsGuestAsync(customer) || _blogSettings.AllowNotRegisteredUsersToLeaveComments;
+        }
+
         var model = new UploadModel
         {
             UploadUrl = storeLocation + RichBlogCommentDefaults.UploadPath,
@@ -101,7 +161,11 @@ public class RichBlogCommentUploadViewComponent : NopViewComponent
             MaxImages = Math.Max(1, settings.MaxImagesPerComment),
             MaxFileSizeBytes = Math.Max(1, settings.MaxFileSizeKb) * 1024L,
             AllowedExtensions = settings.AllowedExtensions ?? string.Empty,
-            Label = "Add pictures to your comment"
+            Label = "Add pictures to your comment",
+            ReplyUrl = storeLocation + RichBlogCommentDefaults.ReplyPath,
+            ShowReplyForm = canReply,
+            MaxReplyLength = Math.Max(10, Math.Min(4000, settings.MaxReplyLength)),
+            ShowCaptcha = _captchaSettings.Enabled && _captchaSettings.ShowOnBlogCommentPage
         };
 
         return View("~/Plugins/ThemeKit.RichBlogComments/Views/PublicUpload.cshtml", model);
@@ -131,6 +195,9 @@ public class RichBlogCommentAdminColumnViewComponent : NopViewComponent
         var model = new AdminImagesColumnModel
         {
             PicturesUrl = _webHelper.GetStoreLocation() + RichBlogCommentDefaults.AdminPicturesPath,
+            ReplyUrl = _webHelper.GetStoreLocation() + "Admin/RichBlogCommentAdmin/Reply",
+            ApproveReplyUrl = _webHelper.GetStoreLocation() + "Admin/RichBlogCommentAdmin/ApproveReply",
+            DeleteReplyUrl = _webHelper.GetStoreLocation() + "Admin/RichBlogCommentAdmin/DeleteReply",
             ImagesTitle = await GetResourceOrDefaultAsync("Plugins.ThemeKit.RichBlogComments.AdminImagesColumnTitle", "Images"),
             ThumbSize = 48,
             PendingTitle = await GetResourceOrDefaultAsync("Plugins.ThemeKit.RichBlogComments.AdminPendingTitle", "Not approved yet")

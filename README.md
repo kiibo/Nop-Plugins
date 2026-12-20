@@ -4,7 +4,7 @@ nopCommerce **5.00** 插件集合（ThemeKit 系列） · Nopcommerce plugins fo
 
 | 插件 | 版本 | 一句话说明 |
 |---|---|---|
-| [Nop.ThemeKit.RichBlogComments](Nop.ThemeKit.RichBlogComments) | 5.00.2 | 博客带图评论：博客评论图片上传 + 带图显示，后台 Blog comments 列表新增"图片"列方便审核 |
+| [Nop.ThemeKit.RichBlogComments](Nop.ThemeKit.RichBlogComments) | 5.00.3 | 博客带图评论 + 回复：图片上传 / 带图显示 / 顾客回复 / 店铺回复，后台 Blog comments 列表"图片"列直接回复与审核 |
 | [Nop.ThemeKit.RichProductReview](Nop.ThemeKit.RichProductReview) | 5.00.2 | 商品带图评论：商品评论图片上传 + 带图显示，后台 Product reviews 列表新增"图片"列方便审核 |
 | [Nop.ThemeKit.LlmsTxt](Nop.ThemeKit.LlmsTxt) | 5.00.1 | 生成 `/llms.txt` 与 `/llms-full.txt`，页脚加入 AI 可读站点信息链接，方便 AI Agent 获取网站信息 |
 | [Nop.ThemeKit.BuyOnAmazon](Nop.ThemeKit.BuyOnAmazon) | 5.00.4 | 商品详情页 "Buy on Amazon" 跳转按钮，支持逐商品链接与全局兜底，外观可自定义 |

@@ -38,6 +38,27 @@ public interface IRichBlogCommentService
     /// <summary>Gets the most recently uploaded pictures (admin moderation list).</summary>
     Task<IList<RichBlogCommentPicture>> GetLatestPicturesAsync(int count);
 
+    /// <summary>Gets a reply by id (null when not found).</summary>
+    Task<RichBlogCommentReply?> GetReplyByIdAsync(int id);
+
+    /// <summary>Gets the replies of a blog comment.</summary>
+    Task<IList<RichBlogCommentReply>> GetCommentRepliesAsync(int blogCommentId, bool approvedOnly = true);
+
+    /// <summary>Gets the replies of several blog comments at once (admin grid).</summary>
+    Task<IList<RichBlogCommentReply>> GetRepliesByCommentIdsAsync(IEnumerable<int> blogCommentIds, bool approvedOnly = false);
+
+    /// <summary>Inserts a reply.</summary>
+    Task<RichBlogCommentReply> AddReplyAsync(RichBlogCommentReply reply);
+
+    /// <summary>Deletes a reply.</summary>
+    Task DeleteReplyAsync(int id);
+
+    /// <summary>Approves or hides a reply.</summary>
+    Task SetReplyApprovedAsync(int id, bool approved);
+
+    /// <summary>Gets the most recently written replies (admin moderation list).</summary>
+    Task<IList<RichBlogCommentReply>> GetLatestRepliesAsync(int count);
+
     /// <summary>Deletes stale pending rows (uploaded but never submitted) and their pictures.</summary>
     Task CleanupStalePendingAsync();
 }

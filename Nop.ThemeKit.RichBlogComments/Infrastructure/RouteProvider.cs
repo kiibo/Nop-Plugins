@@ -21,6 +21,11 @@ public class RouteProvider : IRouteProvider
             name: "ThemeKitRichBlogCommentRemove",
             pattern: RichBlogCommentDefaults.RemovePath,
             defaults: new { controller = "RichBlogCommentUpload", action = "Remove" });
+
+        endpointRouteBuilder.MapControllerRoute(
+            name: "ThemeKitRichBlogCommentReply",
+            pattern: RichBlogCommentDefaults.ReplyPath,
+            defaults: new { controller = "RichBlogCommentReply", action = "Reply" });
     }
 
     public int Priority => 1000;

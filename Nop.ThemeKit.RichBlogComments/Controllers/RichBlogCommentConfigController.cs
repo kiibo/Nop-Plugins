@@ -55,6 +55,9 @@ public class RichBlogCommentConfigController : BasePluginController
             : model.AllowedExtensions.Trim().ToLowerInvariant();
         settings.ThumbSize = Math.Max(50, Math.Min(600, model.ThumbSize));
         settings.FullSize = Math.Max(0, Math.Min(4000, model.FullSize));
+        settings.EnableCustomerReplies = model.EnableCustomerReplies;
+        settings.RepliesRequireApproval = model.RepliesRequireApproval;
+        settings.MaxReplyLength = Math.Max(10, Math.Min(4000, model.MaxReplyLength));
 
         await _settingService.SaveSettingAsync(settings);
 
@@ -84,6 +87,25 @@ public class RichBlogCommentConfigController : BasePluginController
         return RedirectToAction("Configure");
     }
 
+    /// <summary>Approve / hide a reply.</summary>
+    [HttpPost]
+    public async Task<IActionResult> ToggleReplyApproved(int id)
+    {
+        var reply = await _richBlogCommentService.GetReplyByIdAsync(id);
+        if (reply != null)
+            await _richBlogCommentService.SetReplyApprovedAsync(id, !reply.IsApproved);
+
+        return RedirectToAction("Configure");
+    }
+
+    /// <summary>Delete a reply.</summary>
+    [HttpPost]
+    public async Task<IActionResult> DeleteReply(int id)
+    {
+        await _richBlogCommentService.DeleteReplyAsync(id);
+        return RedirectToAction("Configure");
+    }
+
     [NonAction]
     private async Task<ConfigurationModel> PrepareModelAsync()
     {
@@ -96,7 +118,10 @@ public class RichBlogCommentConfigController : BasePluginController
             MaxFileSizeKb = settings.MaxFileSizeKb,
             AllowedExtensions = settings.AllowedExtensions,
             ThumbSize = settings.ThumbSize,
-            FullSize = settings.FullSize
+            FullSize = settings.FullSize,
+            EnableCustomerReplies = settings.EnableCustomerReplies,
+            RepliesRequireApproval = settings.RepliesRequireApproval,
+            MaxReplyLength = settings.MaxReplyLength
         };
 
         foreach (var row in await _richBlogCommentService.GetLatestPicturesAsync(50))
@@ -109,6 +134,20 @@ public class RichBlogCommentConfigController : BasePluginController
                 CustomerId = row.CustomerId,
                 IsApproved = row.IsApproved,
                 CreatedOn = row.CreatedOnUtc.ToString("yyyy-MM-dd HH:mm")
+            });
+        }
+
+        foreach (var reply in await _richBlogCommentService.GetLatestRepliesAsync(50))
+        {
+            model.RecentReplies.Add(new AdminReplyModel
+            {
+                Id = reply.Id,
+                BlogCommentId = reply.BlogCommentId,
+                IsAdminReply = reply.IsAdminReply,
+                AuthorName = reply.AuthorName,
+                ReplyText = reply.ReplyText,
+                IsApproved = reply.IsApproved,
+                CreatedOn = reply.CreatedOnUtc.ToString("yyyy-MM-dd HH:mm")
             });
         }
 
@@ -138,6 +177,12 @@ public class RichBlogCommentConfigController : BasePluginController
             ["Plugins.ThemeKit.RichBlogComments.ThumbSize.Hint"] = "Longest side of the thumbnails shown in the blog comment picture grid.",
             ["Plugins.ThemeKit.RichBlogComments.FullSize"] = "Full-size target (px)",
             ["Plugins.ThemeKit.RichBlogComments.FullSize.Hint"] = "Longest side of the image opened when a thumbnail is clicked. 0 = original size.",
+            ["Plugins.ThemeKit.RichBlogComments.EnableCustomerReplies"] = "Customer replies",
+            ["Plugins.ThemeKit.RichBlogComments.EnableCustomerReplies.Hint"] = "Allow customers to reply to blog comments (one level deep). Replies use the shared reply form under the comment form.",
+            ["Plugins.ThemeKit.RichBlogComments.RepliesRequireApproval"] = "Replies require approval",
+            ["Plugins.ThemeKit.RichBlogComments.RepliesRequireApproval.Hint"] = "Customer replies stay hidden until approved (in the moderation list below or in the Blog comments grid). Store replies from the admin area are always visible.",
+            ["Plugins.ThemeKit.RichBlogComments.MaxReplyLength"] = "Max reply length",
+            ["Plugins.ThemeKit.RichBlogComments.MaxReplyLength.Hint"] = "Maximum number of characters of a reply.",
             ["Plugins.ThemeKit.RichBlogComments.AdminImagesColumnTitle"] = "Images",
             ["Plugins.ThemeKit.RichBlogComments.AdminPendingTitle"] = "Not approved yet"
         };

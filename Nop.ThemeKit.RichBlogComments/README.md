@@ -6,6 +6,9 @@
 
 - **博客评论图片上传**：评论表单旁"＋ Add pictures to your comment"，多选上传、缩略图预览、逐张删除
 - **带图显示**：图片网格渲染在博客评论内容下方（点击看大图）
+- **顾客回复评论**：每条评论下方"Reply"入口，共享回复表单（一页仅一个验证码控件），回复**一级**展示在评论下；默认需审核后显示，跟随原生"仅注册用户可评论"与验证码设置
+- **店铺回复评论**：后台 Blog comments 列表的"图片"列内直接写回复，以 **Store** 标识显示在评论下（可多条，一问一答）
+- **回复审核**：网格内对待审回复一键通过 / 隐藏 / 删除；配置页另有"Replies"审核列表
 - **后台图片列**：后台 → 内容管理 → 博客 → **Blog comments** 列表，在"评论"列后自动多出 **Images** 列，缩略图直接显示在该评论行内
   - 未过审图片半透明显示（悬停提示"未审核"），点缩略图开大图
   - 无图片的评论显示"—"，有无图片一目了然
@@ -39,6 +42,9 @@
 | Allowed file extensions | `jpg,jpeg,png,gif,webp` | 允许的扩展名 |
 | Thumbnail size (px) | `200` | 评论内缩略图边长 |
 | Full-size target (px) | `1200` | 点开大图的边长（0 = 原图） |
+| Customer replies | ✅ | 顾客可回复评论（一级） |
+| Replies require approval | ✅ | 顾客回复需审核后显示（店铺回复始终显示） |
+| Max reply length | `1000` | 回复字数上限 |
 
 配置页底部为**图片审核列表**（最近 50 张）：缩略图、评论 ID、上传人、时间，可一键通过 / 隐藏 / 删除（删除同时清理 Picture 表）。
 
@@ -67,6 +73,7 @@
 （`/Admin/RichBlogCommentAdmin/Pictures?ids=...`）填充。
 
 - 列不参与排序 / 搜索（`orderable:false, searchable:false`）
+- 列内除图片外还包含**回复区块**：回复数 / 待审数、逐条列表（通过 / 隐藏 / 删除）、内联"Reply"编辑器直接写店铺回复
 - 分页、搜索、行内编辑等原生行为不受影响
 - 若 DataTables 初始化脚本时序变化（补丁未命中），会自动退化为 DOM 插列方式，效果一致
 
@@ -74,13 +81,14 @@
 
 | 区块 | 作用 |
 |---|---|
-| `blogpost_page_before_comments` | 博客评论表单注入上传控件 |
-| `blogpost_page_inside_comment` | 博客评论内显示图片网格 |
-| `admin_blog_comment_list_buttons` | 后台 Blog comments 列表注入"图片"列 |
+| `blogpost_page_before_comments` | 博客评论表单注入上传控件 + 共享回复表单 |
+| `blogpost_page_inside_comment` | 博客评论内显示图片网格、回复列表与 Reply 入口 |
+| `admin_blog_comment_list_buttons` | 后台 Blog comments 列表注入"图片"列（含回复） |
 
 ## 说明与限制
 
 - 仅支持**博客评论**；商品评论带图请用 [Nop.ThemeKit.RichProductReview](../Nop.ThemeKit.RichProductReview)，两者可同时安装（互不冲突）
+- 回复只做**一级**（可回复评论，不支持回复"回复"），避免楼中楼爆炸
 - ⚠️ 若站点仍装有旧版 **ThemeKit Rich Comment**（已从仓库下架），请卸载它或关闭其 "Images on blog comments"，否则博客评论表单会出现两个上传入口
 - 上传按钮 / 提示文案为中英混合（见 `Views/PublicUpload.cshtml`，可自行修改）
 - 与主题无关：控件自动挪入原生评论表单按钮区上方，样式全部内联

@@ -9,14 +9,17 @@ namespace Nop.Plugin.ThemeKit.RichBlogComments.Services;
 public class RichBlogCommentService : IRichBlogCommentService
 {
     protected readonly IRepository<RichBlogCommentPicture> _pictureRepository;
+    protected readonly IRepository<RichBlogCommentReply> _replyRepository;
     protected readonly IPictureService _pictureService;
     protected readonly ISettingService _settingService;
 
     public RichBlogCommentService(IRepository<RichBlogCommentPicture> pictureRepository,
+        IRepository<RichBlogCommentReply> replyRepository,
         IPictureService pictureService,
         ISettingService settingService)
     {
         _pictureRepository = pictureRepository;
+        _replyRepository = replyRepository;
         _pictureService = pictureService;
         _settingService = settingService;
     }
@@ -148,6 +151,70 @@ public class RichBlogCommentService : IRichBlogCommentService
     public virtual async Task<IList<RichBlogCommentPicture>> GetLatestPicturesAsync(int count) =>
         await _pictureRepository.Table
             .OrderByDescending(p => p.Id)
+            .Take(Math.Max(1, count))
+            .ToListAsync();
+
+    public virtual async Task<RichBlogCommentReply?> GetReplyByIdAsync(int id) =>
+        await _replyRepository.GetByIdAsync(id);
+
+    public virtual async Task<IList<RichBlogCommentReply>> GetCommentRepliesAsync(int blogCommentId, bool approvedOnly = true)
+    {
+        if (blogCommentId <= 0)
+            return new List<RichBlogCommentReply>();
+
+        var query = _replyRepository.Table
+            .Where(r => r.BlogCommentId == blogCommentId);
+
+        if (approvedOnly)
+            query = query.Where(r => r.IsApproved);
+
+        return await query.OrderBy(r => r.Id).ToListAsync();
+    }
+
+    public virtual async Task<IList<RichBlogCommentReply>> GetRepliesByCommentIdsAsync(IEnumerable<int> blogCommentIds, bool approvedOnly = false)
+    {
+        var ids = (blogCommentIds ?? Enumerable.Empty<int>()).Where(id => id > 0).Distinct().ToList();
+        if (ids.Count == 0)
+            return new List<RichBlogCommentReply>();
+
+        var query = _replyRepository.Table
+            .Where(r => ids.Contains(r.BlogCommentId));
+
+        if (approvedOnly)
+            query = query.Where(r => r.IsApproved);
+
+        return await query.OrderBy(r => r.Id).ToListAsync();
+    }
+
+    public virtual async Task<RichBlogCommentReply> AddReplyAsync(RichBlogCommentReply reply)
+    {
+        if (reply == null)
+            throw new ArgumentNullException(nameof(reply));
+
+        await _replyRepository.InsertAsync(reply);
+        return reply;
+    }
+
+    public virtual async Task DeleteReplyAsync(int id)
+    {
+        var reply = await GetReplyByIdAsync(id);
+        if (reply != null)
+            await _replyRepository.DeleteAsync(reply);
+    }
+
+    public virtual async Task SetReplyApprovedAsync(int id, bool approved)
+    {
+        var reply = await GetReplyByIdAsync(id);
+        if (reply == null)
+            return;
+
+        reply.IsApproved = approved;
+        await _replyRepository.UpdateAsync(reply);
+    }
+
+    public virtual async Task<IList<RichBlogCommentReply>> GetLatestRepliesAsync(int count) =>
+        await _replyRepository.Table
+            .OrderByDescending(r => r.Id)
             .Take(Math.Max(1, count))
             .ToListAsync();
 
