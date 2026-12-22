@@ -7,6 +7,7 @@
 ### 前台
 
 - **主页 Widget**：`Discover Better Deals - Find useful products, real savings and smarter buying ideas`（标题/副标题可改），可开关、可选显示位置（主页顶部 / 分类前 / 畅销前 / 商品前 / 主页底部）
+- **产品图片**：Widget 卡片、列表页、详情页展示商品图（录入/提交时填 Image URL；未填时显示中性占位图）
 - **自动生成英文优惠页**：
   - `/deals` —— 优惠列表（分类导航 + 搜索 + 分页）
   - `/deals/category/{categoryId}` —— 分类聚合页（按商城 Category 分组）
@@ -28,7 +29,7 @@
 
 | 表 | 列 |
 |---|---|
-| `TK_Deals_Deal` | Id, Asin, ProductName, Description, CategoryId, AmazonUrl, AffiliateUrl, DiscountType, DiscountPercent, CouponCode, Source, Status, StartDate, ExpireDate, CreatedOnUtc |
+| `TK_Deals_Deal` | Id, Asin, ProductName, ImageUrl, Description, CategoryId, AmazonUrl, AffiliateUrl, DiscountType, DiscountPercent, CouponCode, Source, Status, StartDate, ExpireDate, CreatedOnUtc |
 | `TK_Deals_PriceHistory` | Id, DealId, Price, OriginalPrice, RecordedOnUtc, VerificationSource |
 | `TK_Deals_Click` | Id, DealId, ClickedOnUtc, Referrer, Campaign |
 
@@ -48,6 +49,7 @@ Content-Type: application/json
 {
   "asin": "B01N5G5RNX",
   "productName": "Wireless Headphones",
+  "imageUrl": "https://m.media-amazon.com/images/I/your-image.jpg",
   "description": "Noise cancelling, 30h battery",
   "categoryId": 12,
   "amazonUrl": "https://www.amazon.com/dp/B01N5G5RNX",
@@ -97,6 +99,7 @@ Content-Type: application/json
 ## 说明与限制
 
 - 优惠页 URL：`/deals`、`/deals/category/{id}`、`/deal/{id}`、`/deal/{id}/buy`（优先级高于 `{SeName}` 通用路由）
+- 商品图片支持绝对 `http(s)` 图片 URL（Amazon 图 / CDN 图均可）；从 5.00.1 升级无需重装，应用启动时自动加列（版本 5.00.2 迁移）
 - 购买跳转仅允许绝对 `http(s)` URL（防开放重定向）；录入与提交文本自动剥离 HTML
 - 日期按 **UTC** 处理；过期优惠自动转 `Expired`（定时任务 + 每次查询双重兜底，前台永不展示过期优惠）
 - 卸载保留数据表（价格/点击历史不丢失），仅移除设置、资源、Widget 注册与定时任务

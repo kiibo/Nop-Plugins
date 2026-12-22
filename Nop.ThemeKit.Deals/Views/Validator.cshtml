@@ -28,7 +28,14 @@
                 <div class="card-body">
 
                     <div class="row" style="margin-bottom:14px">
-                        <div class="col-md-6">
+                        <div class="col-md-2">
+                            @if (!string.IsNullOrWhiteSpace(Model.Detail.ImageUrl))
+                            {
+                                <img src="@Model.Detail.ImageUrl" alt=""
+                                     style="width:100%;max-width:160px;object-fit:contain;border:1px solid #e5e7eb;border-radius:8px" />
+                            }
+                        </div>
+                        <div class="col-md-5">
                             <ul style="list-style:none;padding:0">
                                 <li><b>ASIN:</b> @Model.Detail.Asin</li>
                                 <li><b>Category:</b> @Model.Detail.CategoryName</li>
@@ -41,7 +48,7 @@
                                 <li><b>Collected:</b> @Model.Detail.CreatedOnUtc.ToString("yyyy-MM-dd HH:mm") UTC</li>
                             </ul>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-5">
                             <ul style="list-style:none;padding:0">
                                 <li><b>Amazon URL:</b> @Model.Detail.AmazonUrl</li>
                                 <li><b>Affiliate URL:</b> @Model.Detail.AffiliateUrl</li>

@@ -177,6 +177,7 @@ public class DealsConfigController : BasePluginController
                 Id = deal.Id,
                 Asin = (deal.Asin ?? string.Empty).Trim().ToUpperInvariant(),
                 ProductName = DealFormatter.Sanitize(deal.ProductName, 400),
+                ImageUrl = DealFormatter.SafeImageUrl(deal.ImageUrl),
                 CategoryName = await GetCategoryNameAsync(deal.CategoryId),
                 DiscountLabel = DealFormatter.DiscountLabel(deal),
                 Source = DealFormatter.Sanitize(deal.Source, 100),
@@ -229,6 +230,7 @@ public class DealsConfigController : BasePluginController
         //manual entry = collector input, sanitized like the API submissions
         deal.Asin = (model.Asin ?? string.Empty).Trim().ToUpperInvariant();
         deal.ProductName = DealFormatter.Sanitize(model.ProductName, 400);
+        deal.ImageUrl = DealFormatter.Sanitize(model.ImageUrl, 1000);
         deal.Description = DealFormatter.Sanitize(model.Description, 4000);
         deal.CategoryId = model.CategoryId > 0 ? model.CategoryId : 0;
         deal.AmazonUrl = DealFormatter.Sanitize(model.AmazonUrl, 1000);
@@ -324,6 +326,7 @@ public class DealsConfigController : BasePluginController
                     Id = deal.Id,
                     Asin = (deal.Asin ?? string.Empty).Trim().ToUpperInvariant(),
                     ProductName = DealFormatter.Sanitize(deal.ProductName, 400),
+                    ImageUrl = DealFormatter.SafeImageUrl(deal.ImageUrl),
                     Description = DealFormatter.Sanitize(deal.Description, 4000),
                     CategoryName = await GetCategoryNameAsync(deal.CategoryId),
                     AmazonUrl = (deal.AmazonUrl ?? string.Empty).Trim(),
@@ -550,6 +553,7 @@ public class DealsConfigController : BasePluginController
         Id = deal.Id,
         Asin = deal.Asin,
         ProductName = deal.ProductName,
+        ImageUrl = deal.ImageUrl,
         Description = deal.Description,
         CategoryId = deal.CategoryId,
         AmazonUrl = deal.AmazonUrl,
@@ -674,6 +678,8 @@ public class DealsConfigController : BasePluginController
             ["Plugins.ThemeKit.Deals.Deal.Asin.Hint"] = "Amazon Standard Identification Number, 10 alphanumeric characters (e.g. B01N5G5RNX).",
             ["Plugins.ThemeKit.Deals.Deal.ProductName"] = "Product name",
             ["Plugins.ThemeKit.Deals.Deal.ProductName.Hint"] = "Product name shown on the generated deal page and used for the SEO title.",
+            ["Plugins.ThemeKit.Deals.Deal.ImageUrl"] = "Product image URL",
+            ["Plugins.ThemeKit.Deals.Deal.ImageUrl.Hint"] = "Absolute http(s) URL of the product photo shown on the home page widget cards and deal pages (e.g. the Amazon image or your CDN). Leave empty for the neutral placeholder.",
             ["Plugins.ThemeKit.Deals.Deal.Description"] = "Description",
             ["Plugins.ThemeKit.Deals.Deal.Description.Hint"] = "English deal description. HTML is stripped automatically.",
             ["Plugins.ThemeKit.Deals.Deal.Category"] = "Category",

@@ -72,6 +72,7 @@ public class ValidatorDetailModel
     public int Id { get; set; }
     public string Asin { get; set; } = string.Empty;
     public string ProductName { get; set; } = string.Empty;
+    public string ImageUrl { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string CategoryName { get; set; } = string.Empty;
     public string AmazonUrl { get; set; } = string.Empty;

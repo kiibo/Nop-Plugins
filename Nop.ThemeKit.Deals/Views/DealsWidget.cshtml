@@ -18,6 +18,16 @@
         @foreach (var deal in Model.Deals)
         {
             <div class="tk-deal-card">
+                <div class="tk-deal-imgwrap">
+                    @if (!string.IsNullOrWhiteSpace(deal.ImageUrl))
+                    {
+                        <img class="tk-deal-img" src="@deal.ImageUrl" alt="@deal.ProductName" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="tk-deal-imgph" aria-hidden="true">🛍️</span>
+                    }
+                </div>
                 @if (!string.IsNullOrWhiteSpace(deal.DiscountBadge))
                 {
                     <span class="tk-deal-badge">@deal.DiscountBadge</span>

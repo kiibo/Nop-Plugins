@@ -150,6 +150,13 @@ public static partial class DealFormatter
             && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
     }
 
+    /// <summary>Sanitized product image URL (empty when the URL is not a safe http(s) URL).</summary>
+    public static string SafeImageUrl(string? url)
+    {
+        url = Sanitize(url, 1000);
+        return IsValidUrl(url) ? url : string.Empty;
+    }
+
     [GeneratedRegex("^[A-Z0-9]{10}$")]
     private static partial Regex AsinRegex();
 

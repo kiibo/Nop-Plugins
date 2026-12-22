@@ -64,6 +64,7 @@
                     <table class="table table-bordered table-striped">
                         <thead>
                             <tr>
+                                <th style="width:70px">Image</th>
                                 <th style="width:110px">ASIN</th>
                                 <th>Product</th>
                                 <th style="width:120px">Category</th>
@@ -80,6 +81,17 @@
                             @foreach (var deal in Model.Deals)
                             {
                                 <tr>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(deal.ImageUrl))
+                                        {
+                                            <img src="@deal.ImageUrl" alt="" loading="lazy"
+                                                 style="width:52px;height:52px;object-fit:contain;border:1px solid #eee;border-radius:6px" />
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
                                     <td>@deal.Asin</td>
                                     <td>@deal.ProductName</td>
                                     <td>@deal.CategoryName</td>

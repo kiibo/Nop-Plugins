@@ -8,6 +8,7 @@ public class DealListItemModel
     public int Id { get; set; }
     public string Asin { get; set; } = string.Empty;
     public string ProductName { get; set; } = string.Empty;
+    public string ImageUrl { get; set; } = string.Empty;
     public string CategoryName { get; set; } = string.Empty;
     public string DiscountLabel { get; set; } = string.Empty;
     public string Source { get; set; } = string.Empty;

@@ -8,7 +8,7 @@ nopCommerce **5.00** plugin collection (ThemeKit series) · Nopcommerce plugins 
 | [Nop.ThemeKit.RichProductReview](Nop.ThemeKit.RichProductReview) | 5.00.3 | Product reviews with pictures: image upload, pictures inside reviews — plus an "Images" column in the admin Product reviews list for review+picture moderation |
 | [Nop.ThemeKit.LlmsTxt](Nop.ThemeKit.LlmsTxt) | 5.00.1 | Generates `/llms.txt` and `/llms-full.txt` with AI-readable site information, linked from the footer |
 | [Nop.ThemeKit.BuyOnAmazon](Nop.ThemeKit.BuyOnAmazon) | 5.00.4 | "Buy on Amazon" button on product pages, per-product links with a global fallback, customisable look |
-| [Nop.ThemeKit.Deals](Nop.ThemeKit.Deals) | 5.00.1 | "Discover Better Deals" deal manager: collector (manual entry + authorized source / supplier submissions), validator (product matching, ASIN checks, deal verification, validity management), publisher (auto-generated English deal pages, categories, SEO metadata) and analytics (page views, purchase link clicks, expired deal ratio) |
+| [Nop.ThemeKit.Deals](Nop.ThemeKit.Deals) | 5.00.2 | "Discover Better Deals" deal manager: collector (manual entry + authorized source / supplier submissions), validator (product matching, ASIN checks, deal verification, validity management), publisher (auto-generated English deal pages with product images, categories, SEO metadata) and analytics (page views, purchase link clicks, expired deal ratio) |
 
 **Requirements**: nopCommerce 5.00 (`SupportedVersions: ["5.00"]`, target framework `net10.0`)
 

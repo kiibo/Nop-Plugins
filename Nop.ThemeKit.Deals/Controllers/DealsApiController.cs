@@ -58,6 +58,7 @@ public class DealsApiController : BasePluginController
         {
             Asin = model.Asin!.Trim().ToUpperInvariant(),
             ProductName = DealFormatter.Sanitize(model.ProductName, 400),
+            ImageUrl = DealFormatter.SafeImageUrl(model.ImageUrl),
             Description = DealFormatter.Sanitize(model.Description, 4000),
             CategoryId = model.CategoryId > 0 ? model.CategoryId : 0,
             AmazonUrl = DealFormatter.Sanitize(model.AmazonUrl, 1000),
@@ -96,6 +97,9 @@ public class DealsApiController : BasePluginController
 
         if (!DealFormatter.IsValidUrl(model.AmazonUrl) && !DealFormatter.IsValidUrl(model.AffiliateUrl))
             errors.Add("At least one valid http(s) purchase URL (AmazonUrl or AffiliateUrl) is required.");
+
+        if (!string.IsNullOrWhiteSpace(model.ImageUrl) && !DealFormatter.IsValidUrl(model.ImageUrl))
+            errors.Add("ImageUrl must be a valid http(s) URL when provided.");
 
         if (model.DiscountPercent < 0 || model.DiscountPercent > 100)
             errors.Add("DiscountPercent must be between 0 and 100.");

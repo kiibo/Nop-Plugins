@@ -24,6 +24,7 @@ public class DealBuilder : NopEntityBuilder<Deal>
         table
             .WithColumn(nameof(Deal.Asin)).AsString(16).NotNullable()
             .WithColumn(nameof(Deal.ProductName)).AsString(400).NotNullable()
+            .WithColumn(nameof(Deal.ImageUrl)).AsString(1000).NotNullable().WithDefaultValue("")
             .WithColumn(nameof(Deal.Description)).AsString(4000).NotNullable()
             .WithColumn(nameof(Deal.CategoryId)).AsInt32().NotNullable()
             .WithColumn(nameof(Deal.AmazonUrl)).AsString(1000).NotNullable()

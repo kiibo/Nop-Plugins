@@ -6,6 +6,10 @@ public class DealCardModel
     public int Id { get; set; }
     public string Asin { get; set; } = string.Empty;
     public string ProductName { get; set; } = string.Empty;
+
+    /// <summary>Product image URL (empty = placeholder).</summary>
+    public string ImageUrl { get; set; } = string.Empty;
+
     public string ShortDescription { get; set; } = string.Empty;
     public string DiscountLabel { get; set; } = string.Empty;
     public string CouponCode { get; set; } = string.Empty;
@@ -84,6 +88,7 @@ public class DealDetailsModel
     public int Id { get; set; }
     public string Asin { get; set; } = string.Empty;
     public string ProductName { get; set; } = string.Empty;
+    public string ImageUrl { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string DiscountLabel { get; set; } = string.Empty;
     public string DiscountBadge { get; set; } = string.Empty;

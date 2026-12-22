@@ -42,6 +42,18 @@
                     </div>
 
                     <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="ImageUrl" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <input asp-for="ImageUrl" class="form-control" style="max-width:760px"
+                                   placeholder="https://m.media-amazon.com/images/I/your-image.jpg" />
+                            <div style="margin-top:8px">
+                                <img id="tk-img-preview" src="" alt=""
+                                     style="max-width:200px;max-height:150px;border:1px solid #e5e7eb;border-radius:8px;display:none" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
                         <div class="col-md-3"><nop-label asp-for="Description" asp-display-hint="true" /></div>
                         <div class="col-md-9">
                             <textarea asp-for="Description" class="form-control" rows="5" style="max-width:760px"></textarea>
@@ -161,3 +173,23 @@
         </div>
     </section>
 </form>
+
+<script>
+    (function () {
+        var input = document.getElementById('ImageUrl');
+        var preview = document.getElementById('tk-img-preview');
+        if (!input || !preview) return;
+        var sync = function () {
+            var v = (input.value || '').trim();
+            if (/^https?:\/\//i.test(v)) {
+                preview.src = v;
+                preview.style.display = 'inline-block';
+            } else {
+                preview.style.display = 'none';
+            }
+        };
+        input.addEventListener('input', sync);
+        preview.addEventListener('error', function () { preview.style.display = 'none'; });
+        sync();
+    })();
+</script>

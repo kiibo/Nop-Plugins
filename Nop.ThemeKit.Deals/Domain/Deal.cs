@@ -14,6 +14,9 @@ public class Deal : BaseEntity
     /// <summary>Product name shown on the generated deal page.</summary>
     public string ProductName { get; set; } = string.Empty;
 
+    /// <summary>Product image URL (shown on the widget cards and deal pages).</summary>
+    public string ImageUrl { get; set; } = string.Empty;
+
     /// <summary>English deal description.</summary>
     public string Description { get; set; } = string.Empty;
 

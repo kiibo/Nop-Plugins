@@ -2,10 +2,10 @@
   "Group": "ThemeKit",
   "FriendlyName": "ThemeKit Deals",
   "SystemName": "ThemeKit.Deals",
-  "Version": "5.00.1",
+  "Version": "5.00.2",
   "SupportedVersions": [ "5.00" ],
   "Author": "NopThemeCollection500",
   "DisplayOrder": 7,
   "FileName": "Nop.ThemeKit.Deals.dll",
-  "Description": "Discover Better Deals — deal collector (manual entry + authorized source / supplier submissions), deal validator (product matching, ASIN checks, deal verification, validity management), deal publisher (auto-generated English deal pages, categories, SEO metadata) and deal analytics (page views, purchase link clicks, expired deal ratio)."
+  "Description": "Discover Better Deals — deal collector (manual entry + authorized source / supplier submissions), deal validator (product matching, ASIN checks, deal verification, validity management), deal publisher (auto-generated English deal pages with product images, categories, SEO metadata) and deal analytics (page views, purchase link clicks, expired deal ratio)."
 }

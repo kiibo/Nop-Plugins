@@ -14,6 +14,9 @@ public class DealModel
     [NopResourceDisplayName("Plugins.ThemeKit.Deals.Deal.ProductName")]
     public string? ProductName { get; set; }
 
+    [NopResourceDisplayName("Plugins.ThemeKit.Deals.Deal.ImageUrl")]
+    public string? ImageUrl { get; set; }
+
     [NopResourceDisplayName("Plugins.ThemeKit.Deals.Deal.Description")]
     public string? Description { get; set; }
 

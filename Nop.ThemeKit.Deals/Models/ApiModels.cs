@@ -11,6 +11,9 @@ public class DealSubmitModel
     public string? Asin { get; set; }
     public string? ProductName { get; set; }
     public string? Description { get; set; }
+
+    /// <summary>Product image URL (optional).</summary>
+    public string? ImageUrl { get; set; }
     public int CategoryId { get; set; }
     public string? AmazonUrl { get; set; }
     public string? AffiliateUrl { get; set; }
