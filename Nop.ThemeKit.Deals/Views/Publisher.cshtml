@@ -1,0 +1,122 @@
+@model PublisherModel
+
+@{
+    Layout = "_ConfigurePlugin";
+}
+
+<ul class="nav nav-tabs" style="margin-bottom:20px">
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Configure"><i class="fas fa-cog"></i> Settings</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Collector"><i class="fas fa-inbox"></i> 1. Deal Collector</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Validator"><i class="fas fa-check-double"></i> 2. Deal Validator</a></li>
+    <li class="nav-item"><a class="nav-link active" asp-controller="DealsConfig" asp-action="Publisher"><i class="fas fa-bullhorn"></i> 3. Deal Publisher</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Analytics"><i class="fas fa-chart-line"></i> 4. Deal Analytics</a></li>
+</ul>
+
+<section class="content">
+    <div class="container-fluid">
+
+        <div class="card card-default">
+            <div class="card-header">
+                <i class="fas fa-bullhorn"></i>
+                Deal Publisher — generated English deal pages
+            </div>
+            <div class="card-body">
+
+                <div class="row text-center" style="margin-bottom:14px">
+                    <div class="col"><h3>@Model.PublishedCount</h3><div class="text-muted">Published pages</div></div>
+                    <div class="col"><h3>@Model.UnpublishedCount</h3><div class="text-muted">Not published</div></div>
+                    <div class="col"><h3>@Model.Categories.Count</h3><div class="text-muted">Categories used</div></div>
+                </div>
+
+                <div style="margin-bottom:14px">
+                    <a asp-controller="DealsConfig" asp-action="Publisher"
+                       class="btn btn-sm @(Model.CategoryId == 0 ? "btn-primary" : "btn-outline-secondary")">All</a>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <a asp-controller="DealsConfig" asp-action="Publisher"
+                           asp-route-categoryId="@category.CategoryId"
+                           class="btn btn-sm @(Model.CategoryId == category.CategoryId ? "btn-primary" : "btn-outline-secondary")">
+                            @category.Name (@category.DealCount)
+                        </a>
+                    }
+                </div>
+
+                <form asp-controller="DealsConfig" asp-action="Publisher" method="get" style="margin-bottom:14px">
+                    <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                    <select name="statusId" class="form-control" style="max-width:220px;display:inline-block">
+                        <option value="-1">All statuses</option>
+                        <option value="1" selected="@(Model.StatusId == 1 ? "selected" : null)">Active (published)</option>
+                        <option value="0" selected="@(Model.StatusId == 0 ? "selected" : null)">Pending</option>
+                        <option value="4" selected="@(Model.StatusId == 4 ? "selected" : null)">Disabled</option>
+                        <option value="3" selected="@(Model.StatusId == 3 ? "selected" : null)">Expired</option>
+                        <option value="2" selected="@(Model.StatusId == 2 ? "selected" : null)">Rejected</option>
+                    </select>
+                    <button type="submit" class="btn btn-secondary">Apply</button>
+                </form>
+
+                @if (Model.Items.Count == 0)
+                {
+                    <p><em>No deals in this view — collect and validate deals first.</em></p>
+                }
+                else
+                {
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th style="width:22%">Deal page</th>
+                                <th style="width:24%">SEO title</th>
+                                <th style="width:32%">SEO description / keywords</th>
+                                <th style="width:100px">Status</th>
+                                <th style="width:110px">Expires</th>
+                                <th style="width:150px">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <a href="@item.PageUrl" target="_blank">@item.ProductName</a>
+                                        <div class="text-muted" style="font-size:12px">
+                                            @item.CategoryName · @item.DiscountLabel<br />
+                                            @item.PageUrl
+                                        </div>
+                                    </td>
+                                    <td style="font-size:12px">@item.MetaTitle</td>
+                                    <td style="font-size:12px">
+                                        @item.MetaDescription
+                                        <div class="text-muted">Keywords: @item.MetaKeywords</div>
+                                    </td>
+                                    <td>
+                                        <span style="padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;@(item.IsPublished ? "background:#d4edda;color:#155724" : "background:#e9ecef;color:#495057")">
+                                            @item.StatusLabel
+                                        </span>
+                                    </td>
+                                    <td>@item.ExpireDate.ToString("yyyy-MM-dd")</td>
+                                    <td>
+                                        @if (item.IsPublished)
+                                        {
+                                            <form asp-controller="DealsConfig" asp-action="UnpublishDeal" method="post">
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button type="submit" class="btn btn-outline-secondary btn-sm">Unpublish</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="DealsConfig" asp-action="PublishDeal" method="post">
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button type="submit" class="btn btn-primary btn-sm">Publish</button>
+                                            </form>
+                                        }
+                                        <a asp-controller="DealsConfig" asp-action="PreviewDeal" asp-route-id="@item.Id" target="_blank" class="btn btn-link btn-sm">Preview</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+    </div>
+</section>

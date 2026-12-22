@@ -1,0 +1,163 @@
+@model DealModel
+
+@{
+    Layout = "_ConfigurePlugin";
+}
+
+<ul class="nav nav-tabs" style="margin-bottom:20px">
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Configure"><i class="fas fa-cog"></i> Settings</a></li>
+    <li class="nav-item"><a class="nav-link active" asp-controller="DealsConfig" asp-action="Collector"><i class="fas fa-inbox"></i> 1. Deal Collector</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Validator"><i class="fas fa-check-double"></i> 2. Deal Validator</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Publisher"><i class="fas fa-bullhorn"></i> 3. Deal Publisher</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Analytics"><i class="fas fa-chart-line"></i> 4. Deal Analytics</a></li>
+</ul>
+
+<form asp-controller="DealsConfig" asp-action="DealEdit" method="post">
+    <input asp-for="Id" type="hidden" />
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="card card-default">
+                <div class="card-header">
+                    <i class="fas fa-tags"></i>
+                    @(Model.Id > 0 ? "Edit deal" : "Add new deal")
+                    <div class="float-right">
+                        <a asp-controller="DealsConfig" asp-action="Collector" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-arrow-left"></i> Back to list
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="Asin" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <input asp-for="Asin" class="form-control" style="max-width:220px" placeholder="B01N5G5RNX" />
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="ProductName" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><input asp-for="ProductName" class="form-control" style="max-width:640px" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="Description" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <textarea asp-for="Description" class="form-control" rows="5" style="max-width:760px"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="CategoryId" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-control" style="max-width:320px"></select>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="AmazonUrl" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <input asp-for="AmazonUrl" class="form-control" style="max-width:760px"
+                                   placeholder="https://www.amazon.com/dp/B01N5G5RNX" />
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="AffiliateUrl" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <input asp-for="AffiliateUrl" class="form-control" style="max-width:760px"
+                                   placeholder="https://www.amazon.com/dp/B01N5G5RNX?tag=yourtag-20" />
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="DiscountType" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <select asp-for="DiscountType" asp-items="Model.DiscountTypes" class="form-control" style="max-width:260px"></select>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="DiscountPercent" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <input asp-for="DiscountPercent" class="form-control" style="max-width:120px" />
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="CouponCode" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><input asp-for="CouponCode" class="form-control" style="max-width:260px" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="Source" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <input asp-for="Source" class="form-control" style="max-width:320px" placeholder="manual" />
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="StartDate" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <input type="date" name="StartDate" class="form-control" style="max-width:200px"
+                                   value="@(Model.StartDate?.ToString("yyyy-MM-dd"))" />
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="ExpireDate" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <input type="date" name="ExpireDate" class="form-control" style="max-width:200px"
+                                   value="@(Model.ExpireDate?.ToString("yyyy-MM-dd"))" />
+                        </div>
+                    </div>
+
+                    @if (Model.Id > 0)
+                    {
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="Status" asp-display-hint="true" /></div>
+                            <div class="col-md-9">
+                                <select asp-for="Status" asp-items="Model.Statuses" class="form-control" style="max-width:260px"></select>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="form-group row">
+                            <div class="col-md-3"></div>
+                            <div class="col-md-9">
+                                <div class="alert alert-info" style="margin:0">
+                                    New deals are collected with status <b>Pending</b> — use the
+                                    <b>Deal Validator</b> to verify and publish them.
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.Id > 0 && Model.CreatedOnUtc.HasValue)
+                    {
+                        <div class="form-group row">
+                            <div class="col-md-3"><label class="col-form-label">Collected</label></div>
+                            <div class="col-md-9">
+                                <span class="text-muted">@Model.CreatedOnUtc.Value.ToString("yyyy-MM-dd HH:mm") UTC</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="far fa-floppy-disk"></i>
+                        @T("Admin.Common.Save").Text
+                    </button>
+                    @if (Model.Id > 0)
+                    {
+                        <a asp-controller="DealsConfig" asp-action="Validator" asp-route-dealId="@Model.Id" class="btn btn-secondary">
+                            <i class="fas fa-check-double"></i> Open in validator
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+</form>

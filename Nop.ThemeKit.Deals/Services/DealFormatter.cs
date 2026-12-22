@@ -1,0 +1,158 @@
+using System.Text.RegularExpressions;
+using Nop.Plugin.ThemeKit.Deals.Domain;
+
+namespace Nop.Plugin.ThemeKit.Deals.Services;
+
+/// <summary>Formatting / sanitizing helpers shared by services, controllers and views.</summary>
+public static partial class DealFormatter
+{
+    /// <summary>Human readable discount label, e.g. "25% off", "Coupon deal", "Free shipping".</summary>
+    public static string DiscountLabel(Deal? deal)
+    {
+        if (deal == null)
+            return "Special deal";
+
+        switch ((DealDiscountType)deal.DiscountType)
+        {
+            case DealDiscountType.PercentOff:
+                return deal.DiscountPercent > 0 ? $"{deal.DiscountPercent:0.##}% off" : "Percent off";
+            case DealDiscountType.FixedAmount:
+                return "Reduced price";
+            case DealDiscountType.CouponCode:
+                return "Coupon deal";
+            case DealDiscountType.BuyOneGetOne:
+                return "Buy one get one";
+            case DealDiscountType.FreeShipping:
+                return "Free shipping";
+            default:
+                return "Special deal";
+        }
+    }
+
+    /// <summary>Short badge for the deal card, e.g. "-25%".</summary>
+    public static string DiscountBadge(Deal? deal)
+    {
+        if (deal == null)
+            return string.Empty;
+
+        return (DealDiscountType)deal.DiscountType switch
+        {
+            DealDiscountType.PercentOff when deal.DiscountPercent > 0 => $"-{deal.DiscountPercent:0.##}%",
+            DealDiscountType.CouponCode when !string.IsNullOrWhiteSpace(deal.CouponCode) => "COUPON",
+            DealDiscountType.FreeShipping => "FREE SHIP",
+            DealDiscountType.BuyOneGetOne => "BOGO",
+            _ => "DEAL"
+        };
+    }
+
+    /// <summary>Human readable validity label, e.g. "Ends in 3 days" / "Ends today" / "Expired".</summary>
+    public static string ExpireLabel(DateTime expireDateUtc)
+    {
+        var now = DateTime.UtcNow;
+        if (expireDateUtc < now)
+            return "Expired";
+
+        var days = (expireDateUtc.Date - now.Date).Days;
+        return days switch
+        {
+            0 => "Ends today",
+            1 => "Ends tomorrow",
+            _ => $"Ends in {days} days"
+        };
+    }
+
+    public static string StartLabel(DateTime startDateUtc)
+    {
+        var now = DateTime.UtcNow;
+        return startDateUtc > now ? $"Starts {startDateUtc:MMM d, yyyy}" : $"Started {startDateUtc:MMM d, yyyy}";
+    }
+
+    /// <summary>English label of a deal status.</summary>
+    public static string StatusLabel(int status) => (DealStatus)status switch
+    {
+        DealStatus.Pending => "Pending",
+        DealStatus.Active => "Active",
+        DealStatus.Rejected => "Rejected",
+        DealStatus.Expired => "Expired",
+        DealStatus.Disabled => "Disabled",
+        _ => "Unknown"
+    };
+
+    /// <summary>English label of a discount type.</summary>
+    public static string DiscountTypeLabel(int type) => (DealDiscountType)type switch
+    {
+        DealDiscountType.PercentOff => "Percent off",
+        DealDiscountType.FixedAmount => "Reduced price",
+        DealDiscountType.CouponCode => "Coupon code",
+        DealDiscountType.BuyOneGetOne => "Buy one get one",
+        DealDiscountType.FreeShipping => "Free shipping",
+        _ => "Other"
+    };
+
+    /// <summary>Short description used on cards (single line, bounded).</summary>
+    public static string ShortDescription(string? description, int maxLength = 140)
+    {
+        var text = StripHtml(description);
+        text = Regex.Replace(text, @"\s+", " ").Trim();
+        return text.Length <= maxLength ? text : text[..maxLength].TrimEnd() + "…";
+    }
+
+    /// <summary>Removes every HTML tag and control character from untrusted text.</summary>
+    public static string StripHtml(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return string.Empty;
+
+        var text = Regex.Replace(value, "<[^>]*>", " ");
+        text = text.Replace("&nbsp;", " ");
+        return new string(text.Where(c => !char.IsControl(c) || c == '\n' || c == '\r' || c == '\t').ToArray());
+    }
+
+    /// <summary>Sanitizes and bounds untrusted text before it is stored.</summary>
+    public static string Sanitize(string? value, int maxLength)
+    {
+        var text = StripHtml(value).Trim();
+        return text.Length <= maxLength ? text : text[..maxLength];
+    }
+
+    /// <summary>
+    /// Current UTC time with <see cref="DateTimeKind.Unspecified"/>.
+    /// nopCommerce stores UTC values in "timestamp without time zone" columns — passing
+    /// a Kind=UTC DateTime as a query parameter makes strict providers (e.g. Npgsql on
+    /// PostgreSQL) reject it, so all values crossing the query / persistence boundary
+    /// are normalized here (no effect on SQL Server / MySQL).
+    /// </summary>
+    public static DateTime UtcNow => DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
+
+    /// <summary>Normalizes a date to Unspecified kind (UTC values pass through unchanged).</summary>
+    public static DateTime Unspecified(DateTime value) => value.Kind switch
+    {
+        DateTimeKind.Utc => DateTime.SpecifyKind(value, DateTimeKind.Unspecified),
+        DateTimeKind.Local => DateTime.SpecifyKind(value.ToUniversalTime(), DateTimeKind.Unspecified),
+        _ => value
+    };
+
+    /// <summary>ASINs are 10 upper-case alphanumeric characters (ISBN-13 book ASINs have 13 digits).</summary>
+    public static bool IsValidAsin(string? asin)
+    {
+        if (string.IsNullOrWhiteSpace(asin))
+            return false;
+
+        asin = asin.Trim();
+        return AsinRegex().IsMatch(asin) || IsbnRegex().IsMatch(asin);
+    }
+
+    /// <summary>True when the URL is an absolute http(s) URL.</summary>
+    public static bool IsValidUrl(string? url)
+    {
+        return !string.IsNullOrWhiteSpace(url)
+            && Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+    }
+
+    [GeneratedRegex("^[A-Z0-9]{10}$")]
+    private static partial Regex AsinRegex();
+
+    [GeneratedRegex("^[0-9]{13}$")]
+    private static partial Regex IsbnRegex();
+}

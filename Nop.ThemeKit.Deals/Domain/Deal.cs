@@ -1,0 +1,51 @@
+using Nop.Core;
+
+namespace Nop.Plugin.ThemeKit.Deals.Domain;
+
+/// <summary>
+/// A deal (offer) for an Amazon product — collected manually, from an authorized data
+/// source or submitted by a supplier through the API.
+/// </summary>
+public class Deal : BaseEntity
+{
+    /// <summary>Amazon Standard Identification Number (10 chars, e.g. B01N5G5RNX).</summary>
+    public string Asin { get; set; } = string.Empty;
+
+    /// <summary>Product name shown on the generated deal page.</summary>
+    public string ProductName { get; set; } = string.Empty;
+
+    /// <summary>English deal description.</summary>
+    public string Description { get; set; } = string.Empty;
+
+    /// <summary>Store category used to group the deal on the listing page (0 = uncategorized).</summary>
+    public int CategoryId { get; set; }
+
+    /// <summary>Plain Amazon product URL.</summary>
+    public string AmazonUrl { get; set; } = string.Empty;
+
+    /// <summary>Affiliate / tracking URL used for the purchase button (falls back to AmazonUrl).</summary>
+    public string AffiliateUrl { get; set; } = string.Empty;
+
+    /// <summary>How the price is reduced, see <see cref="Deals.DealDiscountType"/>.</summary>
+    public int DiscountType { get; set; }
+
+    /// <summary>Discount in percent (0-100) when the type is percent off.</summary>
+    public decimal DiscountPercent { get; set; }
+
+    /// <summary>Coupon code the shopper has to enter (when the type is coupon).</summary>
+    public string CouponCode { get; set; } = string.Empty;
+
+    /// <summary>Where the deal came from: "manual", an authorized data source or a supplier name.</summary>
+    public string Source { get; set; } = string.Empty;
+
+    /// <summary>Lifecycle status, see <see cref="Deals.DealStatus"/>.</summary>
+    public int Status { get; set; }
+
+    /// <summary>The deal is only visible from this date on (UTC).</summary>
+    public DateTime StartDate { get; set; }
+
+    /// <summary>The deal expires at this date (UTC).</summary>
+    public DateTime ExpireDate { get; set; }
+
+    public DateTime CreatedOnUtc { get; set; } = DateTime.UtcNow;
+}

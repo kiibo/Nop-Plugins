@@ -1,0 +1,195 @@
+@model DealAnalyticsModel
+
+@{
+    Layout = "_ConfigurePlugin";
+}
+
+<ul class="nav nav-tabs" style="margin-bottom:20px">
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Configure"><i class="fas fa-cog"></i> Settings</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Collector"><i class="fas fa-inbox"></i> 1. Deal Collector</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Validator"><i class="fas fa-check-double"></i> 2. Deal Validator</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Publisher"><i class="fas fa-bullhorn"></i> 3. Deal Publisher</a></li>
+    <li class="nav-item"><a class="nav-link active" asp-controller="DealsConfig" asp-action="Analytics"><i class="fas fa-chart-line"></i> 4. Deal Analytics</a></li>
+</ul>
+
+<section class="content">
+    <div class="container-fluid">
+
+        <div class="card card-default">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i>
+                Deal Analytics
+                <div class="float-right">
+                    <form asp-controller="DealsConfig" asp-action="RunMaintenance" method="post" style="display:inline">
+                        <button type="submit" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-sync"></i> Run expiry check
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="card-body">
+
+                <div class="row text-center" style="margin-bottom:18px">
+                    <div class="col">
+                        <h3>@Model.TotalDeals</h3>
+                        <div class="text-muted">Total deals</div>
+                    </div>
+                    <div class="col">
+                        <h3>@Model.PublishedDeals</h3>
+                        <div class="text-muted">Published</div>
+                    </div>
+                    <div class="col">
+                        <h3>@Model.PendingDeals</h3>
+                        <div class="text-muted">Pending</div>
+                    </div>
+                    <div class="col">
+                        <h3>@Model.ExpiredDeals</h3>
+                        <div class="text-muted">Expired</div>
+                    </div>
+                    <div class="col">
+                        <h3>@Model.ExpiredRatio%</h3>
+                        <div class="text-muted">Expired deal ratio</div>
+                    </div>
+                </div>
+
+                <div class="row text-center" style="margin-bottom:18px">
+                    <div class="col">
+                        <h3>@Model.TotalPageViews</h3>
+                        <div class="text-muted">Deal page views</div>
+                    </div>
+                    <div class="col">
+                        <h3>@Model.TotalPurchaseClicks</h3>
+                        <div class="text-muted">Purchase link clicks</div>
+                    </div>
+                    <div class="col">
+                        <h3>@Model.ClickThroughRate%</h3>
+                        <div class="text-muted">Click-through rate</div>
+                    </div>
+                    <div class="col">
+                        <h3>@Model.RejectedDeals</h3>
+                        <div class="text-muted">Rejected</div>
+                    </div>
+                    <div class="col"></div>
+                </div>
+
+                <h5>Last 7 days</h5>
+                <table class="table table-bordered table-striped" style="max-width:520px">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Page views</th>
+                            <th>Purchase clicks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var day in Model.Daily)
+                        {
+                            <tr>
+                                <td>@day.Date.ToString("yyyy-MM-dd")</td>
+                                <td>@day.PageViews</td>
+                                <td>@day.PurchaseClicks</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <h5>Top deals</h5>
+                @if (Model.TopDeals.Count == 0)
+                {
+                    <p><em>No traffic recorded yet.</em></p>
+                }
+                else
+                {
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>Deal</th>
+                                <th style="width:110px">Page views</th>
+                                <th style="width:130px">Purchase clicks</th>
+                                <th style="width:90px">CTR</th>
+                                <th style="width:100px">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.TopDeals)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="DealsConfig" asp-action="Validator" asp-route-dealId="@row.DealId">@row.ProductName</a>
+                                    </td>
+                                    <td>@row.PageViews</td>
+                                    <td>@row.PurchaseClicks</td>
+                                    <td>@row.ClickThroughRate%</td>
+                                    <td>@(row.IsPublished ? "Published" : "Hidden")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+
+                <h5>Campaigns</h5>
+                @if (Model.Campaigns.Count == 0)
+                {
+                    <p><em>No clicks recorded yet.</em></p>
+                }
+                else
+                {
+                    <table class="table table-bordered table-striped" style="max-width:520px">
+                        <thead>
+                            <tr>
+                                <th>Campaign</th>
+                                <th style="width:110px">Rows</th>
+                                <th style="width:130px">Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var campaign in Model.Campaigns)
+                            {
+                                <tr>
+                                    <td>@campaign.Campaign</td>
+                                    <td>@campaign.Clicks</td>
+                                    <td>@(campaign.IsPageView ? "Page views" : "Purchase clicks")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+
+                <h5>Recent activity</h5>
+                @if (Model.RecentClicks.Count == 0)
+                {
+                    <p><em>No activity recorded yet.</em></p>
+                }
+                else
+                {
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th style="width:170px">Time (UTC)</th>
+                                <th>Deal</th>
+                                <th style="width:110px">Type</th>
+                                <th style="width:120px">Campaign</th>
+                                <th>Referrer</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.RecentClicks)
+                            {
+                                <tr>
+                                    <td>@row.ClickedOnUtc.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                    <td>
+                                        <a asp-controller="DealsConfig" asp-action="Validator" asp-route-dealId="@row.DealId">@row.ProductName</a>
+                                    </td>
+                                    <td>@(row.IsPageView ? "Page view" : "Purchase click")</td>
+                                    <td>@row.Campaign</td>
+                                    <td style="max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">@row.Referrer</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+    </div>
+</section>

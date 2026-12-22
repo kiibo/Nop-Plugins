@@ -1,0 +1,278 @@
+@model ValidatorModel
+
+@{
+    Layout = "_ConfigurePlugin";
+}
+
+<ul class="nav nav-tabs" style="margin-bottom:20px">
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Configure"><i class="fas fa-cog"></i> Settings</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Collector"><i class="fas fa-inbox"></i> 1. Deal Collector</a></li>
+    <li class="nav-item"><a class="nav-link active" asp-controller="DealsConfig" asp-action="Validator"><i class="fas fa-check-double"></i> 2. Deal Validator</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Publisher"><i class="fas fa-bullhorn"></i> 3. Deal Publisher</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Analytics"><i class="fas fa-chart-line"></i> 4. Deal Analytics</a></li>
+</ul>
+
+<section class="content">
+    <div class="container-fluid">
+
+        @if (Model.Detail != null)
+        {
+            <div class="card card-default">
+                <div class="card-header">
+                    <i class="fas fa-check-double"></i>
+                    Validator — @Model.Detail.ProductName
+                    <span style="margin-left:10px;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;@(Model.Detail.IsPublished ? "background:#d4edda;color:#155724" : "background:#e9ecef;color:#495057")">
+                        @Model.Detail.StatusLabel
+                    </span>
+                </div>
+                <div class="card-body">
+
+                    <div class="row" style="margin-bottom:14px">
+                        <div class="col-md-6">
+                            <ul style="list-style:none;padding:0">
+                                <li><b>ASIN:</b> @Model.Detail.Asin</li>
+                                <li><b>Category:</b> @Model.Detail.CategoryName</li>
+                                <li><b>Discount:</b> @Model.Detail.DiscountLabel</li>
+                                @if (!string.IsNullOrWhiteSpace(Model.Detail.CouponCode))
+                                {
+                                    <li><b>Coupon:</b> @Model.Detail.CouponCode</li>
+                                }
+                                <li><b>Source:</b> @Model.Detail.Source</li>
+                                <li><b>Collected:</b> @Model.Detail.CreatedOnUtc.ToString("yyyy-MM-dd HH:mm") UTC</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul style="list-style:none;padding:0">
+                                <li><b>Amazon URL:</b> @Model.Detail.AmazonUrl</li>
+                                <li><b>Affiliate URL:</b> @Model.Detail.AffiliateUrl</li>
+                                <li><b>Valid:</b> @Model.Detail.StartDate.ToString("yyyy-MM-dd") &rarr; @Model.Detail.ExpireDate.ToString("yyyy-MM-dd")</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom:16px">
+                        <form asp-controller="DealsConfig" asp-action="ValidateDeal" method="post" style="display:inline">
+                            <input type="hidden" name="id" value="@Model.Detail.Id" />
+                            <button type="submit" class="btn btn-secondary btn-sm"><i class="fas fa-redo"></i> Run checks</button>
+                        </form>
+                        <form asp-controller="DealsConfig" asp-action="ApproveDeal" method="post" style="display:inline">
+                            <input type="hidden" name="id" value="@Model.Detail.Id" />
+                            <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-check"></i> Approve &amp; publish</button>
+                        </form>
+                        <form asp-controller="DealsConfig" asp-action="RejectDeal" method="post" style="display:inline">
+                            <input type="hidden" name="id" value="@Model.Detail.Id" />
+                            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-times"></i> Reject</button>
+                        </form>
+                        <form asp-controller="DealsConfig" asp-action="ExtendDeal" method="post" style="display:inline">
+                            <input type="hidden" name="id" value="@Model.Detail.Id" />
+                            <input type="hidden" name="days" value="7" />
+                            <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="fas fa-calendar-plus"></i> +7 days</button>
+                        </form>
+                        <form asp-controller="DealsConfig" asp-action="ExtendDeal" method="post" style="display:inline">
+                            <input type="hidden" name="id" value="@Model.Detail.Id" />
+                            <input type="hidden" name="days" value="30" />
+                            <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="fas fa-calendar-plus"></i> +30 days</button>
+                        </form>
+                        <form asp-controller="DealsConfig" asp-action="ExpireDeal" method="post" style="display:inline">
+                            <input type="hidden" name="id" value="@Model.Detail.Id" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm"
+                                    onclick="return confirm('Mark this deal as expired now?');"><i class="fas fa-ban"></i> Expire now</button>
+                        </form>
+                        <a asp-controller="DealsConfig" asp-action="PreviewDeal" asp-route-id="@Model.Detail.Id" target="_blank" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-eye"></i> Preview page
+                        </a>
+                        <a asp-controller="DealsConfig" asp-action="DealEdit" asp-route-id="@Model.Detail.Id" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-edit"></i> Edit deal
+                        </a>
+                    </div>
+
+                    <h5>Checklist</h5>
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th style="width:180px">Check</th>
+                                <th style="width:100px">Result</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var check in Model.Detail.Checks)
+                            {
+                                <tr>
+                                    <td>@check.Name</td>
+                                    <td>
+                                        <span style="padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;@(check.IsError ? "background:#f8d7da;color:#721c24" : check.IsWarning ? "background:#fff3cd;color:#856404" : "background:#d4edda;color:#155724")">
+                                            @(check.IsError ? "Error" : check.IsWarning ? "Warning" : "OK")
+                                        </span>
+                                    </td>
+                                    <td>@check.Message</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <h5>Product matching</h5>
+                    <form asp-controller="DealsConfig" asp-action="Validator" method="get" class="form-horizontal" style="margin-bottom:12px">
+                        <input type="hidden" name="dealId" value="@Model.Detail.Id" />
+                        <div class="form-group row">
+                            <div class="col-md-5">
+                                <input name="matchSearch" value="@Model.Detail.MatchSearch" class="form-control"
+                                       placeholder="Search store products by name, SKU or ASIN" />
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-secondary"><i class="fas fa-search"></i> Match products</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    @if (Model.Detail.ProductMatches.Count == 0)
+                    {
+                        <p><em>No matching store product found — the deal stays a pure Amazon offer.</em></p>
+                    }
+                    else
+                    {
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th style="width:90px">Product ID</th>
+                                    <th>Store product</th>
+                                    <th style="width:110px">SKU</th>
+                                    <th style="width:90px">Price</th>
+                                    <th style="width:90px">Old price</th>
+                                    <th style="width:130px">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var match in Model.Detail.ProductMatches)
+                                {
+                                    <tr>
+                                        <td>@match.ProductId</td>
+                                        <td>@match.ProductName</td>
+                                        <td>@match.Sku</td>
+                                        <td>@match.Price.ToString("0.00")</td>
+                                        <td>@match.OldPrice.ToString("0.00")</td>
+                                        <td>
+                                            <form asp-controller="DealsConfig" asp-action="RecordProductPrice" method="post">
+                                                <input type="hidden" name="id" value="@Model.Detail.Id" />
+                                                <input type="hidden" name="productId" value="@match.ProductId" />
+                                                <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                                    <i class="fas fa-file-invoice-dollar"></i> Verify price
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+
+                    <h5>Price verification history</h5>
+                    @if (Model.Detail.PriceHistory.Count == 0)
+                    {
+                        <p><em>No verified price recorded yet.</em></p>
+                    }
+                    else
+                    {
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th style="width:150px">Recorded (UTC)</th>
+                                    <th style="width:110px">Price</th>
+                                    <th style="width:130px">Original price</th>
+                                    <th>Verification source</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var price in Model.Detail.PriceHistory)
+                                {
+                                    <tr>
+                                        <td>@price.RecordedOnUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                                        <td>@price.Price.ToString("0.00")</td>
+                                        <td>@price.OriginalPrice.ToString("0.00")</td>
+                                        <td>@price.VerificationSource</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="card card-default">
+            <div class="card-header">
+                <i class="fas fa-list-check"></i>
+                Validation queue
+            </div>
+            <div class="card-body">
+                @if (Model.Queue.Count == 0)
+                {
+                    <p><em>No deals to validate.</em></p>
+                }
+                else
+                {
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th style="width:110px">ASIN</th>
+                                <th>Product</th>
+                                <th style="width:110px">Source</th>
+                                <th style="width:90px">Status</th>
+                                <th style="width:110px">Checks</th>
+                                <th style="width:180px">Validity</th>
+                                <th style="width:230px">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Queue)
+                            {
+                                <tr>
+                                    <td>@item.Asin</td>
+                                    <td>@item.ProductName</td>
+                                    <td>@item.Source</td>
+                                    <td>
+                                        <span style="padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;@(item.Status == 1 ? "background:#d4edda;color:#155724" : "background:#e9ecef;color:#495057")">
+                                            @item.StatusLabel
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (item.ErrorCount > 0)
+                                        {
+                                            <span style="padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#f8d7da;color:#721c24">@item.ErrorCount error(s)</span>
+                                        }
+                                        @if (item.WarningCount > 0)
+                                        {
+                                            <span style="padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#fff3cd;color:#856404">@item.WarningCount warning(s)</span>
+                                        }
+                                        @if (item.ErrorCount == 0 && item.WarningCount == 0)
+                                        {
+                                            <span style="padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#d4edda;color:#155724">all green</span>
+                                        }
+                                    </td>
+                                    <td>@item.StartDate.ToString("yyyy-MM-dd") &rarr; @item.ExpireDate.ToString("yyyy-MM-dd")</td>
+                                    <td>
+                                        <a asp-controller="DealsConfig" asp-action="Validator" asp-route-dealId="@item.Id">Inspect</a>
+                                        @if (item.CanPublish)
+                                        {
+                                            <span> | </span>
+                                            <form asp-controller="DealsConfig" asp-action="ApproveDeal" method="post" style="display:inline">
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button type="submit" class="btn btn-link btn-sm" style="padding:0">Publish</button>
+                                            </form>
+                                        }
+                                        <span> | </span>
+                                        <form asp-controller="DealsConfig" asp-action="RejectDeal" method="post" style="display:inline">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn btn-link btn-sm" style="padding:0">Reject</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+    </div>
+</section>

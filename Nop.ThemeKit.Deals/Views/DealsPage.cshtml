@@ -1,0 +1,113 @@
+@model DealsPageModel
+
+@{
+    Layout = "_ColumnsOne";
+
+    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css");
+    NopHtml.AddTitleParts(Model.MetaTitle);
+    NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+    NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    NopHtml.AddCanonicalUrlParts(Model.CanonicalUrl);
+}
+
+<div class="page deals-page">
+    <div class="page-title tk-deals-head">
+        <h1 class="tk-deals-title">@Model.Heading</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.SubHeading))
+        {
+            <p class="tk-deals-subtitle">@Model.SubHeading</p>
+        }
+    </div>
+
+    <div class="tk-deals-toolbar">
+        <form asp-controller="Deals" asp-action="Index" method="get" class="tk-deals-search">
+            <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+            <input type="text" name="search" value="@Model.Search" class="tk-deals-search-input"
+                   placeholder="Search deals, ASINs or coupon codes" />
+            <button type="submit" class="tk-deals-search-btn">Search</button>
+        </form>
+    </div>
+
+    <div class="tk-deals-categories">
+        <a class="tk-deals-cat @(Model.CategoryId == 0 ? "active" : null)"
+           asp-controller="Deals" asp-action="Index">All deals</a>
+        @foreach (var category in Model.Categories)
+        {
+            <a class="tk-deals-cat @(Model.CategoryId == category.CategoryId ? "active" : null)"
+               href="@category.Url">
+                @category.Name <span class="tk-deals-cat-count">@category.DealCount</span>
+            </a>
+        }
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
+    {
+        <h2 class="tk-deals-cath2">@Model.CategoryName deals</h2>
+    }
+
+    @if (Model.Deals.Count == 0)
+    {
+        <div class="tk-deals-empty">
+            <p>@(Model.IsFiltered ? "No deals match your filter." : "No live deals right now — please check back soon.")</p>
+            @if (Model.IsFiltered)
+            {
+                <a asp-controller="Deals" asp-action="Index">Show all deals</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="tk-deals-grid">
+            @foreach (var deal in Model.Deals)
+            {
+                <div class="tk-deal-card">
+                    @if (!string.IsNullOrWhiteSpace(deal.DiscountBadge))
+                    {
+                        <span class="tk-deal-badge">@deal.DiscountBadge</span>
+                    }
+                    <h3 class="tk-deal-name">
+                        <a href="@deal.PageUrl">@deal.ProductName</a>
+                    </h3>
+                    @if (!string.IsNullOrWhiteSpace(deal.ShortDescription))
+                    {
+                        <p class="tk-deal-desc">@deal.ShortDescription</p>
+                    }
+                    <div class="tk-deal-meta">
+                        <span class="tk-deal-discount">@deal.DiscountLabel</span>
+                        @if (!string.IsNullOrWhiteSpace(deal.CouponCode))
+                        {
+                            <span class="tk-deal-coupon">@deal.CouponCode</span>
+                        }
+                    </div>
+                    <div class="tk-deal-foot">
+                        <span class="tk-deal-expire">@deal.ExpireLabel</span>
+                        <a class="tk-deal-link" href="@deal.PageUrl">View deal</a>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (Model.HasPreviousPage || Model.HasNextPage)
+        {
+            <div class="tk-deals-pager">
+                @if (Model.HasPreviousPage)
+                {
+                    <a class="tk-deals-pager-link"
+                       asp-controller="Deals" asp-action="Index"
+                       asp-route-categoryId="@Model.CategoryId"
+                       asp-route-search="@Model.Search"
+                       asp-route-pageIndex="@(Model.PageIndex - 1)">&larr; Previous</a>
+                }
+                <span class="tk-deals-pager-info">Page @(Model.PageIndex + 1)</span>
+                @if (Model.HasNextPage)
+                {
+                    <a class="tk-deals-pager-link"
+                       asp-controller="Deals" asp-action="Index"
+                       asp-route-categoryId="@Model.CategoryId"
+                       asp-route-search="@Model.Search"
+                       asp-route-pageIndex="@(Model.PageIndex + 1)">Next &rarr;</a>
+                }
+            </div>
+        }
+    }
+</div>

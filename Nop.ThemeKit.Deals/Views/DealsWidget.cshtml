@@ -1,0 +1,50 @@
+@model DealsWidgetModel
+
+@{
+    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css");
+}
+
+@* Discover Better Deals — home page widget (placement follows the display position setting) *@
+<div class="tk-deals-widget">
+    <div class="tk-deals-head">
+        <h2 class="tk-deals-title">@Model.Heading</h2>
+        @if (!string.IsNullOrWhiteSpace(Model.SubHeading))
+        {
+            <p class="tk-deals-subtitle">@Model.SubHeading</p>
+        }
+    </div>
+
+    <div class="tk-deals-grid">
+        @foreach (var deal in Model.Deals)
+        {
+            <div class="tk-deal-card">
+                @if (!string.IsNullOrWhiteSpace(deal.DiscountBadge))
+                {
+                    <span class="tk-deal-badge">@deal.DiscountBadge</span>
+                }
+                <h3 class="tk-deal-name">
+                    <a href="@deal.PageUrl">@deal.ProductName</a>
+                </h3>
+                @if (!string.IsNullOrWhiteSpace(deal.ShortDescription))
+                {
+                    <p class="tk-deal-desc">@deal.ShortDescription</p>
+                }
+                <div class="tk-deal-meta">
+                    <span class="tk-deal-discount">@deal.DiscountLabel</span>
+                    @if (!string.IsNullOrWhiteSpace(deal.CouponCode))
+                    {
+                        <span class="tk-deal-coupon">@deal.CouponCode</span>
+                    }
+                </div>
+                <div class="tk-deal-foot">
+                    <span class="tk-deal-expire">@deal.ExpireLabel</span>
+                    <a class="tk-deal-link" href="@deal.PageUrl">View deal</a>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="tk-deals-foot">
+        <a class="tk-deals-viewall" href="@Model.ViewAllUrl">@Model.ViewAllText &rarr;</a>
+    </div>
+</div>

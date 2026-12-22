@@ -1,0 +1,168 @@
+@model CollectorModel
+
+@{
+    Layout = "_ConfigurePlugin";
+}
+
+<ul class="nav nav-tabs" style="margin-bottom:20px">
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Configure"><i class="fas fa-cog"></i> Settings</a></li>
+    <li class="nav-item"><a class="nav-link active" asp-controller="DealsConfig" asp-action="Collector"><i class="fas fa-inbox"></i> 1. Deal Collector</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Validator"><i class="fas fa-check-double"></i> 2. Deal Validator</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Publisher"><i class="fas fa-bullhorn"></i> 3. Deal Publisher</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Analytics"><i class="fas fa-chart-line"></i> 4. Deal Analytics</a></li>
+</ul>
+
+<section class="content">
+    <div class="container-fluid">
+
+        <div class="card card-default">
+            <div class="card-header">
+                <i class="fas fa-inbox"></i>
+                Deal Collector — collected deals
+                <div class="float-right">
+                    <a asp-controller="DealsConfig" asp-action="DealEdit" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Add new deal
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+
+                <form asp-controller="DealsConfig" asp-action="Collector" method="get" class="form-horizontal" style="margin-bottom:16px">
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <input name="search" value="@Model.Search" class="form-control" placeholder="Search name, ASIN or coupon code" />
+                        </div>
+                        <div class="col-md-2">
+                            <select asp-for="StatusId" asp-items="Model.Statuses" name="statusId" class="form-control"></select>
+                        </div>
+                        <div class="col-md-3">
+                            <select asp-for="CategoryId" asp-items="Model.Categories" name="categoryId" class="form-control"></select>
+                        </div>
+                        <div class="col-md-2">
+                            <select name="source" class="form-control">
+                                <option value="">All sources</option>
+                                @foreach (var source in Model.Sources)
+                                {
+                                    <option value="@source" selected="@(source == Model.Source ? "selected" : null)">@source</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-secondary">
+                                <i class="fas fa-search"></i> Filter
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                @if (Model.Deals.Count == 0)
+                {
+                    <p><em>No deals collected yet — add the first deal or let an authorized source submit one.</em></p>
+                }
+                else
+                {
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th style="width:110px">ASIN</th>
+                                <th>Product</th>
+                                <th style="width:120px">Category</th>
+                                <th style="width:110px">Discount</th>
+                                <th style="width:110px">Source</th>
+                                <th style="width:90px">Status</th>
+                                <th style="width:170px">Validity</th>
+                                <th style="width:80px">Views</th>
+                                <th style="width:80px">Clicks</th>
+                                <th style="width:210px">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var deal in Model.Deals)
+                            {
+                                <tr>
+                                    <td>@deal.Asin</td>
+                                    <td>@deal.ProductName</td>
+                                    <td>@deal.CategoryName</td>
+                                    <td>@deal.DiscountLabel</td>
+                                    <td>@deal.Source</td>
+                                    <td>
+                                        <span style="padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;@(deal.IsPublished ? "background:#d4edda;color:#155724" : "background:#e9ecef;color:#495057")">
+                                            @deal.StatusLabel
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @deal.StartDate.ToString("yyyy-MM-dd") &rarr; @deal.ExpireDate.ToString("yyyy-MM-dd")
+                                    </td>
+                                    <td>@deal.PageViews</td>
+                                    <td>@deal.PurchaseClicks</td>
+                                    <td>
+                                        <a asp-controller="DealsConfig" asp-action="DealEdit" asp-route-id="@deal.Id">Edit</a>
+                                        <span> | </span>
+                                        <a asp-controller="DealsConfig" asp-action="Validator" asp-route-dealId="@deal.Id">Validate</a>
+                                        <span> | </span>
+                                        <a asp-controller="DealsConfig" asp-action="PreviewDeal" asp-route-id="@deal.Id" target="_blank">Preview</a>
+                                        <span> | </span>
+                                        <a asp-controller="DealsConfig" asp-action="DealDelete" asp-route-id="@deal.Id"
+                                           onclick="return confirm('Delete this deal together with its price history and click data?');">Delete</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <div style="margin-top:12px">
+                        @if (Model.HasPreviousPage)
+                        {
+                            <a class="btn btn-secondary btn-sm"
+                               asp-controller="DealsConfig" asp-action="Collector"
+                               asp-route-search="@Model.Search"
+                               asp-route-statusId="@Model.StatusId"
+                               asp-route-categoryId="@Model.CategoryId"
+                               asp-route-source="@Model.Source"
+                               asp-route-pageIndex="@(Model.PageIndex - 1)">&larr; Previous</a>
+                        }
+                        <span style="margin:0 10px">Page @(Model.PageIndex + 1) — @Model.TotalCount deal(s)</span>
+                        @if (Model.HasNextPage)
+                        {
+                            <a class="btn btn-secondary btn-sm"
+                               asp-controller="DealsConfig" asp-action="Collector"
+                               asp-route-search="@Model.Search"
+                               asp-route-statusId="@Model.StatusId"
+                               asp-route-categoryId="@Model.CategoryId"
+                               asp-route-source="@Model.Source"
+                               asp-route-pageIndex="@(Model.PageIndex + 1)">Next &rarr;</a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card card-default">
+            <div class="card-header">
+                <i class="fas fa-plug"></i>
+                Input channels
+            </div>
+            <div class="card-body">
+                <ul>
+                    <li><b>Manual entry</b> — use <i>Add new deal</i> above.</li>
+                    <li>
+                        <b>Authorized data sources &amp; suppliers</b> —
+                        @if (!Model.ApiEnabled)
+                        {
+                            <span class="text-danger">the submission API is currently disabled (Settings tab).</span>
+                        }
+                        else if (!Model.ApiConfigured)
+                        {
+                            <span class="text-danger">the submission API needs an access token (Settings tab).</span>
+                        }
+                        else
+                        {
+                            <span>submissions are accepted via <code>POST /deals-api/submit</code> (JSON, token in the <code>X-Deals-Token</code> header) and land here with status <b>Pending</b>.</span>
+                        }
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</section>

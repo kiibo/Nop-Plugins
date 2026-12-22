@@ -1,0 +1,146 @@
+@model ConfigurationModel
+
+@{
+    Layout = "_ConfigurePlugin";
+}
+
+<ul class="nav nav-tabs" style="margin-bottom:20px">
+    <li class="nav-item"><a class="nav-link active" asp-controller="DealsConfig" asp-action="Configure"><i class="fas fa-cog"></i> Settings</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Collector"><i class="fas fa-inbox"></i> 1. Deal Collector</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Validator"><i class="fas fa-check-double"></i> 2. Deal Validator</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Publisher"><i class="fas fa-bullhorn"></i> 3. Deal Publisher</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="DealsConfig" asp-action="Analytics"><i class="fas fa-chart-line"></i> 4. Deal Analytics</a></li>
+</ul>
+
+<form asp-controller="DealsConfig" asp-action="Configure" method="post" id="tk-deals-settings-form">
+    <section class="content">
+        <div class="container-fluid">
+
+            @* ===== Storefront widget settings ===== *@
+            <div class="card card-default">
+                <div class="card-header">
+                    <i class="fas fa-store"></i>
+                    Storefront — Discover Better Deals
+                </div>
+                <div class="card-body">
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="Enabled" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><nop-editor asp-for="Enabled" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="ShowOnHomePage" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><nop-editor asp-for="ShowOnHomePage" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="HomePagePosition" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <select asp-for="HomePagePosition" asp-items="Model.HomePagePositions" class="form-control" style="max-width:320px"></select>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="NumberOfDeals" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><input asp-for="NumberOfDeals" class="form-control" style="max-width:120px" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="ListPageSize" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><input asp-for="ListPageSize" class="form-control" style="max-width:120px" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="WidgetTitle" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><input asp-for="WidgetTitle" class="form-control" style="max-width:520px" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="WidgetSubtitle" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><input asp-for="WidgetSubtitle" class="form-control" style="max-width:640px" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="BuyButtonText" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><input asp-for="BuyButtonText" class="form-control" style="max-width:320px" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="ShowCouponCode" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><nop-editor asp-for="ShowCouponCode" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><label class="col-form-label">Frontend title preview</label></div>
+                        <div class="col-md-9">
+                            <div class="alert alert-info" style="margin:0">
+                                <strong>@Model.WidgetTitle</strong><br />
+                                @Model.WidgetSubtitle
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="far fa-floppy-disk"></i>
+                        @T("Admin.Common.Save").Text
+                    </button>
+                </div>
+            </div>
+
+            @* ===== Submission API (Deal Collector input channel) ===== *@
+            <div class="card card-default">
+                <div class="card-header">
+                    <i class="fas fa-plug"></i>
+                    Submission API — authorized data sources &amp; suppliers
+                </div>
+                <div class="card-body">
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="ApiEnabled" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><nop-editor asp-for="ApiEnabled" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="ApiToken" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><input asp-for="ApiToken" class="form-control" style="max-width:420px" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="AuthorizedSources" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <input asp-for="AuthorizedSources" class="form-control" style="max-width:640px"
+                                   placeholder="Amazon Associates feed, supplier-acme, myntra-feed" />
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="ExpiryCheckIntervalMinutes" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><input asp-for="ExpiryCheckIntervalMinutes" class="form-control" style="max-width:120px" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"></div>
+                        <div class="col-md-9">
+                            <div class="alert alert-info" style="margin:0">
+                                Submissions land in the <b>Deal Collector</b> with status <b>Pending</b> and are checked by the
+                                <b>Deal Validator</b> before publishing. Endpoint: <code>POST /deals-api/submit</code>
+                                (JSON, token in the <code>X-Deals-Token</code> header).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="far fa-floppy-disk"></i>
+                        @T("Admin.Common.Save").Text
+                    </button>
+                </div>
+            </div>
+
+            @* ===== Overview ===== *@
+            <div class="card card-default">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie"></i>
+                    Overview
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col"><h3>@Model.TotalDeals</h3><div class="text-muted">Total deals</div></div>
+                        <div class="col"><h3>@Model.ActiveDeals</h3><div class="text-muted">Published</div></div>
+                        <div class="col"><h3>@Model.PendingDeals</h3><div class="text-muted">Pending</div></div>
+                        <div class="col"><h3>@Model.ExpiredDeals</h3><div class="text-muted">Expired</div></div>
+                        <div class="col"><h3>@Model.RejectedDeals</h3><div class="text-muted">Rejected</div></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+</form>
