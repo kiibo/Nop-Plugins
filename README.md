@@ -9,6 +9,7 @@ nopCommerce **5.00** plugin collection (ThemeKit series) · Nopcommerce plugins 
 | [Nop.ThemeKit.LlmsTxt](Nop.ThemeKit.LlmsTxt) | 5.00.1 | Generates `/llms.txt` and `/llms-full.txt` with AI-readable site information, linked from the footer |
 | [Nop.ThemeKit.BuyOnAmazon](Nop.ThemeKit.BuyOnAmazon) | 5.00.4 | "Buy on Amazon" button on product pages, per-product links with a global fallback, customisable look |
 | [Nop.ThemeKit.Deals](Nop.ThemeKit.Deals) | 5.00.2 | "Discover Better Deals" deal manager: collector (manual entry + authorized source / supplier submissions), validator (product matching, ASIN checks, deal verification, validity management), publisher (auto-generated English deal pages with product images, categories, SEO metadata) and analytics (page views, purchase link clicks, expired deal ratio) |
+| [Nop.ThemeKit.BlogPaths](Nop.ThemeKit.BlogPaths) | 5.00.1 | SEO-friendly blog URLs: blog posts live under /blog/{slug} instead of the flat /{slug} path — internal links, canonical tags and the sitemap are rewritten automatically, old flat URLs are 301-redirected (no core changes, nop routing hooks only) |
 
 **Requirements**: nopCommerce 5.00 (`SupportedVersions: ["5.00"]`, target framework `net10.0`)
 
@@ -163,6 +164,7 @@ Nop-Plugins/
 ├── Nop.ThemeKit.LlmsTxt/              # plugin sources (same layout)
 ├── Nop.ThemeKit.BuyOnAmazon/          # plugin sources (same layout)
 ├── Nop.ThemeKit.Deals/               # plugin sources (same layout)
+├── Nop.ThemeKit.BlogPaths/          # plugin sources (same layout)
 ├── LICENSE                            # MIT
 └── README.md
 ```

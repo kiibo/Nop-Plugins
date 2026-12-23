@@ -1,0 +1,55 @@
+@model ConfigurationModel
+
+@{
+    Layout = "_ConfigurePlugin";
+}
+
+<form asp-controller="BlogPathsConfig" asp-action="Configure" method="post" id="tk-blogpaths-settings-form">
+    <section class="content">
+        <div class="container-fluid">
+            <div class="card card-default">
+                <div class="card-header">
+                    <i class="fas fa-link"></i>
+                    SEO-friendly blog paths
+                </div>
+                <div class="card-body">
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="Enabled" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><nop-editor asp-for="Enabled" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="BlogPrefix" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <input asp-for="BlogPrefix" class="form-control" style="max-width:260px" placeholder="blog" />
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="RedirectOldUrls" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><nop-editor asp-for="RedirectOldUrls" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><label class="col-form-label">Example</label></div>
+                        <div class="col-md-9">
+                            <div class="alert alert-info" style="margin:0">
+                                <b>Blog post URL:</b> <code>/@Model.ExampleUrl</code><br />
+                                All internal links, canonical URLs and the sitemap use this format automatically.
+                                Old flat URLs (<code>/your-blog-post</code>) are 301-redirected to the new location
+                                when "Redirect old flat URLs" is on.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="far fa-floppy-disk"></i>
+                        @T("Admin.Common.Save").Text
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</form>

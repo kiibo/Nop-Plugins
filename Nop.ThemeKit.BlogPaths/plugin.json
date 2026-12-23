@@ -1,0 +1,11 @@
+{
+  "Group": "ThemeKit",
+  "FriendlyName": "ThemeKit Blog Paths",
+  "SystemName": "ThemeKit.BlogPaths",
+  "Version": "5.00.1",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "NopThemeCollection500",
+  "DisplayOrder": 8,
+  "FileName": "Nop.ThemeKit.BlogPaths.dll",
+  "Description": "SEO-friendly blog URLs: blog posts live under /blog/{slug} (e.g. /blog/my-post) instead of the flat /{slug} path. All internal links, canonical URLs and the sitemap are rewritten automatically, and old flat URLs are 301-redirected to the new location."
+}
