@@ -63,6 +63,12 @@ public static class DealText
     public static string Share => T("Plugins.ThemeKit.Deals.Public.Share", "Share");
     public static string LinkCopied => T("Plugins.ThemeKit.Deals.Public.LinkCopied", "Link copied");
     public static string ViewProductDetails => T("Plugins.ThemeKit.Deals.Public.ViewProductDetails", "View product details on Amazon");
+
+    //share
+    public static string ShareDeal => T("Plugins.ThemeKit.Deals.Public.ShareDeal", "Share deal");
+    public static string ShareSubtitle => T("Plugins.ThemeKit.Deals.Public.ShareSubtitle", "Copy the link or send it out fast.");
+    public static string CopyLink => T("Plugins.ThemeKit.Deals.Public.CopyLink", "Copy link");
+    public static string Facebook => T("Plugins.ThemeKit.Deals.Public.Facebook", "Facebook");
     public static string ExpiredAlert => T("Plugins.ThemeKit.Deals.Public.ExpiredAlert", "This deal has expired — the offer may no longer be available.");
     public static string StartsSoonAlert => T("Plugins.ThemeKit.Deals.Public.StartsSoonAlert", "This deal starts soon:");
     public static string Uncategorized => T("Plugins.ThemeKit.Deals.Public.Uncategorized", "Uncategorized");
