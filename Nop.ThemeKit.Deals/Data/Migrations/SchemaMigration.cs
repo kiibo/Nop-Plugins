@@ -17,6 +17,7 @@ public class SchemaMigration : Migration
         var dealTable = NameCompatibilityManager.GetTableName(typeof(Deal));
 
         CreateDealIndex(dealTable, "IX_TK_Deals_Deal_Asin", nameof(Deal.Asin));
+        CreateDealIndex(dealTable, "IX_TK_Deals_Deal_SeName", nameof(Deal.SeName));
         CreateDealIndex(dealTable, "IX_TK_Deals_Deal_Status_ExpireDate", nameof(Deal.Status), nameof(Deal.ExpireDate));
         CreateDealIndex(dealTable, "IX_TK_Deals_Deal_CategoryId", nameof(Deal.CategoryId));
 

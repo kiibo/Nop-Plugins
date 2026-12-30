@@ -121,6 +121,7 @@ public static class DealsDefaults
     public const string ListRouteName = "ThemeKitDealsList";
     public const string CategoryRouteName = "ThemeKitDealsCategory";
     public const string DetailsRouteName = "ThemeKitDealDetails";
+    public const string DetailsSeoRouteName = "ThemeKitDealDetailsSeo";
     public const string BuyRouteName = "ThemeKitDealBuy";
     public const string ApiRouteName = "ThemeKitDealsApiSubmit";
 }

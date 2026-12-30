@@ -42,7 +42,10 @@ public class DealsController : BasePluginController
         return View("~/Plugins/ThemeKit.Deals/Views/DealsPage.cshtml", model);
     }
 
-    /// <summary>Deal detail page (/deal/{id}) — records one page view.</summary>
+    /// <summary>
+    /// Legacy deal detail URL (/deal/{id}) — permanently redirected (301) to the SEO URL
+    /// (/deal/{yyyy-MM-dd}-{platform}-{product-name}) so indexed links keep their ranking.
+    /// </summary>
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
@@ -54,7 +57,30 @@ public class DealsController : BasePluginController
         if (model == null)
             return NotFound();
 
-        await _analyticsService.RecordPageViewAsync(id, GetReferrer());
+        return RedirectPermanent(model.CanonicalUrl);
+    }
+
+    /// <summary>SEO deal detail page (/deal/{seName}) — records one page view.</summary>
+    [HttpGet]
+    public async Task<IActionResult> DetailsBySlug(string seName)
+    {
+        var settings = await _settingService.LoadSettingAsync<DealsSettings>();
+        if (!settings.Enabled)
+            return NotFound();
+
+        var deal = await _dealService.GetDealBySeNameAsync(seName);
+        if (deal == null)
+            return NotFound();
+
+        var model = await _publisherService.BuildDealDetailsModelAsync(deal.Id);
+        if (model == null)
+            return NotFound();
+
+        //the slug in the URL must match the canonical one exactly (slugs are stored lower-case)
+        if (!string.Equals(seName, deal.SeName, StringComparison.Ordinal))
+            return RedirectPermanent(model.CanonicalUrl);
+
+        await _analyticsService.RecordPageViewAsync(deal.Id, GetReferrer());
 
         return View("~/Plugins/ThemeKit.Deals/Views/DealDetailsPage.cshtml", model);
     }
@@ -75,7 +101,10 @@ public class DealsController : BasePluginController
             target = (deal.AmazonUrl ?? string.Empty).Trim();
 
         if (!DealFormatter.IsValidUrl(target))
-            return RedirectToAction(nameof(Details), new { id });
+        {
+            var model = await _publisherService.BuildDealDetailsModelAsync(id);
+            return model == null ? NotFound() : RedirectPermanent(model.CanonicalUrl);
+        }
 
         await _analyticsService.RecordPurchaseClickAsync(id, GetReferrer(), campaign);
 

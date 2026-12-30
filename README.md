@@ -8,7 +8,7 @@ nopCommerce **5.00** plugin collection (ThemeKit series) · Nopcommerce plugins 
 | [Nop.ThemeKit.RichProductReview](Nop.ThemeKit.RichProductReview) | 5.00.3 | Product reviews with pictures: image upload, pictures inside reviews — plus an "Images" column in the admin Product reviews list for review+picture moderation |
 | [Nop.ThemeKit.LlmsTxt](Nop.ThemeKit.LlmsTxt) | 5.00.1 | Generates `/llms.txt` and `/llms-full.txt` with AI-readable site information, linked from the footer |
 | [Nop.ThemeKit.BuyOnAmazon](Nop.ThemeKit.BuyOnAmazon) | 5.00.4 | "Buy on Amazon" button on product pages, per-product links with a global fallback, customisable look |
-| [Nop.ThemeKit.Deals](Nop.ThemeKit.Deals) | 5.00.2 | "Discover Better Deals" deal manager: collector (manual entry + authorized source / supplier submissions), validator (product matching, ASIN checks, deal verification, validity management), publisher (auto-generated English deal pages with product images, categories, SEO metadata) and analytics (page views, purchase link clicks, expired deal ratio) |
+| [Nop.ThemeKit.Deals](Nop.ThemeKit.Deals) | 5.00.5 | "Discover Better Deals" deal manager: collector (manual entry + authorized source / supplier submissions), validator (product matching, ASIN checks, deal verification, validity management), publisher (auto-generated English deal pages with product images, categories, SEO metadata and SEO-friendly /deal/{date}-{platform}-{product-name} URLs, legacy /deal/{id} 301-redirected) and analytics (page views, purchase link clicks, expired deal ratio) |
 | [Nop.ThemeKit.BlogPaths](Nop.ThemeKit.BlogPaths) | 5.00.1 | SEO-friendly blog URLs: blog posts live under /blog/{slug} instead of the flat /{slug} path — internal links, canonical tags and the sitemap are rewritten automatically, old flat URLs are 301-redirected (no core changes, nop routing hooks only) |
 
 **Requirements**: nopCommerce 5.00 (`SupportedVersions: ["5.00"]`, target framework `net10.0`)
@@ -173,6 +173,7 @@ Nop-Plugins/
 - All plugins are `BasePlugin` + `IWidgetPlugin` (public widget zones); admin configuration pages use `[AuthorizeAdmin]` + `Area(Admin)` controllers
 - Only nopCommerce **5.00** is supported (its plugin API is not compatible with 4.x: `IWidgetPlugin.GetWidgetZonesAsync`, event consumers `IConsumer<T>.HandleEventAsync` etc. all have 5.00 signatures)
 - Razor views are runtime-compiled: always verify that every `Model.X` / `asp-for="X"` reference in a plugin view exists on the bound model — a missing property only explodes at runtime
+- Static assets (CSS/JS) referenced from plugin views must carry a version query string, e.g. `NopHtml.AddCssFileParts("~/Plugins/<SystemName>/Content/css/styles.css?v=5.00.5")` — CDNs (Cloudflare etc.) and browsers cache static files with long `max-age`; without changing the URL, users who install a new plugin version keep seeing the old styles. Bump the `?v=` value on every release. If an old release already shipped without it: purge the CDN cache for the asset path and hard-refresh the browser to recover (see the "静态资源缓存" section in the Deals plugin README for the full checklist)
 
 ## License
 

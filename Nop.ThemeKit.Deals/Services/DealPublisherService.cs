@@ -190,7 +190,7 @@ public class DealPublisherService : IDealPublisherService
             MetaTitle = seo.MetaTitle,
             MetaDescription = seo.MetaDescription,
             MetaKeywords = seo.MetaKeywords,
-            CanonicalUrl = GetDealUrl(deal.Id),
+            CanonicalUrl = GetDealUrl(deal),
             Id = deal.Id,
             Asin = (deal.Asin ?? string.Empty).Trim().ToUpperInvariant(),
             ProductName = DealFormatter.Sanitize(deal.ProductName, 400),
@@ -238,7 +238,7 @@ public class DealPublisherService : IDealPublisherService
                 ProductName = DealFormatter.Sanitize(deal.ProductName, 400),
                 CategoryName = categoryNames.TryGetValue(deal.CategoryId, out var name) ? name : "Uncategorized",
                 DiscountLabel = DealFormatter.DiscountLabel(deal),
-                PageUrl = GetDealUrl(deal.Id),
+                PageUrl = GetDealUrl(deal),
                 IsPublished = IsVisible(deal),
                 Status = deal.Status,
                 StatusLabel = DealFormatter.StatusLabel(deal.Status),
@@ -286,7 +286,17 @@ public class DealPublisherService : IDealPublisherService
 
     public virtual string GetCategoryUrl(int categoryId) => $"{_webHelper.GetStoreLocation()}deals/category/{categoryId}";
 
-    public virtual string GetDealUrl(int dealId) => $"{_webHelper.GetStoreLocation()}deal/{dealId}";
+    public virtual string GetDealUrl(Deal deal)
+    {
+        ArgumentNullException.ThrowIfNull(deal);
+
+        //SEO URL: /deal/{yyyy-MM-dd}-{platform}-{product-name}; the legacy /deal/{id}
+        //fallback only applies while a legacy row has not been backfilled yet (the
+        //request is then 301-redirected to the slug URL by the controller)
+        return string.IsNullOrWhiteSpace(deal.SeName)
+            ? $"{_webHelper.GetStoreLocation()}deal/{deal.Id}"
+            : $"{_webHelper.GetStoreLocation()}deal/{deal.SeName}";
+    }
 
     public virtual string GetBuyUrl(int dealId, string? campaign = null)
     {
@@ -322,7 +332,7 @@ public class DealPublisherService : IDealPublisherService
             DiscountBadge = DealFormatter.DiscountBadge(deal),
             CouponCode = (deal.CouponCode ?? string.Empty).Trim(),
             CategoryName = categoryNames.TryGetValue(deal.CategoryId, out var name) ? name : "Uncategorized",
-            PageUrl = GetDealUrl(deal.Id),
+            PageUrl = GetDealUrl(deal),
             BuyUrl = GetBuyUrl(deal.Id),
             ExpireDate = deal.ExpireDate,
             ExpireLabel = DealFormatter.ExpireLabel(deal.ExpireDate)

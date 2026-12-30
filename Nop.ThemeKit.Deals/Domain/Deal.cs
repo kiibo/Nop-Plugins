@@ -14,6 +14,13 @@ public class Deal : BaseEntity
     /// <summary>Product name shown on the generated deal page.</summary>
     public string ProductName { get; set; } = string.Empty;
 
+    /// <summary>
+    /// SEO slug of the generated deal page ("{yyyy-MM-dd}-{platform}-{product-name}",
+    /// e.g. "2026-12-30-amazon-baseus-picogo-power-bank-5000mah"). Generated once when the
+    /// deal is saved and kept stable afterwards so indexed URLs never break.
+    /// </summary>
+    public string SeName { get; set; } = string.Empty;
+
     /// <summary>Product image URL (shown on the widget cards and deal pages).</summary>
     public string ImageUrl { get; set; } = string.Empty;
 

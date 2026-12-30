@@ -6,12 +6,12 @@
 
 ### 前台
 
-- **主页 Widget**：`Discover Better Deals - Find useful products, real savings and smarter buying ideas`（标题/副标题可改），可开关、可选显示位置（主页顶部 / 分类前 / 畅销前 / 商品前 / 主页底部）
+- **主页 Widget**：`Discover Better Deals - Find useful products, real savings and smarter buying ideas`（标题/副标题可改），可开关、可选显示位置（主页顶部 / 分类前 / 畅销前 / 商品前 / 主页底部）；标题居中，卡片行居中不贴左边缘，仅 1 条优惠时自动切换为居中横向特惠卡，桌面/平板/手机自适应（版本 5.00.3 UI 优化，5.00.4 修复静态资源缓存导致UI不更新，5.00.6 详情页/列表页采用暖石色卡片风UI（参考 sales-aholic））
 - **产品图片**：Widget 卡片、列表页、详情页展示商品图（录入/提交时填 Image URL；未填时显示中性占位图）
 - **自动生成英文优惠页**：
   - `/deals` —— 优惠列表（分类导航 + 搜索 + 分页）
   - `/deals/category/{categoryId}` —— 分类聚合页（按商城 Category 分组）
-  - `/deal/{id}` —— 优惠详情页（折扣、优惠券码、有效期、验证价格、相关推荐）
+  - `/deal/{seo-slug}` —— 优惠详情页（折扣、优惠券码、有效期、验证价格、相关推荐），URL 为 SEO 友好的 `/deal/{日期}-{平台}-{产品名}`，如 `/deal/2026-12-30-amazon-baseus-picogo-power-bank-5000mah`；旧式 `/deal/{id}` 自动 301 到新 URL，已收录链接不失权
   - `/deal/{id}/buy` —— 带点击跟踪的购买跳转（Affiliate URL 优先，回退 Amazon URL）
 - **SEO Metadata 自动生成（英文）**：每页独立 `<title>` / meta description / meta keywords / canonical / Open Graph + schema.org Product JSON-LD
 - 主题无关、纯自包含样式（`Content/css/styles.css`）
@@ -98,9 +98,21 @@ Content-Type: application/json
 
 ## 说明与限制
 
-- 优惠页 URL：`/deals`、`/deals/category/{id}`、`/deal/{id}`、`/deal/{id}/buy`（优先级高于 `{SeName}` 通用路由）
+- 优惠页 URL：`/deals`、`/deals/category/{id}`、`/deal/{seo-slug}`、`/deal/{id}/buy`（优先级高于 `{SeName}` 通用路由）；SEO slug 在优惠首次保存时生成（日期=创建日期 UTC + 平台=amazon/来源 + 产品名），之后保持不变，产品改名不会破坏已收录 URL；旧数据首次读取时自动补齐（版本 5.00.5 迁移自动加列）
 - 商品图片支持绝对 `http(s)` 图片 URL（Amazon 图 / CDN 图均可）；从 5.00.1 升级无需重装，应用启动时自动加列（版本 5.00.2 迁移）
 - 购买跳转仅允许绝对 `http(s)` URL（防开放重定向）；录入与提交文本自动剥离 HTML
 - 日期按 **UTC** 处理；过期优惠自动转 `Expired`（定时任务 + 每次查询双重兜底，前台永不展示过期优惠）
 - 卸载保留数据表（价格/点击历史不丢失），仅移除设置、资源、Widget 注册与定时任务
 - 目标框架 `net10.0`，仅支持 nopCommerce 5.00
+
+## 注意事项：静态资源缓存（升级后 UI 不生效必看）
+
+**现象**：覆盖安装新版后，页面 HTML 已是新版本，但样式仍是旧的。
+
+**原因**：`Content/css/styles.css` 等静态文件被 CDN（如 Cloudflare）以 `cache-control: max-age=31536000` 缓存，浏览器同样长期缓存；文件名不变则新旧内容无法区分。
+
+**处理**：
+
+1. 插件视图引用静态资源时必须带版本查询串：`NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.00.5")` —— 每次发布新版本同步更新 `?v=` 值，URL 变化会同时击穿 CDN 与浏览器缓存（本插件自 5.00.4 起已内置）；
+2. 若旧版本未带版本参数：先在 Cloudflare 后台 Caching → Configuration → **Purge Cache**（Purge Everything 或按 URL 清除 `/Plugins/ThemeKit.Deals/Content/css/*`），再强制刷新浏览器（Ctrl+F5）；
+3. 验证方法：`curl -I "https://域名/Plugins/ThemeKit.Deals/Content/css/styles.css?nocache=123"`，对比带随机参数与不带参数的响应内容/`cf-cache-status`，即可判断源站文件是否为新、CDN 是否在投喂旧缓存。

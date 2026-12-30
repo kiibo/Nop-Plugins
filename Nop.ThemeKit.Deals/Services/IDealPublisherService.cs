@@ -33,6 +33,9 @@ public interface IDealPublisherService
     //generated page URLs
     string GetListUrl();
     string GetCategoryUrl(int categoryId);
-    string GetDealUrl(int dealId);
+
+    /// <summary>SEO URL of the deal page: /deal/{yyyy-MM-dd}-{platform}-{product-name}.</summary>
+    string GetDealUrl(Deal deal);
+
     string GetBuyUrl(int dealId, string? campaign = null);
 }

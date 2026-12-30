@@ -10,6 +10,15 @@ public interface IDealService
 {
     Task<Deal?> GetDealByIdAsync(int id);
 
+    /// <summary>Gets a deal by its SEO slug (case-insensitive).</summary>
+    Task<Deal?> GetDealBySeNameAsync(string seName);
+
+    /// <summary>
+    /// Returns the SEO slug of the deal ("{yyyy-MM-dd}-{platform}-{product-name}"), generating
+    /// and persisting it first when it is still empty. Existing slugs are never changed.
+    /// </summary>
+    Task<string> EnsureSeNameAsync(Deal deal);
+
     Task<IList<Deal>> GetDealsByIdsAsync(IList<int> ids);
 
     /// <summary>Filtered / paged deal list for the admin collector (statusId -1 = all statuses).</summary>

@@ -3,7 +3,7 @@
 @{
     Layout = "_ColumnsOne";
 
-    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css");
+    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.00.6");
     NopHtml.AddTitleParts(Model.MetaTitle);
     NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
     NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
@@ -11,7 +11,7 @@
 }
 
 <div class="page deals-page">
-    <div class="page-title tk-deals-head">
+    <div class="tk-deals-hero-card tk-deals-head">
         <h1 class="tk-deals-title">@Model.Heading</h1>
         @if (!string.IsNullOrWhiteSpace(Model.SubHeading))
         {
@@ -57,43 +57,50 @@
     }
     else
     {
-        <div class="tk-deals-grid">
+        <div class="tk-deals-grid@(Model.Deals.Count == 1 ? " tk-deals-grid--single" : "")">
             @foreach (var deal in Model.Deals)
             {
-                <div class="tk-deal-card">
-                    <div class="tk-deal-imgwrap">
-                        @if (!string.IsNullOrWhiteSpace(deal.ImageUrl))
-                        {
-                            <img class="tk-deal-img" src="@deal.ImageUrl" alt="@deal.ProductName" loading="lazy" />
-                        }
-                        else
-                        {
-                            <span class="tk-deal-imgph" aria-hidden="true">🛍️</span>
-                        }
-                    </div>
-                    @if (!string.IsNullOrWhiteSpace(deal.DiscountBadge))
-                    {
-                        <span class="tk-deal-badge">@deal.DiscountBadge</span>
-                    }
-                    <h3 class="tk-deal-name">
-                        <a href="@deal.PageUrl">@deal.ProductName</a>
-                    </h3>
-                    @if (!string.IsNullOrWhiteSpace(deal.ShortDescription))
-                    {
-                        <p class="tk-deal-desc">@deal.ShortDescription</p>
-                    }
-                    <div class="tk-deal-meta">
-                        <span class="tk-deal-discount">@deal.DiscountLabel</span>
+                var isPercent = deal.DiscountBadge.StartsWith("-");
+                <article class="tk-deal-card">
+                    <a class="tk-deal-media" href="@deal.PageUrl" aria-label="@deal.ProductName">
+                        <span class="tk-deal-badge@(isPercent ? " is-percent" : "")">@deal.DiscountBadge</span>
+                        <span class="tk-deal-media-inner">
+                            @if (!string.IsNullOrWhiteSpace(deal.ImageUrl))
+                            {
+                                <img class="tk-deal-img" src="@deal.ImageUrl" alt="@deal.ProductName" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="tk-deal-imgph" aria-hidden="true">🛍️</span>
+                            }
+                        </span>
+                    </a>
+                    <div class="tk-deal-body">
+                        <div class="tk-deal-priceline">
+                            @if (isPercent)
+                            {
+                                <span class="tk-deal-price">@deal.DiscountBadge</span>
+                                <span class="tk-deal-off">@deal.DiscountLabel</span>
+                            }
+                            else
+                            {
+                                <span class="tk-deal-price">@deal.DiscountLabel</span>
+                            }
+                        </div>
+                        <h3 class="tk-deal-name">
+                            <a href="@deal.PageUrl">@deal.ProductName</a>
+                        </h3>
+                        <div class="tk-deal-posted">@deal.ExpireLabel</div>
                         @if (!string.IsNullOrWhiteSpace(deal.CouponCode))
                         {
-                            <span class="tk-deal-coupon">@deal.CouponCode</span>
+                            <button type="button" class="tk-copy-btn" data-code="@deal.CouponCode">
+                                <span class="tk-copy-label">Click to copy code</span>
+                                <span class="tk-copy-code">@deal.CouponCode</span>
+                            </button>
                         }
+                        <a class="tk-deal-buy" href="@deal.BuyUrl" rel="nofollow sponsored noopener" target="_blank">Get this deal</a>
                     </div>
-                    <div class="tk-deal-foot">
-                        <span class="tk-deal-expire">@deal.ExpireLabel</span>
-                        <a class="tk-deal-link" href="@deal.PageUrl">View deal</a>
-                    </div>
-                </div>
+                </article>
             }
         </div>
 
@@ -121,3 +128,31 @@
         }
     }
 </div>
+
+<script>
+    if (!window.tkCopyBound) {
+        window.tkCopyBound = true;
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest('.tk-copy-btn');
+            if (!b) return;
+            var code = b.getAttribute('data-code') || '';
+            var label = b.querySelector('.tk-copy-label');
+            var done = function () {
+                b.classList.add('copied');
+                if (label) label.textContent = 'Copied!';
+                setTimeout(function () {
+                    b.classList.remove('copied');
+                    if (label) label.textContent = 'Click to copy code';
+                }, 1500);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(done, done);
+            } else {
+                var t = document.createElement('textarea');
+                t.value = code; document.body.appendChild(t); t.select();
+                try { document.execCommand('copy'); } catch (err) { }
+                document.body.removeChild(t); done();
+            }
+        });
+    }
+</script>

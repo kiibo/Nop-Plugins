@@ -24,11 +24,18 @@ public class RouteProvider : IRouteProvider
             pattern: "deals/category/{categoryId:int}",
             defaults: new { controller = "Deals", action = "Index" });
 
-        //detail page: /deal/{id}
+        //detail page (legacy id form): /deal/{id} — kept for old links, 301-redirected to the SEO URL
         endpointRouteBuilder.MapControllerRoute(
             name: DealsDefaults.DetailsRouteName,
             pattern: "deal/{id:int}",
             defaults: new { controller = "Deals", action = "Details" });
+
+        //SEO detail page: /deal/{seName}, e.g. /deal/2026-12-30-amazon-baseus-picogo-power-bank-5000mah
+        //(registered after the {id:int} route, so plain integers keep matching the legacy route)
+        endpointRouteBuilder.MapControllerRoute(
+            name: DealsDefaults.DetailsSeoRouteName,
+            pattern: "deal/{seName}",
+            defaults: new { controller = "Deals", action = "DetailsBySlug" });
 
         //tracked purchase link: /deal/{id}/buy
         endpointRouteBuilder.MapControllerRoute(

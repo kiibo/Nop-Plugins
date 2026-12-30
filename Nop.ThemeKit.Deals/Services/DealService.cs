@@ -21,6 +21,45 @@ public class DealService : IDealService
     public virtual async Task<Deal?> GetDealByIdAsync(int id) =>
         id <= 0 ? null : await _dealRepository.GetByIdAsync(id);
 
+    public virtual async Task<Deal?> GetDealBySeNameAsync(string seName)
+    {
+        if (string.IsNullOrWhiteSpace(seName))
+            return null;
+
+        seName = seName.Trim().ToLowerInvariant();
+        return await _dealRepository.Table
+            .Where(d => d.SeName == seName)
+            .OrderBy(d => d.Id)
+            .FirstOrDefaultAsync();
+    }
+
+    public virtual async Task<string> EnsureSeNameAsync(Deal deal)
+    {
+        ArgumentNullException.ThrowIfNull(deal);
+
+        if (!string.IsNullOrWhiteSpace(deal.SeName))
+            return deal.SeName;
+
+        //"{yyyy-MM-dd}-{platform}-{product-name}", made unique with a -2 / -3 / … suffix
+        var baseSlug = DealFormatter.BuildDealSlug(deal);
+        var slug = baseSlug;
+        for (var i = 2; await SlugInUseAsync(slug, deal.Id); i++)
+        {
+            slug = $"{baseSlug}-{i}";
+            if (slug.Length > 400)
+                slug = slug[..400].Trim('-');
+        }
+
+        deal.SeName = slug;
+        if (deal.Id > 0)
+            await _dealRepository.UpdateAsync(deal);
+
+        return slug;
+    }
+
+    protected virtual async Task<bool> SlugInUseAsync(string slug, int dealId) =>
+        await _dealRepository.Table.AnyAsync(d => d.SeName == slug && d.Id != dealId);
+
     public virtual async Task<IList<Deal>> GetDealsByIdsAsync(IList<int> ids)
     {
         ids = (ids ?? new List<int>()).Where(id => id > 0).Distinct().ToList();
@@ -36,11 +75,14 @@ public class DealService : IDealService
         int categoryId = 0, string? source = null, int pageIndex = 0, int pageSize = int.MaxValue)
     {
         var query = BuildSearchQuery(search, statusId, categoryId, source);
-        return await query
+        var deals = await query
             .OrderByDescending(d => d.CreatedOnUtc)
             .Skip(pageIndex * pageSize)
             .Take(pageSize)
             .ToListAsync();
+
+        await EnsureSeNamesAsync(deals);
+        return deals;
     }
 
     public virtual async Task<int> CountDealsAsync(string? search = null, int statusId = -1,
@@ -87,9 +129,22 @@ public class DealService : IDealService
             .ThenByDescending(d => d.CreatedOnUtc);
 
         if (count > 0)
-            return await ordered.Take(count).ToListAsync();
+        {
+            var top = await ordered.Take(count).ToListAsync();
+            await EnsureSeNamesAsync(top);
+            return top;
+        }
 
-        return await ordered.ToListAsync();
+        var all = await ordered.ToListAsync();
+        await EnsureSeNamesAsync(all);
+        return all;
+    }
+
+    /// <summary>Generates and persists the SEO slug for legacy rows that predate the SeName column.</summary>
+    protected virtual async Task EnsureSeNamesAsync(IList<Deal> deals)
+    {
+        foreach (var deal in deals.Where(d => string.IsNullOrWhiteSpace(d.SeName)))
+            await EnsureSeNameAsync(deal);
     }
 
     public virtual async Task<int> CountVisibleDealsAsync(int categoryId = 0)
@@ -110,7 +165,11 @@ public class DealService : IDealService
         deal.CreatedOnUtc = DealFormatter.UtcNow;
         deal.StartDate = DealFormatter.Unspecified(deal.StartDate);
         deal.ExpireDate = DealFormatter.Unspecified(deal.ExpireDate);
+        deal.SeName = string.Empty;
         await _dealRepository.InsertAsync(deal);
+
+        //the id is needed for the uniqueness check, so the slug is generated right after the insert
+        await EnsureSeNameAsync(deal);
     }
 
     public virtual async Task UpdateDealAsync(Deal deal)
@@ -118,7 +177,25 @@ public class DealService : IDealService
         ArgumentNullException.ThrowIfNull(deal);
         deal.StartDate = DealFormatter.Unspecified(deal.StartDate);
         deal.ExpireDate = DealFormatter.Unspecified(deal.ExpireDate);
+
+        //the slug is generated once and then kept stable so indexed URLs never break
+        if (string.IsNullOrWhiteSpace(deal.SeName))
+            deal.SeName = await BuildUniqueSlugAsync(deal);
+
         await _dealRepository.UpdateAsync(deal);
+    }
+
+    protected virtual async Task<string> BuildUniqueSlugAsync(Deal deal)
+    {
+        var baseSlug = DealFormatter.BuildDealSlug(deal);
+        var slug = baseSlug;
+        for (var i = 2; await SlugInUseAsync(slug, deal.Id); i++)
+        {
+            slug = $"{baseSlug}-{i}";
+            if (slug.Length > 400)
+                slug = slug[..400].Trim('-');
+        }
+        return slug;
     }
 
     public virtual async Task DeleteDealAsync(Deal deal)

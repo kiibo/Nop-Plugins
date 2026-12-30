@@ -3,7 +3,7 @@
 @{
     Layout = "_ColumnsOne";
 
-    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css");
+    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.00.6");
     NopHtml.AddTitleParts(Model.MetaTitle);
     NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
     NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
@@ -28,154 +28,231 @@
         + $"\"url\":\"{Model.CanonicalUrl}\","
         + "\"availability\":\"https://schema.org/InStock\"}}";
     NopHtml.AddJsonLdParts(jsonLd);
+
+    var isPercent = Model.DiscountBadge.StartsWith("-");
+    var hasCoupon = Model.ShowCouponCode && !string.IsNullOrWhiteSpace(Model.CouponCode);
 }
 
 <div class="page deal-details-page">
-    <div class="tk-deal-breadcrumb">
-        <a href="@Model.ListingUrl">&larr; All deals</a>
+    <a class="tk-back-pill" href="@Model.ListingUrl">
+        <span aria-hidden="true">&larr;</span> Back to deals
+    </a>
+
+    <nav class="tk-crumbs" aria-label="Breadcrumb">
+        <a href="@Model.ListingUrl">Deals</a>
         @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
         {
             <span> / </span>
             <a href="@Model.CategoryUrl">@Model.CategoryName</a>
         }
-    </div>
+    </nav>
 
-    <div class="tk-deal-detail-head">
-        @if (!string.IsNullOrWhiteSpace(Model.DiscountBadge))
-        {
-            <span class="tk-deal-badge">@Model.DiscountBadge</span>
-        }
-        <h1 class="tk-deals-title">@Model.ProductName</h1>
-        <p class="tk-deals-subtitle tk-deal-subhead">@Model.DiscountLabel · @Model.ExpireLabel</p>
-    </div>
-
-    @if (Model.IsExpired)
-    {
-        <div class="tk-deal-alert">This deal has expired — the offer may no longer be available.</div>
-    }
-    else if (Model.IsNotYetActive)
-    {
-        <div class="tk-deal-alert">This deal starts soon: @Model.StartLabel.</div>
-    }
-
-    <div class="tk-deal-detail-body">
-        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
-        {
-            <div class="tk-deal-hero">
-                <img src="@Model.ImageUrl" alt="@Model.ProductName" />
-            </div>
-        }
-
-        @if (!string.IsNullOrWhiteSpace(Model.Description))
-        {
-            <div class="tk-deal-description">@Model.Description</div>
-        }
-
-        @if (Model.ShowCouponCode && !string.IsNullOrWhiteSpace(Model.CouponCode))
-        {
-            <div class="tk-deal-couponbox">
-                <span class="tk-deal-couponbox-label">Coupon code</span>
-                <code class="tk-deal-couponbox-code">@Model.CouponCode</code>
-                <span class="tk-deal-couponbox-hint">Enter this code at checkout to get the deal.</span>
-            </div>
-        }
-
-        <ul class="tk-deal-facts">
-            <li><strong>Discount:</strong> @Model.DiscountLabel</li>
-            <li><strong>Validity:</strong> @Model.StartLabel — until @Model.ExpireDate.ToString("MMM d, yyyy") (@Model.ExpireLabel)</li>
-            @if (!string.IsNullOrWhiteSpace(Model.Asin))
-            {
-                <li><strong>ASIN:</strong> @Model.Asin</li>
-            }
-            @if (!string.IsNullOrWhiteSpace(Model.Source))
-            {
-                <li><strong>Source:</strong> @Model.Source</li>
-            }
-            @if (Model.LatestPrice != null)
-            {
-                <li>
-                    <strong>Verified price:</strong> @Model.LatestPrice.Price.ToString("0.00")
-                    @if (Model.LatestPrice.OriginalPrice > Model.LatestPrice.Price)
-                    {
-                        <span class="tk-deal-oldprice">(was @Model.LatestPrice.OriginalPrice.ToString("0.00"))</span>
-                    }
-                    — verified @Model.LatestPrice.RecordedOnUtc.ToString("MMM d, yyyy") via @Model.LatestPrice.VerificationSource
-                </li>
-            }
-        </ul>
-
-        <div class="tk-deal-actions">
-            <a class="tk-deal-buybtn" href="@Model.BuyUrl" rel="nofollow sponsored noopener" target="_blank">@Model.BuyButtonText</a>
-            @if (!string.IsNullOrWhiteSpace(Model.AmazonUrl))
-            {
-                <a class="tk-deal-amazonlink" href="@Model.AmazonUrl" rel="nofollow noopener" target="_blank">View product details</a>
-            }
-        </div>
-
-        @if (Model.PriceHistory.Count > 0)
-        {
-            <div class="tk-deal-prices">
-                <h2>Price verification history</h2>
-                <table class="tk-deal-table">
-                    <thead>
-                        <tr>
-                            <th>Recorded</th>
-                            <th>Price</th>
-                            <th>Original price</th>
-                            <th>Verified by</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var price in Model.PriceHistory)
+    <div class="tk-detail-grid">
+        <article class="tk-detail-card">
+            <header class="tk-detail-head">
+                <h1 class="tk-detail-title">@Model.ProductName</h1>
+                <div class="tk-detail-subline">
+                    <span class="tk-detail-posted">@Model.ExpireLabel</span>
+                    <div class="tk-detail-pricebox">
+                        <div class="tk-detail-price">@(isPercent ? Model.DiscountBadge : Model.DiscountLabel)</div>
+                        @if (isPercent)
                         {
-                            <tr>
-                                <td>@price.RecordedOnUtc.ToString("MMM d, yyyy")</td>
-                                <td>@price.Price.ToString("0.00")</td>
-                                <td>@price.OriginalPrice.ToString("0.00")</td>
-                                <td>@price.VerificationSource</td>
-                            </tr>
+                            <div class="tk-detail-offrow">
+                                <span class="tk-related-off">@Model.DiscountLabel</span>
+                            </div>
                         }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </div>
-
-    @if (Model.RelatedDeals.Count > 0)
-    {
-        <div class="tk-deals-related">
-            <h2>More deals like this</h2>
-            <div class="tk-deals-grid">
-                @foreach (var deal in Model.RelatedDeals)
-                {
-                    <div class="tk-deal-card">
-                        <div class="tk-deal-imgwrap">
-                            @if (!string.IsNullOrWhiteSpace(deal.ImageUrl))
-                            {
-                                <img class="tk-deal-img" src="@deal.ImageUrl" alt="@deal.ProductName" loading="lazy" />
-                            }
-                            else
-                            {
-                                <span class="tk-deal-imgph" aria-hidden="true">🛍️</span>
-                            }
-                        </div>
-                        @if (!string.IsNullOrWhiteSpace(deal.DiscountBadge))
-                        {
-                            <span class="tk-deal-badge">@deal.DiscountBadge</span>
-                        }
-                        <h3 class="tk-deal-name">
-                            <a href="@deal.PageUrl">@deal.ProductName</a>
-                        </h3>
-                        <div class="tk-deal-meta">
-                            <span class="tk-deal-discount">@deal.DiscountLabel</span>
-                        </div>
-                        <div class="tk-deal-foot">
-                            <span class="tk-deal-expire">@deal.ExpireLabel</span>
-                            <a class="tk-deal-link" href="@deal.PageUrl">View deal</a>
-                        </div>
                     </div>
-                }
+                </div>
+            </header>
+
+            @if (Model.IsExpired)
+            {
+                <div class="tk-deal-alert">This deal has expired — the offer may no longer be available.</div>
+            }
+            else if (Model.IsNotYetActive)
+            {
+                <div class="tk-deal-alert">This deal starts soon: @Model.StartLabel.</div>
+            }
+
+            <div class="tk-detail-cols">
+                <div class="tk-detail-media">
+                    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                    {
+                        <img src="@Model.ImageUrl" alt="@Model.ProductName" />
+                    }
+                    else
+                    {
+                        <span class="tk-deal-imgph" aria-hidden="true">🛍️</span>
+                    }
+                </div>
+
+                <div class="tk-detail-info">
+                    <div class="tk-info-card">
+                        <div class="tk-eyebrow">Deal details</div>
+                        <ul class="tk-facts">
+                            <li><span class="tk-fact-k">Discount</span> <span class="tk-fact-v">@Model.DiscountLabel</span></li>
+                            <li><span class="tk-fact-k">Validity</span> <span class="tk-fact-v">@Model.StartLabel — until @Model.ExpireDate.ToString("MMM d, yyyy") (@Model.ExpireLabel)</span></li>
+                            @if (!string.IsNullOrWhiteSpace(Model.Asin))
+                            {
+                                <li><span class="tk-fact-k">ASIN</span> <span class="tk-fact-v">@Model.Asin</span></li>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(Model.Source))
+                            {
+                                <li><span class="tk-fact-k">Source</span> <span class="tk-fact-v">@Model.Source</span></li>
+                            }
+                            @if (Model.LatestPrice != null)
+                            {
+                                <li>
+                                    <span class="tk-fact-k">Verified price</span>
+                                    <span class="tk-fact-v">
+                                        @Model.LatestPrice.Price.ToString("0.00")
+                                        @if (Model.LatestPrice.OriginalPrice > Model.LatestPrice.Price)
+                                        {
+                                            <span class="tk-oldprice">@Model.LatestPrice.OriginalPrice.ToString("0.00")</span>
+                                        }
+                                        · verified @Model.LatestPrice.RecordedOnUtc.ToString("MMM d, yyyy")
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                    @if (hasCoupon)
+                    {
+                        <div class="tk-info-card tk-coupon-card">
+                            <div class="tk-eyebrow">Promo code</div>
+                            <button type="button" class="tk-copy-btn" data-code="@Model.CouponCode">
+                                <span class="tk-copy-label">Click to copy code</span>
+                                <span class="tk-copy-code">@Model.CouponCode</span>
+                            </button>
+                            <p class="tk-coupon-hint">Enter this code at checkout to get the deal.</p>
+                        </div>
+                    }
+
+                    <div class="tk-info-card tk-buy-card">
+                        <a class="tk-buy-btn" href="@Model.BuyUrl" rel="nofollow sponsored noopener" target="_blank">@Model.BuyButtonText</a>
+                        @if (!string.IsNullOrWhiteSpace(Model.AmazonUrl))
+                        {
+                            <a class="tk-amazonlink" href="@Model.AmazonUrl" rel="nofollow noopener" target="_blank">View product details on Amazon</a>
+                        }
+                    </div>
+                </div>
             </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <div class="tk-info-card tk-detail-desc">
+                    <div class="tk-eyebrow">About this deal</div>
+                    <p class="tk-desc-text">@Model.Description</p>
+                </div>
+            }
+
+            @if (Model.PriceHistory.Count > 0)
+            {
+                <div class="tk-info-card tk-detail-prices">
+                    <div class="tk-eyebrow">Price verification history</div>
+                    <table class="tk-deal-table">
+                        <thead>
+                            <tr>
+                                <th>Recorded</th>
+                                <th>Price</th>
+                                <th>Original price</th>
+                                <th>Verified by</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var price in Model.PriceHistory)
+                            {
+                                <tr>
+                                    <td>@price.RecordedOnUtc.ToString("MMM d, yyyy")</td>
+                                    <td>@price.Price.ToString("0.00")</td>
+                                    <td>@price.OriginalPrice.ToString("0.00")</td>
+                                    <td>@price.VerificationSource</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </article>
+
+        @if (Model.RelatedDeals.Count > 0)
+        {
+            <aside class="tk-detail-aside">
+                <div class="tk-info-card">
+                    <div class="tk-eyebrow">Other deals</div>
+                    <div class="tk-related-list">
+                        @foreach (var deal in Model.RelatedDeals)
+                        {
+                            var relPercent = deal.DiscountBadge.StartsWith("-");
+                            <a class="tk-related-item" href="@deal.PageUrl">
+                                <span class="tk-related-thumb">
+                                    @if (!string.IsNullOrWhiteSpace(deal.ImageUrl))
+                                    {
+                                        <img src="@deal.ImageUrl" alt="@deal.ProductName" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="tk-deal-imgph" aria-hidden="true">🛍️</span>
+                                    }
+                                </span>
+                                <span class="tk-related-body">
+                                    <span class="tk-related-name">@deal.ProductName</span>
+                                    <span class="tk-related-meta">
+                                        <span class="tk-related-price">@(relPercent ? deal.DiscountBadge : deal.DiscountLabel)</span>
+                                        @if (relPercent)
+                                        {
+                                            <span class="tk-related-off">@deal.DiscountLabel</span>
+                                        }
+                                    </span>
+                                </span>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </aside>
+        }
+    </div>
+
+    @* mobile sticky action rail *@
+    <div class="tk-sticky-rail" aria-hidden="false">
+        <div class="tk-sticky-rail-inner">
+            @if (hasCoupon)
+            {
+                <button type="button" class="tk-copy-btn" data-code="@Model.CouponCode">
+                    <span class="tk-copy-label">Copy code</span>
+                    <span class="tk-copy-code">@Model.CouponCode</span>
+                </button>
+            }
+            <a class="tk-buy-btn" href="@Model.BuyUrl" rel="nofollow sponsored noopener" target="_blank">@Model.BuyButtonText</a>
         </div>
-    }
+    </div>
 </div>
+
+<script>
+    if (!window.tkCopyBound) {
+        window.tkCopyBound = true;
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest('.tk-copy-btn');
+            if (!b) return;
+            var code = b.getAttribute('data-code') || '';
+            var label = b.querySelector('.tk-copy-label');
+            var done = function () {
+                b.classList.add('copied');
+                if (label) label.textContent = 'Copied!';
+                setTimeout(function () {
+                    b.classList.remove('copied');
+                    if (label) label.textContent = label.closest('.tk-sticky-rail') ? 'Copy code' : 'Click to copy code';
+                }, 1500);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(done, done);
+            } else {
+                var t = document.createElement('textarea');
+                t.value = code; document.body.appendChild(t); t.select();
+                try { document.execCommand('copy'); } catch (err) { }
+                document.body.removeChild(t); done();
+            }
+        });
+    }
+</script>

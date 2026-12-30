@@ -157,6 +157,71 @@ public static partial class DealFormatter
         return IsValidUrl(url) ? url : string.Empty;
     }
 
+    /// <summary>
+    /// URL slug of arbitrary text: lower-case ASCII letters and digits separated by single
+    /// hyphens, bounded to <paramref name="maxLength"/> characters (cut at a word boundary).
+    /// </summary>
+    public static string Slugify(string? value, int maxLength = 70)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return string.Empty;
+
+        var text = value.Trim().ToLowerInvariant().Replace("&", " and ");
+        text = Regex.Replace(text, @"[^a-z0-9]+", "-").Trim('-');
+
+        if (text.Length > maxLength)
+        {
+            text = text[..maxLength];
+            var lastDash = text.LastIndexOf('-');
+            if (lastDash > maxLength / 2)
+                text = text[..lastDash];
+            text = text.Trim('-');
+        }
+
+        return text;
+    }
+
+    /// <summary>
+    /// Platform part of the deal URL slug: "amazon" when one of the deal URLs points to
+    /// Amazon, otherwise the slugified source name (ignored when it is just "manual"),
+    /// with "online" as the neutral fallback.
+    /// </summary>
+    public static string PlatformSlug(string? source, string? amazonUrl, string? affiliateUrl)
+    {
+        foreach (var url in new[] { amazonUrl, affiliateUrl })
+        {
+            if (IsValidUrl(url) && Uri.TryCreate(url!.Trim(), UriKind.Absolute, out var uri)
+                && uri.Host.Contains("amazon.", StringComparison.OrdinalIgnoreCase))
+                return "amazon";
+        }
+
+        var sourceSlug = Slugify(source, 30);
+        return string.IsNullOrEmpty(sourceSlug) || sourceSlug == "manual" ? "online" : sourceSlug;
+    }
+
+    /// <summary>
+    /// SEO slug of a deal page: "{yyyy-MM-dd}-{platform}-{product-name}",
+    /// e.g. "2026-12-30-amazon-baseus-picogo-power-bank-5000mah".
+    /// </summary>
+    public static string BuildDealSlug(DateTime createdOnUtc, string? source, string? amazonUrl,
+        string? affiliateUrl, string? productName)
+    {
+        var date = Unspecified(createdOnUtc).ToString("yyyy-MM-dd");
+        var platform = PlatformSlug(source, amazonUrl, affiliateUrl);
+        var name = Slugify(productName, 70);
+
+        var slug = string.Join("-", new[] { date, platform, name }.Where(p => !string.IsNullOrEmpty(p)));
+        slug = Regex.Replace(slug, @"-+", "-").Trim('-');
+        return string.IsNullOrEmpty(slug) ? "deal" : slug;
+    }
+
+    /// <summary>SEO slug of a deal page, see <see cref="BuildDealSlug(DateTime, string?, string?, string?, string?)"/>.</summary>
+    public static string BuildDealSlug(Deal deal)
+    {
+        ArgumentNullException.ThrowIfNull(deal);
+        return BuildDealSlug(deal.CreatedOnUtc, deal.Source, deal.AmazonUrl, deal.AffiliateUrl, deal.ProductName);
+    }
+
     [GeneratedRegex("^[A-Z0-9]{10}$")]
     private static partial Regex AsinRegex();
 
