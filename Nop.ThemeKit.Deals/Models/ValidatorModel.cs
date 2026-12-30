@@ -75,7 +75,6 @@ public class ValidatorDetailModel
     public string ImageUrl { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string CategoryName { get; set; } = string.Empty;
-    public string AmazonUrl { get; set; } = string.Empty;
     public string AffiliateUrl { get; set; } = string.Empty;
     public string DiscountLabel { get; set; } = string.Empty;
     public string CouponCode { get; set; } = string.Empty;

@@ -182,17 +182,30 @@ public static partial class DealFormatter
     }
 
     /// <summary>
-    /// Platform part of the deal URL slug: "amazon" when one of the deal URLs points to
-    /// Amazon, otherwise the slugified source name (ignored when it is just "manual"),
-    /// with "online" as the neutral fallback.
+    /// Platform part of the deal URL slug, derived from the purchase link:
+    /// "amazon" for Amazon links, "woot" for Woot links, otherwise the main label of
+    /// the domain (bestbuy.com → "bestbuy"); falls back to the slugified source name
+    /// (ignored when it is just "manual") and finally to "online".
     /// </summary>
-    public static string PlatformSlug(string? source, string? amazonUrl, string? affiliateUrl)
+    public static string PlatformSlug(string? source, string? purchaseUrl)
     {
-        foreach (var url in new[] { amazonUrl, affiliateUrl })
+        if (IsValidUrl(purchaseUrl) && Uri.TryCreate(purchaseUrl!.Trim(), UriKind.Absolute, out var uri))
         {
-            if (IsValidUrl(url) && Uri.TryCreate(url!.Trim(), UriKind.Absolute, out var uri)
-                && uri.Host.Contains("amazon.", StringComparison.OrdinalIgnoreCase))
-                return "amazon";
+            var host = uri.Host.ToLowerInvariant();
+            if (host.StartsWith("www.")) host = host[4..];
+
+            if (host.Contains("amazon.")) return "amazon";
+            if (host.EndsWith("woot.com") || host.Contains(".woot.com")) return "woot";
+
+            //main label of the domain, e.g. "bestbuy" for www.bestbuy.com
+            var parts = host.Split('.', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2)
+            {
+                var label = parts[^2];
+                var slug = Slugify(label, 30);
+                if (!string.IsNullOrEmpty(slug) && slug != "manual")
+                    return slug;
+            }
         }
 
         var sourceSlug = Slugify(source, 30);
@@ -203,11 +216,11 @@ public static partial class DealFormatter
     /// SEO slug of a deal page: "{yyyy-MM-dd}-{platform}-{product-name}",
     /// e.g. "2026-12-30-amazon-baseus-picogo-power-bank-5000mah".
     /// </summary>
-    public static string BuildDealSlug(DateTime createdOnUtc, string? source, string? amazonUrl,
-        string? affiliateUrl, string? productName)
+    public static string BuildDealSlug(DateTime createdOnUtc, string? source, string? purchaseUrl,
+        string? productName)
     {
         var date = Unspecified(createdOnUtc).ToString("yyyy-MM-dd");
-        var platform = PlatformSlug(source, amazonUrl, affiliateUrl);
+        var platform = PlatformSlug(source, purchaseUrl);
         var name = Slugify(productName, 70);
 
         var slug = string.Join("-", new[] { date, platform, name }.Where(p => !string.IsNullOrEmpty(p)));
@@ -219,7 +232,8 @@ public static partial class DealFormatter
     public static string BuildDealSlug(Deal deal)
     {
         ArgumentNullException.ThrowIfNull(deal);
-        return BuildDealSlug(deal.CreatedOnUtc, deal.Source, deal.AmazonUrl, deal.AffiliateUrl, deal.ProductName);
+        var purchaseUrl = !string.IsNullOrWhiteSpace(deal.AffiliateUrl) ? deal.AffiliateUrl : deal.AmazonUrl;
+        return BuildDealSlug(deal.CreatedOnUtc, deal.Source, purchaseUrl, deal.ProductName);
     }
 
     /// <summary>

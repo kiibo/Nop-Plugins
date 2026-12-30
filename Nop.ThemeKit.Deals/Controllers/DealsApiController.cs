@@ -62,7 +62,10 @@ public class DealsApiController : BasePluginController
             Description = DealFormatter.Sanitize(model.Description, 4000),
             CategoryId = model.CategoryId > 0 ? model.CategoryId : 0,
             AmazonUrl = DealFormatter.Sanitize(model.AmazonUrl, 1000),
-            AffiliateUrl = DealFormatter.Sanitize(model.AffiliateUrl, 1000),
+            //the purchase link is AffiliateUrl; AmazonUrl is accepted from old callers and folded in
+            AffiliateUrl = DealFormatter.IsValidUrl(model.AffiliateUrl)
+                ? DealFormatter.Sanitize(model.AffiliateUrl, 1000)
+                : DealFormatter.Sanitize(model.AmazonUrl, 1000),
             DiscountType = ParseDiscountType(model.DiscountType),
             DiscountPercent = model.DiscountPercent,
             CouponCode = DealFormatter.Sanitize(model.CouponCode, 100),
@@ -95,8 +98,8 @@ public class DealsApiController : BasePluginController
         if (string.IsNullOrWhiteSpace(model.ProductName))
             errors.Add("ProductName is required.");
 
-        if (!DealFormatter.IsValidUrl(model.AmazonUrl) && !DealFormatter.IsValidUrl(model.AffiliateUrl))
-            errors.Add("At least one valid http(s) purchase URL (AmazonUrl or AffiliateUrl) is required.");
+        if (!DealFormatter.IsValidUrl(model.AffiliateUrl) && !DealFormatter.IsValidUrl(model.AmazonUrl))
+            errors.Add("A valid http(s) purchase URL (AffiliateUrl — Amazon, Woot or any store) is required.");
 
         if (!string.IsNullOrWhiteSpace(model.ImageUrl) && !DealFormatter.IsValidUrl(model.ImageUrl))
             errors.Add("ImageUrl must be a valid http(s) URL when provided.");

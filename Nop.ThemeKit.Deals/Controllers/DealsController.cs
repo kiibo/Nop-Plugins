@@ -111,8 +111,6 @@ public class DealsController : BasePluginController
             return NotFound();
 
         var target = (deal.AffiliateUrl ?? string.Empty).Trim();
-        if (!DealFormatter.IsValidUrl(target))
-            target = (deal.AmazonUrl ?? string.Empty).Trim();
 
         if (!DealFormatter.IsValidUrl(target))
         {

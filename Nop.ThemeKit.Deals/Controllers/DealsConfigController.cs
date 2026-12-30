@@ -310,7 +310,6 @@ public class DealsConfigController : BasePluginController
         deal.Price = Math.Max(0, model.Price);
         deal.OriginalPrice = Math.Max(0, model.OriginalPrice);
         deal.BuyButtonText = DealFormatter.Sanitize(model.BuyButtonText, 100);
-        deal.AmazonUrl = DealFormatter.Sanitize(model.AmazonUrl, 1000);
         deal.AffiliateUrl = DealFormatter.Sanitize(model.AffiliateUrl, 1000);
         deal.DiscountType = Enum.IsDefined(typeof(DealDiscountType), model.DiscountType)
             ? model.DiscountType
@@ -406,7 +405,6 @@ public class DealsConfigController : BasePluginController
                     ImageUrl = DealFormatter.SafeImageUrl(deal.ImageUrl),
                     Description = DealFormatter.Sanitize(deal.Description, 4000),
                     CategoryName = string.IsNullOrWhiteSpace(deal.CategoryName) ? DealText.Uncategorized : deal.CategoryName.Trim(),
-                    AmazonUrl = (deal.AmazonUrl ?? string.Empty).Trim(),
                     AffiliateUrl = (deal.AffiliateUrl ?? string.Empty).Trim(),
                     DiscountLabel = DealFormatter.DiscountLabel(deal),
                     CouponCode = (deal.CouponCode ?? string.Empty).Trim(),
@@ -636,7 +634,6 @@ public class DealsConfigController : BasePluginController
         Price = deal.Price,
         OriginalPrice = deal.OriginalPrice,
         BuyButtonText = deal.BuyButtonText,
-        AmazonUrl = deal.AmazonUrl,
         AffiliateUrl = deal.AffiliateUrl,
         DiscountType = deal.DiscountType,
         DiscountPercent = deal.DiscountPercent,
@@ -796,8 +793,8 @@ public class DealsConfigController : BasePluginController
             ["Plugins.ThemeKit.Deals.AffiliateDisclaimerText.Hint"] = "Custom disclosure wording. Leave empty to use the localized default: As an Amazon Associate, we earn from qualifying purchases. This site is a participant in the Amazon Services LLC Associates Program...",
             ["Plugins.ThemeKit.Deals.GeoAllowUnknown.Hint"] = "Show the deals when the visitor country cannot be determined (no header). Off = unknown visitors do not see the deals.",
             ["Plugins.ThemeKit.Deals.Deal.Category.Hint"] = "Store category used to group the deal on the listing page.",
-            ["Plugins.ThemeKit.Deals.Deal.AmazonUrl"] = "Amazon URL",
-            ["Plugins.ThemeKit.Deals.Deal.AmazonUrl.Hint"] = "Plain Amazon product URL (should contain the ASIN, e.g. https://www.amazon.com/dp/B01N5G5RNX).",
+            ["Plugins.ThemeKit.Deals.Deal.AffiliateUrl"] = "Product / purchase link",
+            ["Plugins.ThemeKit.Deals.Deal.AffiliateUrl.Hint"] = "Where the buy button goes — an affiliate or product URL to Amazon, Woot or any other store, e.g. https://home.woot.com/offers/... or https://www.amazon.com/dp/B01N5G5RNX. Use 'Fetch product info from link' below to fill in the product data automatically.",
             ["Plugins.ThemeKit.Deals.Deal.AffiliateUrl"] = "Affiliate URL",
             ["Plugins.ThemeKit.Deals.Deal.AffiliateUrl.Hint"] = "Affiliate / tracking URL used for the purchase button. Falls back to the Amazon URL when empty.",
             ["Plugins.ThemeKit.Deals.Deal.DiscountType"] = "Discount type",

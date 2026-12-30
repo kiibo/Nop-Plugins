@@ -42,10 +42,10 @@ public class Deal : BaseEntity
     /// <summary>Store category used to group the deal on the listing page (0 = uncategorized).</summary>
     public int CategoryId { get; set; }
 
-    /// <summary>Plain Amazon product URL.</summary>
+    /// <summary>DEPRECATED (kept only for old rows): the purchase link is <see cref="AffiliateUrl"/>, which may point to Amazon, Woot or any other store.</summary>
     public string AmazonUrl { get; set; } = string.Empty;
 
-    /// <summary>Affiliate / tracking URL used for the purchase button (falls back to AmazonUrl).</summary>
+    /// <summary>Purchase link of the deal — an affiliate / tracking URL to Amazon, Woot or any other store.</summary>
     public string AffiliateUrl { get; set; } = string.Empty;
 
     /// <summary>How the price is reduced, see <see cref="Deals.DealDiscountType"/>.</summary>

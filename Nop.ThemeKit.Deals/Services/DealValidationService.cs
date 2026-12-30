@@ -59,30 +59,30 @@ public class DealValidationService : IDealValidationService
                 : Check("ASIN uniqueness", CheckSeverity.Passed, "No other active deal uses this ASIN."));
         }
 
-        //--- URL checks (ASIN consistency + presence) ---
-        var amazonUrl = (deal.AmazonUrl ?? string.Empty).Trim();
-        var affiliateUrl = (deal.AffiliateUrl ?? string.Empty).Trim();
+        //--- purchase link check (one link: Amazon, Woot or any other store) ---
+        var purchaseUrl = (deal.AffiliateUrl ?? string.Empty).Trim();
+        if (string.IsNullOrEmpty(purchaseUrl))
+            purchaseUrl = (deal.AmazonUrl ?? string.Empty).Trim(); //legacy rows before the 5.03.2 migration
 
-        if (string.IsNullOrEmpty(amazonUrl) && string.IsNullOrEmpty(affiliateUrl))
+        if (string.IsNullOrEmpty(purchaseUrl))
         {
             checks.Add(Check("Purchase link", CheckSeverity.Error,
-                "Neither an Amazon URL nor an affiliate URL is set — the deal has no purchase link."));
+                "No purchase link is set — add the product / affiliate URL (Amazon, Woot or any store)."));
+        }
+        else if (!DealFormatter.IsValidUrl(purchaseUrl))
+        {
+            checks.Add(Check("Purchase link", CheckSeverity.Error, "The purchase link is not a valid http(s) URL."));
         }
         else
         {
-            if (!string.IsNullOrEmpty(amazonUrl) && !DealFormatter.IsValidUrl(amazonUrl))
-                checks.Add(Check("Amazon URL", CheckSeverity.Error, "The Amazon URL is not a valid http(s) URL."));
-            else if (!string.IsNullOrEmpty(amazonUrl))
-                checks.Add(Check("Amazon URL", CheckSeverity.Passed, "The Amazon URL is valid."));
+            checks.Add(Check("Purchase link", CheckSeverity.Passed, "The purchase link is valid."));
 
-            if (!string.IsNullOrEmpty(affiliateUrl) && !DealFormatter.IsValidUrl(affiliateUrl))
-                checks.Add(Check("Affiliate URL", CheckSeverity.Error, "The affiliate URL is not a valid http(s) URL."));
-            else if (!string.IsNullOrEmpty(affiliateUrl))
-                checks.Add(Check("Affiliate URL", CheckSeverity.Passed, "The affiliate URL is valid."));
-
-            if (!string.IsNullOrEmpty(amazonUrl) && !string.IsNullOrEmpty(asin))
+            //ASIN consistency only applies to Amazon links
+            if (!string.IsNullOrEmpty(asin)
+                && Uri.TryCreate(purchaseUrl, UriKind.Absolute, out var linkUri)
+                && linkUri.Host.Contains("amazon.", StringComparison.OrdinalIgnoreCase))
             {
-                checks.Add(amazonUrl.Contains(asin, StringComparison.OrdinalIgnoreCase)
+                checks.Add(purchaseUrl.Contains(asin, StringComparison.OrdinalIgnoreCase)
                     ? Check("ASIN / URL match", CheckSeverity.Passed, "The Amazon URL points at the deal ASIN.")
                     : Check("ASIN / URL match", CheckSeverity.Warning,
                         "The Amazon URL does not contain the deal ASIN — double check the linked product."));

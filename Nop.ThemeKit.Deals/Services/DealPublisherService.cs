@@ -272,7 +272,6 @@ public class DealPublisherService : IDealPublisherService
             CategoryUrl = !string.IsNullOrWhiteSpace(deal.CategoryName)
                 ? $"{GetListUrl()}?category={Uri.EscapeDataString(deal.CategoryName.Trim())}"
                 : GetListUrl(),
-            AmazonUrl = (deal.AmazonUrl ?? string.Empty).Trim(),
             BuyUrl = GetBuyUrl(deal.Id),
             BuyButtonText = Localized(locales, languageId, l => l.BuyButtonText,
                 !string.IsNullOrWhiteSpace(deal.BuyButtonText)

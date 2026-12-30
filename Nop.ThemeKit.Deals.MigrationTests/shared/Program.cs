@@ -263,5 +263,36 @@ if (mode != "old")
     catch (Exception ex) { Check(false, $"S3 threw: {ex.Message}"); }
 }
 
+// ---------- S4: legacy AmazonUrl rows are moved into AffiliateUrl ----------
+if (mode != "old")
+{
+    Console.WriteLine("S4 legacy AmazonUrl -> AffiliateUrl data migration");
+    var db = NewDb("s4");
+    CreateOldSchema(db, withImageUrl: true);
+    Exec(db, "INSERT INTO TK_Deals_Deal (Asin, ProductName, ImageUrl, Description, CategoryId, AmazonUrl, AffiliateUrl, DiscountType, DiscountPercent, CouponCode, Source, Status, StartDate, ExpireDate, CreatedOnUtc) VALUES ('B0TEST0001', 'Legacy deal', '', '', 0, 'https://www.amazon.com/dp/B0TEST0001', '', 0, 0, '', 'manual', 1, '2026-12-01', '2027-01-31', '2026-12-01')");
+    Exec(db, "INSERT INTO TK_Deals_Deal (Asin, ProductName, ImageUrl, Description, CategoryId, AmazonUrl, AffiliateUrl, DiscountType, DiscountPercent, CouponCode, Source, Status, StartDate, ExpireDate, CreatedOnUtc) VALUES ('', 'Woot deal', '', '', 0, 'https://www.amazon.com/dp/IGNORED', 'https://home.woot.com/offers/x', 0, 0, '', 'manual', 1, '2026-12-01', '2027-01-31', '2026-12-01')");
+    var runner = BuildRunner(db);
+    try
+    {
+        runner.Up(new SchemaMigration());
+        runner.Up(new ImageUrlMigration());
+        runner.Up(new SeNameMigration());
+        runner.Up(new DealFieldsMigration());
+        runner.Up(new DealLocaleMigration());
+        runner.Up(new UrlConsolidationMigration());
+        // idempotency: run again
+        runner.Up(new UrlConsolidationMigration());
+
+        using var conn = new SqliteConnection($"Data Source={db}");
+        conn.Open();
+        string Sel(string sql) { using var c = conn.CreateCommand(); c.CommandText = sql; return Convert.ToString(c.ExecuteScalar()) ?? ""; }
+        var legacy = Sel("SELECT AffiliateUrl FROM TK_Deals_Deal WHERE ProductName = 'Legacy deal'");
+        Check(legacy == "https://www.amazon.com/dp/B0TEST0001", "S4 legacy AmazonUrl copied into AffiliateUrl");
+        var woot = Sel("SELECT AffiliateUrl FROM TK_Deals_Deal WHERE ProductName = 'Woot deal'");
+        Check(woot == "https://home.woot.com/offers/x", "S4 existing AffiliateUrl not overwritten");
+    }
+    catch (Exception ex) { Check(false, $"S4 threw: {ex.Message}"); }
+}
+
 Console.WriteLine(failures == 0 ? $"RESULT: all checks passed (mode={mode})" : $"RESULT: {failures} FAILURES (mode={mode})");
 return failures == 0 ? 0 : 1;

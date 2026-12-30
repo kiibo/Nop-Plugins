@@ -32,9 +32,6 @@ public class DealModel
     [NopResourceDisplayName("Plugins.ThemeKit.Deals.Deal.BuyButtonText")]
     public string? BuyButtonText { get; set; }
 
-    [NopResourceDisplayName("Plugins.ThemeKit.Deals.Deal.AmazonUrl")]
-    public string? AmazonUrl { get; set; }
-
     [NopResourceDisplayName("Plugins.ThemeKit.Deals.Deal.AffiliateUrl")]
     public string? AffiliateUrl { get; set; }
 

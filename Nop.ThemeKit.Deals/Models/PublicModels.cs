@@ -126,8 +126,6 @@ public class DealDetailsModel
     public string CategoryName { get; set; } = string.Empty;
     public string CategoryUrl { get; set; } = string.Empty;
 
-    public string AmazonUrl { get; set; } = string.Empty;
-
     /// <summary>Tracked outbound link (/deal/{id}/buy).</summary>
     public string BuyUrl { get; set; } = string.Empty;
 
