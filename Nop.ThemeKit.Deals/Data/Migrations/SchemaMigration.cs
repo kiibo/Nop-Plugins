@@ -35,6 +35,11 @@ public class SchemaMigration : Migration
         this.CreateTableIfNotExists<DealClick>();
         var clickTable = NameCompatibilityManager.GetTableName(typeof(DealClick));
         CreateDealIndex(clickTable, "IX_TK_Deals_Click_DealId", nameof(DealClick.DealId), nameof(DealClick.ClickedOnUtc));
+
+        //4. DealLocale (per-language deal content)
+        this.CreateTableIfNotExists<DealLocale>();
+        var localeTable = NameCompatibilityManager.GetTableName(typeof(DealLocale));
+        CreateDealIndex(localeTable, "IX_TK_Deals_DealLocale_DealId", nameof(DealLocale.DealId), nameof(DealLocale.LanguageId));
     }
 
     public override void Down()

@@ -130,6 +130,37 @@
                         </div>
                     </div>
 
+                    @if (Model.Locales.Count > 0)
+                    {
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="Locales" asp-display-hint="true" /></div>
+                            <div class="col-md-9">
+                                @for (var i = 0; i < Model.Locales.Count; i++)
+                                {
+                                    <div class="card mb-2">
+                                        <div class="card-header py-1"><strong>@Model.Locales[i].LanguageName</strong></div>
+                                        <div class="card-body py-2">
+                                            <input type="hidden" asp-for="Locales[i].LanguageId" />
+                                            <input type="hidden" asp-for="Locales[i].LanguageName" />
+                                            <div class="mb-2">
+                                                <label class="form-label small mb-1">Product name</label>
+                                                <input asp-for="Locales[i].ProductName" class="form-control form-control-sm" />
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small mb-1">Description</label>
+                                                <textarea asp-for="Locales[i].Description" class="form-control form-control-sm" rows="3"></textarea>
+                                            </div>
+                                            <div>
+                                                <label class="form-label small mb-1">Buy button text</label>
+                                                <input asp-for="Locales[i].BuyButtonText" class="form-control form-control-sm" placeholder="Get this deal" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
                     <div class="form-group row">
                         <div class="col-md-3"><nop-label asp-for="Source" asp-display-hint="true" /></div>
                         <div class="col-md-9">

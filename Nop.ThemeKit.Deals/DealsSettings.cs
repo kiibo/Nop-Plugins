@@ -118,6 +118,7 @@ public static class DealsDefaults
     public const string DealsTableName = "TK_Deals_Deal";
     public const string PriceHistoryTableName = "TK_Deals_PriceHistory";
     public const string ClicksTableName = "TK_Deals_Click";
+    public const string DealLocaleTableName = "TK_Deals_DealLocale";
 
     /// <summary>Reserved <c>Campaign</c> value marking a plain page view row in TK_Deals_Click.</summary>
     public const string PageViewCampaign = "page-view";

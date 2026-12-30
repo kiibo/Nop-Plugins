@@ -63,6 +63,20 @@ public class DealModel
 
     /// <summary>Existing free-form category names, suggested in the category input (datalist).</summary>
     public IList<string> CategorySuggestions { get; set; } = new List<string>();
+
+    /// <summary>Per-language content of the deal (empty values fall back to the base values above).</summary>
+    public IList<DealLocaleModel> Locales { get; set; } = new List<DealLocaleModel>();
+
     public IList<SelectListItem> DiscountTypes { get; set; } = new List<SelectListItem>();
     public IList<SelectListItem> Statuses { get; set; } = new List<SelectListItem>();
+}
+
+/// <summary>Localized deal content for one language (admin edit form).</summary>
+public class DealLocaleModel
+{
+    public int LanguageId { get; set; }
+    public string LanguageName { get; set; } = string.Empty;
+    public string? ProductName { get; set; }
+    public string? Description { get; set; }
+    public string? BuyButtonText { get; set; }
 }

@@ -47,6 +47,7 @@ namespace Nop.Data.Mapping
             "Deal" => "TK_Deals_Deal",
             "DealPriceHistory" => "TK_Deals_PriceHistory",
             "DealClick" => "TK_Deals_Click",
+            "DealLocale" => "TK_Deals_DealLocale",
             _ => type.Name
         };
     }

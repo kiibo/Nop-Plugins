@@ -66,4 +66,14 @@ public interface IDealService
 
     /// <summary>Distinct non-empty free-form category names ("大类"), ordered.</summary>
     Task<IList<string>> GetDistinctCategoryNamesAsync();
+
+    //per-language deal content
+    /// <summary>All locale rows of one deal.</summary>
+    Task<IList<DealLocale>> GetDealLocalesAsync(int dealId);
+
+    /// <summary>Locale rows of the given deals (batch), keyed by deal id.</summary>
+    Task<IDictionary<int, IList<DealLocale>>> GetDealLocalesByDealIdsAsync(IList<int> dealIds);
+
+    /// <summary>Replaces the locale rows of the deal with the given set.</summary>
+    Task SaveDealLocalesAsync(int dealId, IList<DealLocale> locales);
 }

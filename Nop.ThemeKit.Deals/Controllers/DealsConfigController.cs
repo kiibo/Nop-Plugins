@@ -36,6 +36,7 @@ public class DealsConfigController : BasePluginController
     protected readonly ICategoryService _categoryService;
     protected readonly IProductService _productService;
     protected readonly IScheduleTaskService _scheduleTaskService;
+    protected readonly Nop.Services.Localization.ILanguageService _languageService;
 
     public DealsConfigController(ISettingService settingService,
         ILocalizationService localizationService,
@@ -46,7 +47,8 @@ public class DealsConfigController : BasePluginController
         IDealAnalyticsService analyticsService,
         ICategoryService categoryService,
         IProductService productService,
-        IScheduleTaskService scheduleTaskService)
+        IScheduleTaskService scheduleTaskService,
+        Nop.Services.Localization.ILanguageService languageService)
     {
         _settingService = settingService;
         _localizationService = localizationService;
@@ -58,6 +60,7 @@ public class DealsConfigController : BasePluginController
         _categoryService = categoryService;
         _productService = productService;
         _scheduleTaskService = scheduleTaskService;
+        _languageService = languageService;
     }
 
     #region Settings (Deal Collector — configuration)
@@ -230,6 +233,7 @@ public class DealsConfigController : BasePluginController
         }
 
         await FillDealSelectListsAsync(model);
+        await FillDealLocalesAsync(model);
         return View("~/Plugins/ThemeKit.Deals/Views/DealEdit.cshtml", model);
     }
 
@@ -588,6 +592,27 @@ public class DealsConfigController : BasePluginController
         CreatedOnUtc = deal.CreatedOnUtc
     };
 
+    protected virtual async Task FillDealLocalesAsync(DealModel model)
+    {
+        var languages = await _languageService.GetAllLanguagesAsync(false);
+        var existing = model.Id > 0
+            ? await _dealService.GetDealLocalesAsync(model.Id)
+            : new List<Domain.DealLocale>();
+
+        model.Locales = languages.Select(language =>
+        {
+            var row = existing.FirstOrDefault(l => l.LanguageId == language.Id);
+            return new DealLocaleModel
+            {
+                LanguageId = language.Id,
+                LanguageName = language.Name,
+                ProductName = row?.ProductName,
+                Description = row?.Description,
+                BuyButtonText = row?.BuyButtonText
+            };
+        }).ToList();
+    }
+
     protected virtual async Task FillDealSelectListsAsync(DealModel model)
     {
         model.CategorySuggestions = (await _dealService.GetDistinctCategoryNamesAsync()).ToList();
@@ -695,6 +720,8 @@ public class DealsConfigController : BasePluginController
             ["Plugins.ThemeKit.Deals.Deal.OriginalPrice"] = "Original price",
             ["Plugins.ThemeKit.Deals.Deal.OriginalPrice.Hint"] = "Original (list) price in USD, e.g. 49.99 — shown struck through next to the deal price, and the discount percent is calculated from both prices. 0 = not shown.",
             ["Plugins.ThemeKit.Deals.Deal.BuyButtonText"] = "Buy button text",
+            ["Plugins.ThemeKit.Deals.Deal.Locales"] = "Translations",
+            ["Plugins.ThemeKit.Deals.Deal.Locales.Hint"] = "Optional per-language content. When a value is empty the storefront shows the base value above for that language.",
             ["Plugins.ThemeKit.Deals.Deal.BuyButtonText.Hint"] = "Custom label of the outbound button on this deal page, e.g. 'Go to Woot!'. Leave empty to use the store default ('Get This Deal').",
             ["Plugins.ThemeKit.Deals.GeoRestrictionEnabled"] = "Country restriction",
             ["Plugins.ThemeKit.Deals.GeoRestrictionEnabled.Hint"] = "When enabled, the home page deals widget and the public deal pages are only shown to visitors from the allowed countries below.",

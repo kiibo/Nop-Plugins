@@ -11,7 +11,8 @@ public class NameCompatibility : INameCompatibility
     {
         [typeof(Deal)] = DealsDefaults.DealsTableName,
         [typeof(DealPriceHistory)] = DealsDefaults.PriceHistoryTableName,
-        [typeof(DealClick)] = DealsDefaults.ClicksTableName
+        [typeof(DealClick)] = DealsDefaults.ClicksTableName,
+        [typeof(DealLocale)] = DealsDefaults.DealLocaleTableName
     };
 
     public Dictionary<(Type, string), string> ColumnName => new();

@@ -8,14 +8,17 @@ public class DealService : IDealService
     protected readonly IRepository<Deal> _dealRepository;
     protected readonly IRepository<DealPriceHistory> _priceRepository;
     protected readonly IRepository<DealClick> _clickRepository;
+    protected readonly IRepository<DealLocale> _localeRepository;
 
     public DealService(IRepository<Deal> dealRepository,
         IRepository<DealPriceHistory> priceRepository,
-        IRepository<DealClick> clickRepository)
+        IRepository<DealClick> clickRepository,
+        IRepository<DealLocale> localeRepository)
     {
         _dealRepository = dealRepository;
         _priceRepository = priceRepository;
         _clickRepository = clickRepository;
+        _localeRepository = localeRepository;
     }
 
     public virtual async Task<Deal?> GetDealByIdAsync(int id) =>
@@ -208,6 +211,9 @@ public class DealService : IDealService
         var prices = await _priceRepository.Table.Where(p => p.DealId == deal.Id).ToListAsync();
         await _priceRepository.DeleteAsync(prices);
 
+        var locales = await _localeRepository.Table.Where(l => l.DealId == deal.Id).ToListAsync();
+        await _localeRepository.DeleteAsync(locales);
+
         await _dealRepository.DeleteAsync(deal);
     }
 
@@ -301,6 +307,47 @@ public class DealService : IDealService
             .Distinct()
             .OrderBy(s => s)
             .ToListAsync();
+
+    public virtual async Task<IList<DealLocale>> GetDealLocalesAsync(int dealId) =>
+        dealId <= 0
+            ? new List<DealLocale>()
+            : await _localeRepository.Table.Where(l => l.DealId == dealId).ToListAsync();
+
+    public virtual async Task<IDictionary<int, IList<DealLocale>>> GetDealLocalesByDealIdsAsync(IList<int> dealIds)
+    {
+        dealIds = (dealIds ?? new List<int>()).Where(id => id > 0).Distinct().ToList();
+        var result = dealIds.ToDictionary(id => id, _ => (IList<DealLocale>)new List<DealLocale>());
+        if (dealIds.Count == 0)
+            return result;
+
+        var rows = await _localeRepository.Table.Where(l => dealIds.Contains(l.DealId)).ToListAsync();
+        foreach (var row in rows)
+            result[row.DealId].Add(row);
+        return result;
+    }
+
+    public virtual async Task SaveDealLocalesAsync(int dealId, IList<DealLocale> locales)
+    {
+        ArgumentNullException.ThrowIfNull(locales);
+
+        var existing = await _localeRepository.Table.Where(l => l.DealId == dealId).ToListAsync();
+        await _localeRepository.DeleteAsync(existing);
+
+        var rows = locales
+            .Where(l => l.LanguageId > 0
+                && (!string.IsNullOrWhiteSpace(l.ProductName) || !string.IsNullOrWhiteSpace(l.Description) || !string.IsNullOrWhiteSpace(l.BuyButtonText)))
+            .Select(l => new DealLocale
+            {
+                DealId = dealId,
+                LanguageId = l.LanguageId,
+                ProductName = (l.ProductName ?? string.Empty).Trim(),
+                Description = (l.Description ?? string.Empty).Trim(),
+                BuyButtonText = (l.BuyButtonText ?? string.Empty).Trim()
+            })
+            .ToList();
+        if (rows.Count > 0)
+            await _localeRepository.InsertAsync(rows);
+    }
 
     public virtual async Task<IList<string>> GetDistinctCategoryNamesAsync() =>
         (await _dealRepository.Table

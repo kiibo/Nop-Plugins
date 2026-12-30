@@ -13,17 +13,49 @@ public class DealPublisherService : IDealPublisherService
     protected readonly ISettingService _settingService;
     protected readonly ICategoryService _categoryService;
     protected readonly IWebHelper _webHelper;
+    protected readonly Nop.Core.IWorkContext _workContext;
 
     public DealPublisherService(IDealService dealService,
         ISettingService settingService,
         ICategoryService categoryService,
-        IWebHelper webHelper)
+        IWebHelper webHelper,
+        Nop.Core.IWorkContext workContext)
     {
         _dealService = dealService;
         _settingService = settingService;
         _categoryService = categoryService;
         _webHelper = webHelper;
+        _workContext = workContext;
     }
+
+    #region Localization helpers
+
+    /// <summary>Id of the current storefront language (0 when unavailable).</summary>
+    protected virtual async Task<int> CurrentLanguageIdAsync()
+    {
+        try
+        {
+            var language = await _workContext.GetWorkingLanguageAsync();
+            return language?.Id ?? 0;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    /// <summary>Localized value for the language, falling back to the base (entered) value.</summary>
+    protected static string Localized(IList<DealLocale>? locales, int languageId, Func<DealLocale, string> selector, string fallback)
+    {
+        if (locales == null || languageId <= 0)
+            return fallback;
+
+        var row = locales.FirstOrDefault(l => l.LanguageId == languageId);
+        var value = row != null ? selector(row) : string.Empty;
+        return string.IsNullOrWhiteSpace(value) ? fallback : value;
+    }
+
+    #endregion
 
     #region SEO
 
@@ -31,7 +63,9 @@ public class DealPublisherService : IDealPublisherService
     {
         ArgumentNullException.ThrowIfNull(deal);
 
-        var productName = DealFormatter.Sanitize(deal.ProductName, 400);
+        var languageId = await CurrentLanguageIdAsync();
+        var locales = await _dealService.GetDealLocalesAsync(deal.Id);
+        var productName = DealFormatter.Sanitize(Localized(locales, languageId, l => l.ProductName, deal.ProductName), 400);
         var discount = DealFormatter.DiscountLabel(deal);
         var coupon = (deal.CouponCode ?? string.Empty).Trim();
         var categoryName = (deal.CategoryName ?? string.Empty).Trim();
@@ -46,7 +80,7 @@ public class DealPublisherService : IDealPublisherService
         metaTitle = Truncate(metaTitle, 70);
 
         //description: offer summary + validity + tagline
-        var summary = DealFormatter.ShortDescription(deal.Description, 110);
+        var summary = DealFormatter.ShortDescription(Localized(locales, languageId, l => l.Description, deal.Description), 110);
         var metaDescription = $"{productName}: {discount}.";
         if (!string.IsNullOrEmpty(coupon))
             metaDescription += $" Use coupon {coupon}.";
@@ -85,13 +119,15 @@ public class DealPublisherService : IDealPublisherService
     public virtual async Task<DealsWidgetModel> BuildWidgetModelAsync(string heading, string subHeading, int count)
     {
         var deals = await _dealService.GetVisibleDealsAsync(count > 0 ? count : 6);
+        var languageId = await CurrentLanguageIdAsync();
+        var locales = await _dealService.GetDealLocalesByDealIdsAsync(deals.Select(d => d.Id).ToList());
 
         return new DealsWidgetModel
         {
             Heading = heading,
             SubHeading = subHeading,
             ViewAllUrl = GetListUrl(),
-            Deals = deals.Select(BuildCard).ToList()
+            Deals = deals.Select(d => BuildCard(d, locales.TryGetValue(d.Id, out var l) ? l : null, languageId)).ToList()
         };
     }
 
@@ -135,6 +171,8 @@ public class DealPublisherService : IDealPublisherService
         pageSize = pageSize > 0 ? pageSize : 12;
         pageIndex = Math.Max(0, pageIndex);
         var paged = list.Skip(pageIndex * pageSize).Take(pageSize).ToList();
+        var languageId = await CurrentLanguageIdAsync();
+        var locales = await _dealService.GetDealLocalesByDealIdsAsync(paged.Select(d => d.Id).ToList());
 
         //SEO
         var title = $"{settings.WidgetTitle} - {settings.WidgetSubtitle}";
@@ -156,7 +194,7 @@ public class DealPublisherService : IDealPublisherService
             CategoryId = categoryId,
             CategoryName = activeCategory?.Name,
             ActiveCategorySlug = activeCategory != null ? DealFormatter.Slugify(activeCategory.Name, 60) : null,
-            Deals = paged.Select(BuildCard).ToList(),
+            Deals = paged.Select(d => BuildCard(d, locales.TryGetValue(d.Id, out var l) ? l : null, languageId)).ToList(),
             Categories = categories,
             PageIndex = pageIndex,
             PageSize = pageSize,
@@ -177,6 +215,8 @@ public class DealPublisherService : IDealPublisherService
         var seo = await BuildSeoAsync(deal);
         var latestPrice = await _dealService.GetLatestPriceAsync(deal.Id);
         var priceHistory = await _dealService.GetPriceHistoryAsync(deal.Id);
+        var languageId = await CurrentLanguageIdAsync();
+        var locales = await _dealService.GetDealLocalesAsync(deal.Id);
 
         //related: same free-form category first, then any other visible deal
         var allVisible = await _dealService.GetVisibleDealsAsync();
@@ -196,9 +236,9 @@ public class DealPublisherService : IDealPublisherService
             CanonicalUrl = GetDealUrl(deal),
             Id = deal.Id,
             Asin = (deal.Asin ?? string.Empty).Trim().ToUpperInvariant(),
-            ProductName = DealFormatter.Sanitize(deal.ProductName, 400),
+            ProductName = DealFormatter.Sanitize(Localized(locales, languageId, l => l.ProductName, deal.ProductName), 400),
             ImageUrl = DealFormatter.SafeImageUrl(deal.ImageUrl),
-            Description = DealFormatter.Sanitize(deal.Description, 4000),
+            Description = DealFormatter.Sanitize(Localized(locales, languageId, l => l.Description, deal.Description), 4000),
             DiscountLabel = DealFormatter.DiscountLabel(deal),
             DiscountBadge = DealFormatter.DiscountBadge(deal),
             Price = deal.Price,
@@ -214,9 +254,10 @@ public class DealPublisherService : IDealPublisherService
                 : GetListUrl(),
             AmazonUrl = (deal.AmazonUrl ?? string.Empty).Trim(),
             BuyUrl = GetBuyUrl(deal.Id),
-            BuyButtonText = !string.IsNullOrWhiteSpace(deal.BuyButtonText)
-                ? deal.BuyButtonText.Trim()
-                : (string.IsNullOrWhiteSpace(settings.BuyButtonText) ? DealText.GetThisDeal : settings.BuyButtonText.Trim()),
+            BuyButtonText = Localized(locales, languageId, l => l.BuyButtonText,
+                !string.IsNullOrWhiteSpace(deal.BuyButtonText)
+                    ? deal.BuyButtonText.Trim()
+                    : (string.IsNullOrWhiteSpace(settings.BuyButtonText) ? DealText.GetThisDeal : settings.BuyButtonText.Trim())),
             StartDate = deal.StartDate,
             ExpireDate = deal.ExpireDate,
             ExpireLabel = DealFormatter.ExpireLabel(deal.ExpireDate),
@@ -226,7 +267,7 @@ public class DealPublisherService : IDealPublisherService
             Source = DealFormatter.Sanitize(deal.Source, 100),
             LatestPrice = latestPrice == null ? null : BuildPriceRow(latestPrice),
             PriceHistory = priceHistory.Take(10).Select(BuildPriceRow).ToList(),
-            RelatedDeals = related.Select(BuildCard).ToList(),
+            RelatedDeals = await BuildCardsAsync(related),
             ListingUrl = GetListUrl()
         };
     }
@@ -238,6 +279,8 @@ public class DealPublisherService : IDealPublisherService
     public virtual async Task<PublisherModel> BuildPublisherModelAsync(int categoryId, int statusId)
     {
         var deals = await _dealService.SearchDealsAsync(null, statusId, categoryId, null, 0, 500);
+        var adminLanguageId = await CurrentLanguageIdAsync();
+        var adminLocales = await _dealService.GetDealLocalesByDealIdsAsync(deals.Select(d => d.Id).ToList());
 
         var items = new List<PublisherItemModel>();
         foreach (var deal in deals)
@@ -246,7 +289,7 @@ public class DealPublisherService : IDealPublisherService
             items.Add(new PublisherItemModel
             {
                 Id = deal.Id,
-                ProductName = DealFormatter.Sanitize(deal.ProductName, 400),
+                ProductName = DealFormatter.Sanitize(Localized(adminLocales.TryGetValue(deal.Id, out var al) ? al : null, adminLanguageId, l => l.ProductName, deal.ProductName), 400),
                 CategoryName = string.IsNullOrWhiteSpace(deal.CategoryName) ? DealText.Uncategorized : deal.CategoryName.Trim(),
                 DiscountLabel = DealFormatter.DiscountLabel(deal),
                 PageUrl = GetDealUrl(deal),
@@ -330,16 +373,25 @@ public class DealPublisherService : IDealPublisherService
             && deal.ExpireDate >= now;
     }
 
-    protected virtual DealCardModel BuildCard(Deal deal)
+    protected virtual async Task<IList<DealCardModel>> BuildCardsAsync(IList<Deal> deals)
+    {
+        var languageId = await CurrentLanguageIdAsync();
+        var locales = await _dealService.GetDealLocalesByDealIdsAsync(deals.Select(d => d.Id).ToList());
+        return deals.Select(d => BuildCard(d, locales.TryGetValue(d.Id, out var l) ? l : null, languageId)).ToList();
+    }
+
+    protected virtual DealCardModel BuildCard(Deal deal) => BuildCard(deal, null, 0);
+
+    protected virtual DealCardModel BuildCard(Deal deal, IList<DealLocale>? locales, int languageId)
     {
         var settings = _settingService.LoadSettingAsync<DealsSettings>().GetAwaiter().GetResult();
         return new DealCardModel
         {
             Id = deal.Id,
             Asin = (deal.Asin ?? string.Empty).Trim().ToUpperInvariant(),
-            ProductName = DealFormatter.Sanitize(deal.ProductName, 400),
+            ProductName = DealFormatter.Sanitize(Localized(locales, languageId, l => l.ProductName, deal.ProductName), 400),
             ImageUrl = DealFormatter.SafeImageUrl(deal.ImageUrl),
-            ShortDescription = DealFormatter.ShortDescription(deal.Description),
+            ShortDescription = DealFormatter.ShortDescription(Localized(locales, languageId, l => l.Description, deal.Description)),
             DiscountLabel = DealFormatter.DiscountLabel(deal),
             DiscountBadge = DealFormatter.DiscountBadge(deal),
             Price = deal.Price,
@@ -347,9 +399,10 @@ public class DealPublisherService : IDealPublisherService
             PriceText = DealFormatter.HasPrice(deal) ? $"${deal.Price:0.00}" : string.Empty,
             OriginalPriceText = deal.OriginalPrice > 0 && deal.OriginalPrice > deal.Price ? $"${deal.OriginalPrice:0.00}" : string.Empty,
             DiscountPercent = DealFormatter.EffectiveDiscountPercent(deal),
-            BuyButtonText = !string.IsNullOrWhiteSpace(deal.BuyButtonText)
-                ? deal.BuyButtonText.Trim()
-                : (string.IsNullOrWhiteSpace(settings.BuyButtonText) ? DealText.GetThisDeal : settings.BuyButtonText.Trim()),
+            BuyButtonText = Localized(locales, languageId, l => l.BuyButtonText,
+                !string.IsNullOrWhiteSpace(deal.BuyButtonText)
+                    ? deal.BuyButtonText.Trim()
+                    : (string.IsNullOrWhiteSpace(settings.BuyButtonText) ? DealText.GetThisDeal : settings.BuyButtonText.Trim())),
             CouponCode = (deal.CouponCode ?? string.Empty).Trim(),
             CategoryName = string.IsNullOrWhiteSpace(deal.CategoryName) ? DealText.Uncategorized : deal.CategoryName.Trim(),
             PageUrl = GetDealUrl(deal),
