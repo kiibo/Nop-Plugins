@@ -3,7 +3,7 @@
 @{
     Layout = "_ColumnsOne";
 
-    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.00.6");
+    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.00.8");
     NopHtml.AddTitleParts(Model.MetaTitle);
     NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
     NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
@@ -14,6 +14,10 @@
     NopHtml.AddHeadCustomParts($"<meta property=\"og:title\" content=\"{Model.MetaTitle}\" />");
     NopHtml.AddHeadCustomParts($"<meta property=\"og:description\" content=\"{Model.MetaDescription}\" />");
     NopHtml.AddHeadCustomParts($"<meta property=\"og:url\" content=\"{Model.CanonicalUrl}\" />");
+    if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        NopHtml.AddHeadCustomParts($"<meta property=\"og:image\" content=\"{Model.ImageUrl}\" />");
+    }
 
     //JSON-LD structured data (schema.org Product)
     var ldName = Model.ProductName.Replace("\\", "\\\\").Replace("\"", "\\\"");
@@ -53,9 +57,23 @@
                 <h1 class="tk-detail-title">@Model.ProductName</h1>
                 <div class="tk-detail-subline">
                     <span class="tk-detail-posted">@Model.ExpireLabel</span>
+                    <button type="button" class="tk-share-btn" data-share-url="@Model.CanonicalUrl" data-share-title="@Model.ProductName">
+                        <span aria-hidden="true">↗</span> Share
+                    </button>
                     <div class="tk-detail-pricebox">
-                        <div class="tk-detail-price">@(isPercent ? Model.DiscountBadge : Model.DiscountLabel)</div>
-                        @if (isPercent)
+                        @if (Model.LatestPrice != null)
+                        {
+                            <div class="tk-detail-price">@Model.LatestPrice.Price.ToString("0.00")</div>
+                            @if (Model.LatestPrice.OriginalPrice > Model.LatestPrice.Price)
+                            {
+                                <div class="tk-detail-oldprice">@Model.LatestPrice.OriginalPrice.ToString("0.00")</div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="tk-detail-price">@(isPercent ? Model.DiscountBadge : Model.DiscountLabel)</div>
+                        }
+                        @if (isPercent || Model.LatestPrice != null)
                         {
                             <div class="tk-detail-offrow">
                                 <span class="tk-related-off">@Model.DiscountLabel</span>
@@ -75,23 +93,26 @@
             }
 
             <div class="tk-detail-cols">
-                <div class="tk-detail-media">
-                    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
-                    {
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <a class="tk-detail-media" href="@Model.ImageUrl" target="_blank" rel="noopener" title="View full size image">
                         <img src="@Model.ImageUrl" alt="@Model.ProductName" />
-                    }
-                    else
-                    {
+                    </a>
+                }
+                else
+                {
+                    <div class="tk-detail-media">
                         <span class="tk-deal-imgph" aria-hidden="true">🛍️</span>
-                    }
-                </div>
+                    </div>
+                }
 
                 <div class="tk-detail-info">
                     <div class="tk-info-card">
                         <div class="tk-eyebrow">Deal details</div>
                         <ul class="tk-facts">
                             <li><span class="tk-fact-k">Discount</span> <span class="tk-fact-v">@Model.DiscountLabel</span></li>
-                            <li><span class="tk-fact-k">Validity</span> <span class="tk-fact-v">@Model.StartLabel — until @Model.ExpireDate.ToString("MMM d, yyyy") (@Model.ExpireLabel)</span></li>
+                            <li><span class="tk-fact-k">Starts</span> <span class="tk-fact-v">@Model.StartDate.ToString("MMM d, yyyy")</span></li>
+                            <li><span class="tk-fact-k">Ends</span> <span class="tk-fact-v">@Model.ExpireDate.ToString("MMM d, yyyy") · @Model.ExpireLabel</span></li>
                             @if (!string.IsNullOrWhiteSpace(Model.Asin))
                             {
                                 <li><span class="tk-fact-k">ASIN</span> <span class="tk-fact-v">@Model.Asin</span></li>
@@ -214,8 +235,8 @@
         }
     </div>
 
-    @* mobile sticky action rail *@
-    <div class="tk-sticky-rail" aria-hidden="false">
+    @* mobile sticky action rail (appears once the in-page buy button is scrolled out of view) *@
+    <div class="tk-sticky-rail" hidden>
         <div class="tk-sticky-rail-inner">
             @if (hasCoupon)
             {
@@ -230,6 +251,30 @@
 </div>
 
 <script>
+    (function () {
+        var rail = document.querySelector('.tk-sticky-rail');
+        var buy = document.querySelector('.tk-buy-card .tk-buy-btn');
+        if (rail && buy && 'IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) { rail.hidden = en.isIntersecting; });
+            }, { rootMargin: '0px 0px -8px 0px' }).observe(buy);
+        } else if (rail) {
+            rail.hidden = false;
+        }
+        document.addEventListener('click', function (e) {
+            var s = e.target.closest('.tk-share-btn');
+            if (!s) return;
+            var url = s.getAttribute('data-share-url');
+            var title = s.getAttribute('data-share-title');
+            if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () { }); }
+            else if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(function () {
+                    var orig = s.innerHTML; s.innerHTML = '<span aria-hidden="true">✓</span> Link copied';
+                    setTimeout(function () { s.innerHTML = orig; }, 1500);
+                });
+            }
+        });
+    })();
     if (!window.tkCopyBound) {
         window.tkCopyBound = true;
         document.addEventListener('click', function (e) {

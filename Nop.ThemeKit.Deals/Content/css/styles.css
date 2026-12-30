@@ -411,10 +411,10 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    height: 36px;
-    padding: 0 15px;
-    background: rgba(255, 255, 255, .92);
-    border: 1px solid var(--tk-line);
+    height: 38px;
+    padding: 0 16px;
+    background: #fff;
+    border: 1px solid rgba(213, 196, 173, .95);
     border-radius: 999px;
     color: var(--tk-brown);
     font-size: 13px;
@@ -437,9 +437,10 @@
     color: var(--tk-brown);
 }
 .tk-crumbs a { color: var(--tk-brown); text-decoration: none; }
+.tk-crumbs span { opacity: .55; margin: 0 2px; }
 .tk-crumbs a:hover { color: var(--tk-brown-link); text-decoration: underline; }
 
-.tk-detail-grid { display: grid gap: 18px; }
+.tk-detail-grid { display: grid; gap: 18px; }
 @media (min-width: 1200px) {
     .tk-detail-grid { grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; align-items: start; }
 }
@@ -464,6 +465,22 @@
     overflow-wrap: break-word;
 }
 .tk-detail-subline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.tk-share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 12px;
+    background: #fff;
+    border: 1px solid var(--tk-line);
+    border-radius: 999px;
+    color: var(--tk-brown);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.tk-share-btn:hover { border-color: var(--tk-brown-link); color: var(--tk-brown-link); background: var(--tk-cream); }
 .tk-detail-posted {
     font-size: 11px;
     font-weight: 600;
@@ -472,8 +489,17 @@
     color: var(--tk-brown);
     opacity: .8;
 }
-.tk-detail-pricebox { display: grid; justify-items: end; gap: 4px; }
+.tk-detail-pricebox {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    background: var(--tk-cream);
+    border: 1px solid var(--tk-line-soft);
+    border-radius: var(--tk-radius-sm);
+    padding: 10px 16px;
+}
 .tk-detail-price { font-size: clamp(26px, 1.4rem + 1.4vw, 34px); font-weight: 900; line-height: 1.1; letter-spacing: -.02em; color: var(--tk-ink); }
+.tk-detail-oldprice { font-size: 14px; color: #a8a29e; text-decoration: line-through; font-weight: 600; }
 .tk-detail-offrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 .tk-deal-alert {
@@ -485,7 +511,7 @@
     font-size: 14px;
 }
 
-.tk-detail-cols { display: grid gap: 16px; }
+.tk-detail-cols { display: grid; gap: 16px; }
 @media (min-width: 992px) {
     .tk-detail-cols { grid-template-columns: minmax(280px, 1.05fr) minmax(300px, .95fr); gap: 22px; align-items: start; }
 }
@@ -508,7 +534,10 @@
     max-height: 100%;
     object-fit: contain;
     display: block;
+    transition: transform .3s ease;
 }
+a.tk-detail-media { cursor: zoom-in; }
+a.tk-detail-media:hover img { transform: scale(1.03); }
 .tk-detail-media .tk-deal-imgph { font-size: 64px; }
 
 .tk-detail-info { display: grid; gap: 12px; align-content: start; }
@@ -533,12 +562,13 @@
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    padding: 7px 0;
+    padding: 10px 0;
     border-bottom: 1px solid var(--tk-line-soft);
-    font-size: 13px;
+    font-size: 13.5px;
+    line-height: 1.5;
 }
 .tk-facts li:last-child { border-bottom: 0; }
-.tk-facts .tk-fact-k { color: var(--tk-brown); font-weight: 600; white-space: nowrap; }
+.tk-facts .tk-fact-k { color: var(--tk-brown); font-weight: 700; white-space: nowrap; }
 .tk-facts .tk-fact-v { color: var(--tk-ink); text-align: right; overflow-wrap: anywhere; }
 .tk-oldprice { color: #a8a29e; text-decoration: line-through; }
 
@@ -633,6 +663,7 @@
     bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
     z-index: 39;
 }
+.tk-sticky-rail[hidden] { display: none !important; }
 @media (max-width: 767.98px) {
     .tk-sticky-rail { display: block; }
     .deal-details-page { padding-bottom: 84px; }
@@ -699,8 +730,12 @@
     .tk-deals-cat { padding: 7px 12px; }
 
     .tk-detail-card { padding: 14px; }
-    .tk-detail-media { padding: 10px; }
-    .tk-facts li { font-size: 12.5px; }
+    .tk-detail-media { padding: 10px; margin-bottom: 4px; }
+    .tk-detail-subline { flex-direction: column; align-items: stretch; gap: 12px; }
+    .tk-detail-pricebox { justify-items: start; width: 100%; }
+    .tk-facts li { font-size: 13px; flex-direction: column; gap: 2px; align-items: flex-start; }
+    .tk-facts .tk-fact-v { text-align: left; }
+    .tk-detail-info { gap: 10px; }
 }
 
 @media (max-width: 359.98px) {

@@ -6,7 +6,7 @@
 
 ### 前台
 
-- **主页 Widget**：`Discover Better Deals - Find useful products, real savings and smarter buying ideas`（标题/副标题可改），可开关、可选显示位置（主页顶部 / 分类前 / 畅销前 / 商品前 / 主页底部）；标题居中，卡片行居中不贴左边缘，仅 1 条优惠时自动切换为居中横向特惠卡，桌面/平板/手机自适应（版本 5.00.3 UI 优化，5.00.4 修复静态资源缓存导致UI不更新，5.00.6 详情页/列表页采用暖石色卡片风UI（参考 sales-aholic），5.00.7 修复 MySQL 下旧表重装报 "Key column 'SeName' doesn't exist" 的迁移缺陷）
+- **主页 Widget**：`Discover Better Deals - Find useful products, real savings and smarter buying ideas`（标题/副标题可改），可开关、可选显示位置（主页顶部 / 分类前 / 畅销前 / 商品前 / 主页底部）；标题居中，卡片行居中不贴左边缘，仅 1 条优惠时自动切换为居中横向特惠卡，桌面/平板/手机自适应（版本 5.00.3 UI 优化，5.00.4 修复静态资源缓存导致UI不更新，5.00.6 详情页/列表页采用暖石色卡片风UI（参考 sales-aholic），5.00.8 修复CSS语法错误导致的布局塌陷+CDN缓存污染（全新?v=参数），价格块/信息层次/移动端排版优化，5.00.7 修复 MySQL 下旧表重装报 "Key column 'SeName' doesn't exist" 的迁移缺陷）
 - **产品图片**：Widget 卡片、列表页、详情页展示商品图（录入/提交时填 Image URL；未填时显示中性占位图）
 - **自动生成英文优惠页**：
   - `/deals` —— 优惠列表（分类导航 + 搜索 + 分页）
@@ -132,3 +132,5 @@ Content-Type: application/json
 1. **加列的迁移必须用默认的 `MigrationProcessType.NoMatter`**（不写第三个参数即可）——安装和更新时都会真实执行，且内部用 `Column(...).Exists()` / `Index(...).Exists()` 守卫保证幂等；
 2. **安装迁移里对新列建索引前必须先检查列存在**：`if (Schema.Table(t).Column(nameof(Entity.NewCol)).Exists()) CreateDealIndex(...)`；
 3. 发布前用真实数据库验证四条路径：全新安装、旧结构表重装（卸载保留表的场景）、纯升级、重复执行幂等。
+
+**另一个真实教训（CDN 缓存投毒）**：5.00.6 发布前，开发时用最终 URL `styles.css?v=5.00.6` 探测过生产环境（当时源站还是旧文件），CDN 把**旧内容**以这个 URL 缓存了下来；用户安装新版后新视图恰好引用 `?v=5.00.6` → 所有访客拿到被污染的旧 CSS，新 UI 完全无样式。规则：**新版本的 `?v=` 值在新版本部署完成前，绝不能以最终形式请求生产环境**（探测时用随机参数如 `?v=5.00.8&probe=123`）；若已污染，只能换新的 `?v=` 值重新发版。
