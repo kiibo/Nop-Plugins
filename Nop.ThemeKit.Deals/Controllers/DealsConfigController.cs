@@ -713,7 +713,7 @@ public class DealsConfigController : BasePluginController
             ["Plugins.ThemeKit.Deals.Deal.Description"] = "Description",
             ["Plugins.ThemeKit.Deals.Deal.Description.Hint"] = "English deal description. HTML is stripped automatically.",
             ["Plugins.ThemeKit.Deals.Deal.Category"] = "Category",
-            ["Plugins.ThemeKit.Deals.Deal.CategoryName"] = "Category (大类)",
+            ["Plugins.ThemeKit.Deals.Deal.CategoryName"] = "Category",
             ["Plugins.ThemeKit.Deals.Deal.CategoryName.Hint"] = "Free-form category name used to group deals on the listing page, e.g. Cooling or Power Banks. Leave empty for Uncategorized.",
             ["Plugins.ThemeKit.Deals.Deal.Price"] = "Deal price",
             ["Plugins.ThemeKit.Deals.Deal.Price.Hint"] = "Current price of the deal in USD, e.g. 9.99. Shown large and bold on the card and the deal page. 0 = not shown.",
