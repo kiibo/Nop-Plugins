@@ -17,7 +17,12 @@ public class SchemaMigration : Migration
         var dealTable = NameCompatibilityManager.GetTableName(typeof(Deal));
 
         CreateDealIndex(dealTable, "IX_TK_Deals_Deal_Asin", nameof(Deal.Asin));
-        CreateDealIndex(dealTable, "IX_TK_Deals_Deal_SeName", nameof(Deal.SeName));
+
+        //the SeName column may be missing when the tables were created by an older plugin
+        //version (uninstall keeps the data tables) — the column itself is added by the
+        //SeNameMigration (NoMatter, runs on install and update), so only index it when present
+        if (Schema.Table(dealTable).Column(nameof(Deal.SeName)).Exists())
+            CreateDealIndex(dealTable, "IX_TK_Deals_Deal_SeName", nameof(Deal.SeName));
         CreateDealIndex(dealTable, "IX_TK_Deals_Deal_Status_ExpireDate", nameof(Deal.Status), nameof(Deal.ExpireDate));
         CreateDealIndex(dealTable, "IX_TK_Deals_Deal_CategoryId", nameof(Deal.CategoryId));
 

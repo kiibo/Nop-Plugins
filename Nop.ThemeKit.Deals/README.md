@@ -6,7 +6,7 @@
 
 ### 前台
 
-- **主页 Widget**：`Discover Better Deals - Find useful products, real savings and smarter buying ideas`（标题/副标题可改），可开关、可选显示位置（主页顶部 / 分类前 / 畅销前 / 商品前 / 主页底部）；标题居中，卡片行居中不贴左边缘，仅 1 条优惠时自动切换为居中横向特惠卡，桌面/平板/手机自适应（版本 5.00.3 UI 优化，5.00.4 修复静态资源缓存导致UI不更新，5.00.6 详情页/列表页采用暖石色卡片风UI（参考 sales-aholic））
+- **主页 Widget**：`Discover Better Deals - Find useful products, real savings and smarter buying ideas`（标题/副标题可改），可开关、可选显示位置（主页顶部 / 分类前 / 畅销前 / 商品前 / 主页底部）；标题居中，卡片行居中不贴左边缘，仅 1 条优惠时自动切换为居中横向特惠卡，桌面/平板/手机自适应（版本 5.00.3 UI 优化，5.00.4 修复静态资源缓存导致UI不更新，5.00.6 详情页/列表页采用暖石色卡片风UI（参考 sales-aholic），5.00.7 修复 MySQL 下旧表重装报 "Key column 'SeName' doesn't exist" 的迁移缺陷）
 - **产品图片**：Widget 卡片、列表页、详情页展示商品图（录入/提交时填 Image URL；未填时显示中性占位图）
 - **自动生成英文优惠页**：
   - `/deals` —— 优惠列表（分类导航 + 搜索 + 分页）
@@ -116,3 +116,19 @@ Content-Type: application/json
 1. 插件视图引用静态资源时必须带版本查询串：`NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.00.5")` —— 每次发布新版本同步更新 `?v=` 值，URL 变化会同时击穿 CDN 与浏览器缓存（本插件自 5.00.4 起已内置）；
 2. 若旧版本未带版本参数：先在 Cloudflare 后台 Caching → Configuration → **Purge Cache**（Purge Everything 或按 URL 清除 `/Plugins/ThemeKit.Deals/Content/css/*`），再强制刷新浏览器（Ctrl+F5）；
 3. 验证方法：`curl -I "https://域名/Plugins/ThemeKit.Deals/Content/css/styles.css?nocache=123"`，对比带随机参数与不带参数的响应内容/`cf-cache-status`，即可判断源站文件是否为新、CDN 是否在投喂旧缓存。
+
+## 注意事项：数据库迁移（新增列/索引必看）
+
+**现象**：MySQL 环境走"卸载 → 删除 → 重装"流程时安装报错 `Key column 'SeName' doesn't exist in table`，插件安装失败。
+
+**原因**（nopCommerce 迁移机制的三个特性叠加）：
+
+1. 本插件卸载**保留数据表** → 重装时表已存在但还是旧结构，`CreateTableIfNotExists` 是空操作，**不会补新列**；
+2. 安装迁移（`[NopMigration(..., Installation)]`）里若直接对新列建索引，而列还不存在 → MySQL 直接报 `Key column ... doesn't exist`（SQLite 更阴险：带引号的 `CREATE INDEX` 会静默成功，留下引用不存在列的悬空索引）；
+3. 安装时 nopCommerce 对 Update 迁移**只记录版本不执行**（`ApplyUpMigrations(assembly, Update, commitVersionOnly: true)`）→ 指望 Update 迁移在安装时补列是行不通的。
+
+**规范**（本插件自 5.00.7 起已遵循）：
+
+1. **加列的迁移必须用默认的 `MigrationProcessType.NoMatter`**（不写第三个参数即可）——安装和更新时都会真实执行，且内部用 `Column(...).Exists()` / `Index(...).Exists()` 守卫保证幂等；
+2. **安装迁移里对新列建索引前必须先检查列存在**：`if (Schema.Table(t).Column(nameof(Entity.NewCol)).Exists()) CreateDealIndex(...)`；
+3. 发布前用真实数据库验证四条路径：全新安装、旧结构表重装（卸载保留表的场景）、纯升级、重复执行幂等。

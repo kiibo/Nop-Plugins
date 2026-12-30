@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Nop.ThemeKit.Deals.MigrationTests</AssemblyName>
+    <!-- migration regression test for Nop.ThemeKit.Deals: runs the REAL plugin migrations
+         against a real SQLite database with the same FluentMigrator version as nopCommerce 5.00 -->
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentMigrator" Version="8.0.1" />
+    <PackageReference Include="FluentMigrator.Runner.SQLite" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="shared/Stubs.cs" />
+    <Compile Include="shared/Program.cs" />
+    <Compile Include="../Nop.ThemeKit.Deals/Domain/Deal.cs" />
+    <Compile Include="../Nop.ThemeKit.Deals/Domain/DealPriceHistory.cs" />
+    <Compile Include="../Nop.ThemeKit.Deals/Domain/DealClick.cs" />
+    <Compile Include="../Nop.ThemeKit.Deals/Data/Migrations/SchemaMigration.cs" />
+    <Compile Include="../Nop.ThemeKit.Deals/Data/Migrations/SeNameMigration.cs" />
+    <Compile Include="../Nop.ThemeKit.Deals/Data/Migrations/ImageUrlMigration.cs" />
+  </ItemGroup>
+</Project>
