@@ -96,6 +96,20 @@
                         </div>
                     </div>
 
+                    <div class="form-group row" id="tk-fetch-row">
+                        <div class="col-md-3"><label class="col-form-label">Fetch product info from link</label></div>
+                        <div class="col-md-9">
+                            <div class="input-group" style="max-width:760px">
+                                <input type="text" id="tk-fetch-url" class="form-control" placeholder="Paste a product or affiliate link (Woot, Mavely, Walmart, ...) and click Fetch" />
+                                <div class="input-group-append">
+                                    <button type="button" id="tk-fetch-btn" class="btn btn-secondary">Fetch</button>
+                                </div>
+                            </div>
+                            <div id="tk-fetch-status" class="form-text mt-1"></div>
+                            <div class="form-text text-muted small">Follows redirects and fills in product name, description, image and the URL field. Existing values are not overwritten. Pages behind strong bot protection may not work — fill in manually then.</div>
+                        </div>
+                    </div>
+
                     <div class="form-group row">
                         <div class="col-md-3"><nop-label asp-for="AffiliateUrl" asp-display-hint="true" /></div>
                         <div class="col-md-9">
