@@ -147,4 +147,5 @@ public static class DealsDefaults
     public const string DetailsSeoRouteName = "ThemeKitDealDetailsSeo";
     public const string BuyRouteName = "ThemeKitDealBuy";
     public const string ApiRouteName = "ThemeKitDealsApiSubmit";
+    public const string ApiExportRouteName = "ThemeKitDealsApiExport";
 }

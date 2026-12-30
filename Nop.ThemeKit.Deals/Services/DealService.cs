@@ -308,6 +308,18 @@ public class DealService : IDealService
             .OrderBy(s => s)
             .ToListAsync();
 
+    public virtual async Task<Deal?> GetDealBySourceAsync(string sourceSite, int sourceDealId)
+    {
+        if (string.IsNullOrWhiteSpace(sourceSite) || sourceDealId <= 0)
+            return null;
+
+        sourceSite = sourceSite.Trim().ToLowerInvariant();
+        return await _dealRepository.Table
+            .Where(d => d.SourceSite == sourceSite && d.SourceDealId == sourceDealId)
+            .OrderBy(d => d.Id)
+            .FirstOrDefaultAsync();
+    }
+
     public virtual async Task<IList<DealLocale>> GetDealLocalesAsync(int dealId) =>
         dealId <= 0
             ? new List<DealLocale>()

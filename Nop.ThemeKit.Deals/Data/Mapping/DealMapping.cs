@@ -29,6 +29,8 @@ public class DealBuilder : NopEntityBuilder<Deal>
             .WithColumn(nameof(Deal.OriginalPrice)).AsDecimal(18, 2).NotNullable().WithDefaultValue(0)
             .WithColumn(nameof(Deal.CategoryName)).AsString(100).NotNullable().WithDefaultValue("")
             .WithColumn(nameof(Deal.BuyButtonText)).AsString(100).NotNullable().WithDefaultValue("")
+            .WithColumn(nameof(Deal.SourceSite)).AsString(200).NotNullable().WithDefaultValue("")
+            .WithColumn(nameof(Deal.SourceDealId)).AsInt32().NotNullable().WithDefaultValue(0)
             .WithColumn(nameof(Deal.SeName)).AsString(400).NotNullable().WithDefaultValue("")
             .WithColumn(nameof(Deal.ImageUrl)).AsString(1000).NotNullable().WithDefaultValue("")
             .WithColumn(nameof(Deal.Description)).AsString(4000).NotNullable()

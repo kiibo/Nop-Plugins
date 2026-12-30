@@ -48,6 +48,12 @@ public class Deal : BaseEntity
     /// <summary>Purchase link of the deal — an affiliate / tracking URL to Amazon, Woot or any other store.</summary>
     public string AffiliateUrl { get; set; } = string.Empty;
 
+    /// <summary>Host of the site this deal was imported from (empty = created locally). Used to de-duplicate re-imports.</summary>
+    public string SourceSite { get; set; } = string.Empty;
+
+    /// <summary>Id the deal had on the source site (0 = created locally). Used together with SourceSite to de-duplicate re-imports.</summary>
+    public int SourceDealId { get; set; }
+
     /// <summary>How the price is reduced, see <see cref="Deals.DealDiscountType"/>.</summary>
     public int DiscountType { get; set; }
 

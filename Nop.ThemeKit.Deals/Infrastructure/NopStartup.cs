@@ -32,6 +32,7 @@ public class NopStartup : INopStartup
             c.MaxResponseContentBufferSize = 1024 * 1024;
         });
         services.AddScoped<IDealLinkScraper, DealLinkScraper>();
+        services.AddScoped<IDealSyncService, DealSyncService>();
     }
 
     public void Configure(IApplicationBuilder application)

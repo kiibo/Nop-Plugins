@@ -67,6 +67,9 @@ public interface IDealService
     /// <summary>Distinct non-empty free-form category names ("大类"), ordered.</summary>
     Task<IList<string>> GetDistinctCategoryNamesAsync();
 
+    /// <summary>Finds a previously imported deal by its source site + source deal id (sync de-duplication).</summary>
+    Task<Deal?> GetDealBySourceAsync(string sourceSite, int sourceDealId);
+
     //per-language deal content
     /// <summary>All locale rows of one deal.</summary>
     Task<IList<DealLocale>> GetDealLocalesAsync(int dealId);

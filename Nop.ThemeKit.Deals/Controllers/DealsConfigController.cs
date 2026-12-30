@@ -38,6 +38,7 @@ public class DealsConfigController : BasePluginController
     protected readonly IScheduleTaskService _scheduleTaskService;
     protected readonly Nop.Services.Localization.ILanguageService _languageService;
     protected readonly IDealLinkScraper _linkScraper;
+    protected readonly IDealSyncService _syncService;
 
     public DealsConfigController(ISettingService settingService,
         ILocalizationService localizationService,
@@ -50,7 +51,8 @@ public class DealsConfigController : BasePluginController
         IProductService productService,
         IScheduleTaskService scheduleTaskService,
         Nop.Services.Localization.ILanguageService languageService,
-        IDealLinkScraper linkScraper)
+        IDealLinkScraper linkScraper,
+        IDealSyncService syncService)
     {
         _settingService = settingService;
         _localizationService = localizationService;
@@ -64,6 +66,7 @@ public class DealsConfigController : BasePluginController
         _scheduleTaskService = scheduleTaskService;
         _languageService = languageService;
         _linkScraper = linkScraper;
+        _syncService = syncService;
     }
 
     #region Settings (Deal Collector — configuration)
@@ -290,6 +293,65 @@ public class DealsConfigController : BasePluginController
             title = result.Title,
             description = result.Description,
             imageUrl = result.ImageUrl
+        });
+    }
+
+    /// <summary>Site-to-site sync: import deals from another store running this plugin.</summary>
+    public async Task<IActionResult> Import()
+    {
+        await EnsureHintResourcesAsync();
+        return View("~/Plugins/ThemeKit.Deals/Views/Import.cshtml", new ImportModel());
+    }
+
+    /// <summary>AJAX: fetches the deal list of the source site.</summary>
+    [HttpPost]
+    [IgnoreAntiforgeryToken]
+    public async Task<IActionResult> FetchRemote([FromBody] ImportModel model)
+    {
+        var result = await _syncService.FetchRemoteDealsAsync(model?.SourceUrl ?? string.Empty, model?.Token ?? string.Empty);
+        if (!result.Success)
+            return Json(new { success = false, error = result.Error });
+
+        //flag deals that were already imported from this site
+        var site = new Uri(result.Site!.StartsWith("http") ? result.Site : "https://" + result.Site).Host.ToLowerInvariant();
+        var rows = new List<object>();
+        foreach (var d in result.Deals)
+        {
+            var existing = await _dealService.GetDealBySourceAsync(site, d.Id);
+            rows.Add(new
+            {
+                id = d.Id,
+                productName = d.ProductName,
+                imageUrl = d.ImageUrl,
+                price = d.Price > 0 ? $"${d.Price:0.00}" : "",
+                originalPrice = d.OriginalPrice > 0 && d.OriginalPrice > d.Price ? $"${d.OriginalPrice:0.00}" : "",
+                categoryName = d.CategoryName,
+                expireDate = d.ExpireDate.ToString("yyyy-MM-dd"),
+                status = d.Status,
+                alreadyImported = existing != null
+            });
+        }
+
+        return Json(new { success = true, site = result.Site, deals = rows, raw = result.Deals });
+    }
+
+    /// <summary>AJAX: imports the selected deals.</summary>
+    [HttpPost]
+    [IgnoreAntiforgeryToken]
+    public async Task<IActionResult> ImportSelected([FromBody] ImportSelectedRequest request)
+    {
+        if (request?.Deals == null || request.Deals.Count == 0)
+            return Json(new { success = false, error = "No deals selected." });
+
+        var site = (request.SourceSite ?? string.Empty).Trim();
+        var result = await _syncService.ImportDealsAsync(site, request.Deals, request.Publish, request.UpdateExisting);
+        return Json(new
+        {
+            success = true,
+            imported = result.Imported,
+            updated = result.Updated,
+            skipped = result.Skipped,
+            errors = result.Errors
         });
     }
 
@@ -775,6 +837,12 @@ public class DealsConfigController : BasePluginController
             ["Plugins.ThemeKit.Deals.Deal.BuyButtonText"] = "Buy button text",
             ["Plugins.ThemeKit.Deals.Deal.Locales"] = "Translations",
             ["Plugins.ThemeKit.Deals.Deal.FetchFromLink"] = "Fetch product info from link",
+            ["Plugins.ThemeKit.Deals.Import.Title"] = "Import deals from another site",
+            ["Plugins.ThemeKit.Deals.Import.Intro"] = "Pull the deal list of another store running this plugin and import selected deals — no need to create them twice. On the source site: enable the deals API (Settings → Submission API) and copy its token.",
+            ["Plugins.ThemeKit.Deals.Import.SourceUrl"] = "Source site URL",
+            ["Plugins.ThemeKit.Deals.Import.Token"] = "Source site API token",
+            ["Plugins.ThemeKit.Deals.Import.Publish"] = "Publish imported deals immediately",
+            ["Plugins.ThemeKit.Deals.Import.UpdateExisting"] = "Update deals that were imported before",
             ["Plugins.ThemeKit.Deals.Deal.FetchFromLink.Hint"] = "Paste a product or affiliate link (Walmart, Target, Amazon shop pages, ...) and the plugin tries to fill in the product name, description and image automatically. Links behind strong bot protection (Mavely, Amazon) may not work — fill in manually then.",
             ["Plugins.ThemeKit.Deals.Deal.Locales.Hint"] = "Optional per-language content. When a value is empty the storefront shows the base value above for that language.",
             ["Plugins.ThemeKit.Deals.Deal.BuyButtonText.Hint"] = "Custom label of the outbound button on this deal page, e.g. 'Go to Woot!'. Leave empty to use the store default ('Get This Deal').",

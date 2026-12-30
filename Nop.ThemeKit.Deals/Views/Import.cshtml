@@ -1,0 +1,190 @@
+@model ImportModel
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "Import deals from another site";
+}
+
+<form asp-controller="DealsConfig" asp-action="Configure" method="post" id="tk-import-token-form">
+    <nop-antiforgery-token />
+</form>
+
+<div class="content">
+    <div class="form-horizontal">
+        <div class="cards-group">
+            <div class="card card-default">
+                <div class="card-header">
+                    <i class="fas fa-file-import"></i>
+                    Import deals from another site
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Pull the deal list of another store running this plugin and import selected deals —
+                        no need to create them twice. On the source site: enable the deals API
+                        (Settings → Submission API) and copy its token. Imported deals remember their
+                        source, so re-imports update instead of duplicating.
+                    </p>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><label class="col-form-label">Source site URL</label></div>
+                        <div class="col-md-9">
+                            <input asp-for="SourceUrl" id="tk-import-url" class="form-control" style="max-width:480px"
+                                   placeholder="https://www.example.com" />
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><label class="col-form-label">Source site API token</label></div>
+                        <div class="col-md-9">
+                            <input asp-for="Token" id="tk-import-token" class="form-control" style="max-width:480px"
+                                   placeholder="The token configured on the source site" />
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-3"><label class="col-form-label">Options</label></div>
+                        <div class="col-md-9">
+                            <label class="form-check">
+                                <input class="form-check-input" type="checkbox" asp-for="Publish" id="tk-import-publish" />
+                                <span class="form-check-label">Publish imported deals immediately</span>
+                            </label>
+                            <label class="form-check">
+                                <input class="form-check-input" type="checkbox" asp-for="UpdateExisting" id="tk-import-update" />
+                                <span class="form-check-label">Update deals that were imported before</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-9 offset-md-3">
+                            <button type="button" id="tk-fetch-remote" class="btn btn-primary">
+                                <i class="fas fa-download"></i> Fetch deals
+                            </button>
+                            <span id="tk-fetch-remote-status" class="ml-3"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-default" id="tk-remote-card" style="display:none">
+                <div class="card-header">
+                    <i class="fas fa-list"></i>
+                    Deals on <span id="tk-remote-site"></span>
+                    <button type="button" id="tk-import-selected" class="btn btn-success btn-sm float-right">
+                        <i class="fas fa-file-import"></i> Import selected
+                    </button>
+                    <label class="float-right mr-3 mt-1 mb-0">
+                        <input type="checkbox" id="tk-check-all" /> check all
+                    </label>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0" id="tk-remote-table">
+                        <thead>
+                            <tr>
+                                <th style="width:36px"></th>
+                                <th style="width:64px"></th>
+                                <th>Product</th>
+                                <th style="width:120px">Price</th>
+                                <th style="width:140px">Category</th>
+                                <th style="width:110px">Expires</th>
+                                <th style="width:120px"></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var fetchBtn = document.getElementById('tk-fetch-remote');
+        var importBtn = document.getElementById('tk-import-selected');
+        var status = document.getElementById('tk-fetch-remote-status');
+        var card = document.getElementById('tk-remote-card');
+        var tbody = document.querySelector('#tk-remote-table tbody');
+        var remoteSite = '';
+        var rawDeals = [];
+
+        function setStatus(msg, ok) {
+            status.textContent = msg;
+            status.style.color = ok ? '#4caf50' : '#f44336';
+        }
+
+        function token() {
+            var t = document.querySelector('input[name="__RequestVerificationToken"]');
+            return t ? t.value : '';
+        }
+
+        fetchBtn.addEventListener('click', function () {
+            var url = document.getElementById('tk-import-url').value.trim();
+            var tok = document.getElementById('tk-import-token').value.trim();
+            if (!url || !tok) { setStatus('Enter the source site URL and its API token.', false); return; }
+            fetchBtn.disabled = true;
+            setStatus('Fetching…', true);
+            fetch('@Url.Action("FetchRemote", "DealsConfig")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token() },
+                body: JSON.stringify({ sourceUrl: url, token: tok }),
+                credentials: 'same-origin'
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                fetchBtn.disabled = false;
+                if (!data.success) { setStatus(data.error || 'Could not fetch the deals.', false); card.style.display = 'none'; return; }
+                remoteSite = data.site || url;
+                rawDeals = data.raw || [];
+                document.getElementById('tk-remote-site').textContent = remoteSite + ' (' + data.deals.length + ' deals)';
+                tbody.innerHTML = '';
+                data.deals.forEach(function (d, i) {
+                    var tr = document.createElement('tr');
+                    tr.innerHTML = '<td><input type="checkbox" class="tk-row-check" data-index="' + i + '" /></td>'
+                        + '<td>' + (d.imageUrl ? '<img src="' + d.imageUrl + '" style="width:48px;height:48px;object-fit:contain" />' : '') + '</td>'
+                        + '<td>' + d.productName + '</td>'
+                        + '<td>' + (d.price ? '<b>' + d.price + '</b>' : '') + (d.originalPrice ? ' <s class="text-muted">' + d.originalPrice + '</s>' : '') + '</td>'
+                        + '<td>' + (d.categoryName || '') + '</td>'
+                        + '<td>' + d.expireDate + '</td>'
+                        + '<td>' + (d.alreadyImported ? '<span class="badge badge-info">imported before</span>' : '') + '</td>';
+                    tbody.appendChild(tr);
+                });
+                card.style.display = '';
+                setStatus('Fetched ' + data.deals.length + ' deals from ' + remoteSite + '.', true);
+            }).catch(function () {
+                fetchBtn.disabled = false;
+                setStatus('Request failed — check the URL and try again.', false);
+            });
+        });
+
+        document.getElementById('tk-check-all').addEventListener('change', function () {
+            var on = this.checked;
+            document.querySelectorAll('.tk-row-check').forEach(function (c) { c.checked = on; });
+        });
+
+        importBtn.addEventListener('click', function () {
+            var selected = [];
+            document.querySelectorAll('.tk-row-check').forEach(function (c) {
+                if (c.checked) { var d = rawDeals[parseInt(c.getAttribute('data-index'))]; if (d) selected.push(d); }
+            });
+            if (selected.length === 0) { setStatus('Select at least one deal.', false); return; }
+            importBtn.disabled = true;
+            setStatus('Importing ' + selected.length + ' deals…', true);
+            fetch('@Url.Action("ImportSelected", "DealsConfig")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token() },
+                body: JSON.stringify({
+                    sourceSite: remoteSite,
+                    publish: document.getElementById('tk-import-publish').checked,
+                    updateExisting: document.getElementById('tk-import-update').checked,
+                    deals: selected
+                }),
+                credentials: 'same-origin'
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                importBtn.disabled = false;
+                if (!data.success) { setStatus(data.error || 'Import failed.', false); return; }
+                var msg = 'Imported ' + data.imported + ', updated ' + data.updated + ', skipped ' + data.skipped + '.';
+                if (data.errors && data.errors.length) msg += ' Errors: ' + data.errors.join('; ');
+                setStatus(msg, data.errors && data.errors.length ? false : true);
+                document.querySelectorAll('.tk-row-check').forEach(function (c) { c.checked = false; });
+            }).catch(function () {
+                importBtn.disabled = false;
+                setStatus('Request failed — try again.', false);
+            });
+        });
+    })();
+</script>

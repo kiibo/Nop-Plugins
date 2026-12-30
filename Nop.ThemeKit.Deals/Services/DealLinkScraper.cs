@@ -168,7 +168,7 @@ public partial class DealLinkScraper : IDealLinkScraper
         return m.Success ? m.Groups[2].Value : null;
     }
 
-    protected static bool IsPrivateHost(string host)
+    public static bool IsPrivateHost(string host)
     {
         host = host.ToLowerInvariant();
         if (host is "localhost" or "::1" or "[::1]" || host.EndsWith(".local") || host.EndsWith(".internal"))

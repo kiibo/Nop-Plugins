@@ -150,6 +150,8 @@ void AssertFullSchema(string db, string label)
     Check(cols.Contains("CategoryName"), $"{label}: CategoryName column present");
     Check(cols.Contains("BuyButtonText"), $"{label}: BuyButtonText column present");
     Check(TableExists(db, "TK_Deals_DealLocale"), $"{label}: DealLocale table present");
+    Check(cols.Contains("SourceSite"), $"{label}: SourceSite column present");
+    Check(cols.Contains("SourceDealId"), $"{label}: SourceDealId column present");
     var idx = Indexes(db, "TK_Deals_Deal");
     Check(idx.Contains("IX_TK_Deals_Deal_SeName"), $"{label}: SeName index present");
     Check(idx.Contains("IX_TK_Deals_Deal_Asin"), $"{label}: Asin index present");
@@ -167,6 +169,8 @@ void AssertFullSchema(string db, string label)
     runner.Up(new SeNameMigration());
     runner.Up(new DealFieldsMigration());
     runner.Up(new DealLocaleMigration());
+    runner.Up(new UrlConsolidationMigration());
+    runner.Up(new SyncFieldsMigration());
     AssertFullSchema(db, "S1 first run");
     try
     {
@@ -175,6 +179,8 @@ void AssertFullSchema(string db, string label)
         runner.Up(new SeNameMigration());
         runner.Up(new DealFieldsMigration());
         runner.Up(new DealLocaleMigration());
+        runner.Up(new UrlConsolidationMigration());
+        runner.Up(new SyncFieldsMigration());
         AssertFullSchema(db, "S1 rerun (idempotent)");
     }
     catch (Exception ex) { Check(false, $"S1 rerun threw: {ex.Message}"); }
@@ -205,6 +211,8 @@ void AssertFullSchema(string db, string label)
             runner.Up(new SeNameMigration());
             runner.Up(new DealFieldsMigration());
             runner.Up(new DealLocaleMigration());
+            runner.Up(new UrlConsolidationMigration());
+            runner.Up(new SyncFieldsMigration());
             AssertFullSchema(db, "S2 install over old tables");
             try
             {
@@ -241,6 +249,8 @@ if (mode != "old")
         runner.Up(new SeNameMigration());
         runner.Up(new DealFieldsMigration());
         runner.Up(new DealLocaleMigration());
+        runner.Up(new UrlConsolidationMigration());
+        runner.Up(new SyncFieldsMigration());
         AssertFullSchema(db, "S2b install over 5.00.1 tables");
     }
     catch (Exception ex) { Check(false, $"S2b threw: {ex.Message}"); }
@@ -258,6 +268,8 @@ if (mode != "old")
         runner.Up(new SeNameMigration());
         runner.Up(new DealFieldsMigration());
         runner.Up(new DealLocaleMigration());
+        runner.Up(new UrlConsolidationMigration());
+        runner.Up(new SyncFieldsMigration());
         AssertFullSchema(db, "S3 update path");
     }
     catch (Exception ex) { Check(false, $"S3 threw: {ex.Message}"); }
@@ -280,8 +292,10 @@ if (mode != "old")
         runner.Up(new DealFieldsMigration());
         runner.Up(new DealLocaleMigration());
         runner.Up(new UrlConsolidationMigration());
+    runner.Up(new SyncFieldsMigration());
         // idempotency: run again
         runner.Up(new UrlConsolidationMigration());
+    runner.Up(new SyncFieldsMigration());
 
         using var conn = new SqliteConnection($"Data Source={db}");
         conn.Open();

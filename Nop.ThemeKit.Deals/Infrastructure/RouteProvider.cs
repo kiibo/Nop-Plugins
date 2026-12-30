@@ -48,6 +48,12 @@ public class RouteProvider : IRouteProvider
             name: DealsDefaults.ApiRouteName,
             pattern: "deals-api/submit",
             defaults: new { controller = "DealsApi", action = "Submit" });
+
+        //site-to-site deal sync export API: /deals-api/export
+        endpointRouteBuilder.MapControllerRoute(
+            name: DealsDefaults.ApiExportRouteName,
+            pattern: "deals-api/export",
+            defaults: new { controller = "DealsApi", action = "Export" });
     }
 
     public int Priority => 1000;

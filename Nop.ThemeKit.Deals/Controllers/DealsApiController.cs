@@ -20,12 +20,87 @@ public class DealsApiController : BasePluginController
 {
     protected readonly ISettingService _settingService;
     protected readonly IDealService _dealService;
+    protected readonly Nop.Services.Localization.ILanguageService _languageService;
+    protected readonly Nop.Services.Helpers.IWebHelper _webHelper;
 
     public DealsApiController(ISettingService settingService,
-        IDealService dealService)
+        IDealService dealService,
+        Nop.Services.Localization.ILanguageService languageService,
+        Nop.Services.Helpers.IWebHelper webHelper)
     {
         _settingService = settingService;
         _dealService = dealService;
+        _languageService = languageService;
+        _webHelper = webHelper;
+    }
+
+    /// <summary>
+    /// Export API for the site-to-site deal sync: <c>GET /deals-api/export</c> with the access
+    /// token in the <c>X-Deals-Token</c> header (or the "token" query parameter). Returns the
+    /// deals of this site (with their per-language content) as JSON, so another store running
+    /// this plugin can pull and selectively import them from its admin area.
+    /// </summary>
+    [HttpGet]
+    [IgnoreAntiforgeryToken]
+    public async Task<IActionResult> Export([FromHeader(Name = "X-Deals-Token")] string? token,
+        [FromQuery] string? token2, [FromQuery] string? category, [FromQuery] bool includeExpired = false)
+    {
+        var settings = await _settingService.LoadSettingAsync<DealsSettings>();
+
+        if (!settings.ApiEnabled || string.IsNullOrWhiteSpace(settings.ApiToken))
+            return StatusCode(StatusCodes.Status403Forbidden, Error("The deals API is not enabled."));
+
+        var providedToken = !string.IsNullOrWhiteSpace(token) ? token : token2;
+        if (!TokenMatches(providedToken, settings.ApiToken))
+            return StatusCode(StatusCodes.Status401Unauthorized, Error("Invalid API token."));
+
+        var deals = await _dealService.SearchDealsAsync(null, -1, 0, null, 0, int.MaxValue);
+        if (!string.IsNullOrWhiteSpace(category))
+            deals = deals.Where(d => string.Equals((d.CategoryName ?? string.Empty).Trim(), category.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+        if (!includeExpired)
+            deals = deals.Where(d => (DealStatus)d.Status is DealStatus.Active or DealStatus.Pending && d.ExpireDate >= DateTime.UtcNow).ToList();
+
+        var languages = (await _languageService.GetAllLanguagesAsync(false)).ToDictionary(l => l.Id, l => l.LanguageCulture ?? string.Empty);
+        var locales = await _dealService.GetDealLocalesByDealIdsAsync(deals.Select(d => d.Id).ToList());
+
+        var response = new DealExportResponseModel
+        {
+            Success = true,
+            Site = _webHelper.GetStoreLocation().TrimEnd('/'),
+            Deals = deals.Select(d => new DealExportItemModel
+            {
+                Id = d.Id,
+                SeName = d.SeName,
+                Asin = d.Asin,
+                ProductName = d.ProductName,
+                Description = d.Description,
+                ImageUrl = d.ImageUrl,
+                AffiliateUrl = string.IsNullOrWhiteSpace(d.AffiliateUrl) ? d.AmazonUrl : d.AffiliateUrl,
+                CategoryName = d.CategoryName,
+                Price = d.Price,
+                OriginalPrice = d.OriginalPrice,
+                DiscountType = d.DiscountType,
+                DiscountPercent = d.DiscountPercent,
+                CouponCode = d.CouponCode,
+                BuyButtonText = d.BuyButtonText,
+                Source = d.Source,
+                Status = ((DealStatus)d.Status).ToString(),
+                StartDate = d.StartDate,
+                ExpireDate = d.ExpireDate,
+                CreatedOnUtc = d.CreatedOnUtc,
+                Locales = (locales.TryGetValue(d.Id, out var rows) ? rows : new List<DealLocale>())
+                    .Where(r => languages.ContainsKey(r.LanguageId))
+                    .Select(r => new DealExportLocaleModel
+                    {
+                        LanguageCulture = languages[r.LanguageId],
+                        ProductName = r.ProductName,
+                        Description = r.Description,
+                        BuyButtonText = r.BuyButtonText
+                    }).ToList()
+            }).ToList()
+        };
+
+        return Ok(response);
     }
 
     [HttpPost]
