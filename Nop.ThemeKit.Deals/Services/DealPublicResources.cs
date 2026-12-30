@@ -43,7 +43,6 @@ public static class DealPublicResources
         ["Plugins.ThemeKit.Deals.Public.OtherDeals"] = ("Other deals", "Otras ofertas"),
         ["Plugins.ThemeKit.Deals.Public.Share"] = ("Share", "Compartir"),
         ["Plugins.ThemeKit.Deals.Public.LinkCopied"] = ("Link copied", "Enlace copiado"),
-        ["Plugins.ThemeKit.Deals.Public.ViewProductDetails"] = ("View product details on Amazon", "Ver detalles del producto en Amazon"),
         ["Plugins.ThemeKit.Deals.Public.ShareDeal"] = ("Share deal", "Compartir oferta"),
         ["Plugins.ThemeKit.Deals.Public.ShareSubtitle"] = ("Copy the link or send it out fast.", "Copia el enlace o compártelo al instante."),
         ["Plugins.ThemeKit.Deals.Public.CopyLink"] = ("Copy link", "Copiar enlace"),

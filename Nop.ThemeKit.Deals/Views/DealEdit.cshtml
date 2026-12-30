@@ -252,3 +252,48 @@
         sync();
     })();
 </script>
+
+<script>
+    (function () {
+        var btn = document.getElementById('tk-fetch-btn');
+        if (!btn) return;
+        var urlInput = document.getElementById('tk-fetch-url');
+        var status = document.getElementById('tk-fetch-status');
+        var token = document.querySelector('input[name="__RequestVerificationToken"]');
+
+        function setStatus(msg, ok) {
+            status.textContent = msg;
+            status.style.color = ok ? '#4caf50' : '#f44336';
+        }
+
+        btn.addEventListener('click', function () {
+            var url = (urlInput.value || '').trim() || (document.getElementById('AmazonUrl') || {}).value || '';
+            if (!url) { setStatus('Paste a link first (or fill the Amazon / affiliate URL field).', false); return; }
+            btn.disabled = true;
+            setStatus('Fetching…', true);
+
+            var body = new URLSearchParams();
+            body.append('url', url);
+            if (token) body.append('__RequestVerificationToken', token.value);
+
+            fetch('@Url.Action("ScrapeLink", "DealsConfig")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body.toString(),
+                credentials: 'same-origin'
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                btn.disabled = false;
+                if (!data.success) { setStatus(data.error || 'Could not fetch the page.', false); return; }
+                var filled = [];
+                if (data.title) { var el = document.getElementById('ProductName'); if (el && !el.value.trim()) { el.value = data.title; filled.push('name'); } }
+                if (data.description) { var el = document.getElementById('Description'); if (el && !el.value.trim()) { el.value = data.description; filled.push('description'); } }
+                if (data.imageUrl) { var el = document.getElementById('ImageUrl'); if (el && !el.value.trim()) { el.value = data.imageUrl; filled.push('image'); } }
+                if (data.finalUrl) { var el = document.getElementById('AmazonUrl'); if (el && !el.value.trim()) { el.value = data.finalUrl; filled.push('URL'); } }
+                setStatus(filled.length ? ('Filled: ' + filled.join(', ') + '. Review the values and save.') : 'Nothing new to fill (fields already have values).', true);
+            }).catch(function () {
+                btn.disabled = false;
+                setStatus('Request failed — try again.', false);
+            });
+        });
+    })();
+</script>

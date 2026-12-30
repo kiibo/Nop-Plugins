@@ -37,6 +37,7 @@ public class DealsConfigController : BasePluginController
     protected readonly IProductService _productService;
     protected readonly IScheduleTaskService _scheduleTaskService;
     protected readonly Nop.Services.Localization.ILanguageService _languageService;
+    protected readonly IDealLinkScraper _linkScraper;
 
     public DealsConfigController(ISettingService settingService,
         ILocalizationService localizationService,
@@ -48,7 +49,8 @@ public class DealsConfigController : BasePluginController
         ICategoryService categoryService,
         IProductService productService,
         IScheduleTaskService scheduleTaskService,
-        Nop.Services.Localization.ILanguageService languageService)
+        Nop.Services.Localization.ILanguageService languageService,
+        IDealLinkScraper linkScraper)
     {
         _settingService = settingService;
         _localizationService = localizationService;
@@ -61,6 +63,7 @@ public class DealsConfigController : BasePluginController
         _productService = productService;
         _scheduleTaskService = scheduleTaskService;
         _languageService = languageService;
+        _linkScraper = linkScraper;
     }
 
     #region Settings (Deal Collector — configuration)
@@ -272,6 +275,22 @@ public class DealsConfigController : BasePluginController
         await FillDealSelectListsAsync(model);
         await FillDealLocalesAsync(model);
         return View("~/Plugins/ThemeKit.Deals/Views/DealEdit.cshtml", model);
+    }
+
+    /// <summary>AJAX: fetches title / description / image from a product link for the deal form.</summary>
+    [HttpPost]
+    public async Task<IActionResult> ScrapeLink(string url)
+    {
+        var result = await _linkScraper.ScrapeAsync(url);
+        return Json(new
+        {
+            success = result.Success,
+            error = result.Error,
+            finalUrl = result.FinalUrl,
+            title = result.Title,
+            description = result.Description,
+            imageUrl = result.ImageUrl
+        });
     }
 
     [HttpPost]
@@ -758,6 +777,8 @@ public class DealsConfigController : BasePluginController
             ["Plugins.ThemeKit.Deals.Deal.OriginalPrice.Hint"] = "Original (list) price in USD, e.g. 49.99 — shown struck through next to the deal price, and the discount percent is calculated from both prices. 0 = not shown.",
             ["Plugins.ThemeKit.Deals.Deal.BuyButtonText"] = "Buy button text",
             ["Plugins.ThemeKit.Deals.Deal.Locales"] = "Translations",
+            ["Plugins.ThemeKit.Deals.Deal.FetchFromLink"] = "Fetch product info from link",
+            ["Plugins.ThemeKit.Deals.Deal.FetchFromLink.Hint"] = "Paste a product or affiliate link (Walmart, Target, Amazon shop pages, ...) and the plugin tries to fill in the product name, description and image automatically. Links behind strong bot protection (Mavely, Amazon) may not work — fill in manually then.",
             ["Plugins.ThemeKit.Deals.Deal.Locales.Hint"] = "Optional per-language content. When a value is empty the storefront shows the base value above for that language.",
             ["Plugins.ThemeKit.Deals.Deal.BuyButtonText.Hint"] = "Custom label of the outbound button on this deal page, e.g. 'Go to Woot!'. Leave empty to use the store default ('Get This Deal').",
             ["Plugins.ThemeKit.Deals.GeoRestrictionEnabled"] = "Country restriction",

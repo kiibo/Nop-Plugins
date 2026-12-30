@@ -105,7 +105,9 @@ Content-Type: application/json
 - **多语言**：前台全部固定文案（按钮、标签、提示）已资源化（en 默认 + es-MX 西语随插件安装，可在 后台 → Languages → Locale resources 中自定义/新增语言）；切换商店语言即切换文案。优惠内容本身仍为录入时的原文
 - **自定义跳转按钮文字**：每条优惠可单独设置购买按钮文字（如 `Go to Woot!`），留空用全局默认（`Get This Deal`）
 - **标题/副标题多语言**：Widget 与 /deals 页的 Heading/Subtitle 按访客语言显示（资源 `Plugins.ThemeKit.Deals.Public.Heading` / `.SubHeading`，缺省回退配置值）；后台配置页可为每种语言分别编辑
+- **详情页精简**：移除 "View product details on Amazon" 链接（跳转统一走购买按钮）
 - **Amazon 联盟披露**：详情页、列表页与首页 Widget 底部显示联盟声明（"As an Amazon Associate, we earn from qualifying purchases..." + 价格以 Amazon 为准提示）——满足 Amazon Associates 运营协议对含联盟链接页面的披露要求；后台可开关、可自定义文案，默认文案已本地化（en/es-MX）
+- **从链接抓取产品信息**：后台 Edit Deal 表单粘贴产品/联盟链接 → Fetch 按钮自动跟随跳转（含 mavely.app.link 等深链）→ 抓取 og:title / og:description / og:image 预填产品名、描述、图片、URL；已有值的字段不覆盖；Cloudflare / 反爬拦截的页面会给出明确错误提示（实测 Woot 页面可完整抓取，Target/Walmart/BestBuy 会被拦）；含内网地址防护
 - **分享**：列表卡片右上角分享图标、详情页 Share 按钮，点击弹出 "Share deal" 弹窗——Copy link（一键复制链接）+ Facebook 分享，文案随语言本地化
 - **优惠内容多语言**：后台录入页可为每条优惠按语言填写翻译（产品名 / 描述 / 购买按钮文字）；前台按访客当前语言显示对应翻译，未填写的项自动回退基础值；翻译存独立表 `TK_Deals_DealLocale`（NoMatter 迁移自动建表）
 

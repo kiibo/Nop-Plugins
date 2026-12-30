@@ -678,13 +678,7 @@ a.tk-detail-media:hover img { transform: scale(1.03); }
 
 .tk-buy-card { display: grid; gap: 10px; }
 .tk-buy-card .tk-buy-btn { min-height: 46px; font-size: 15px; }
-.tk-amazonlink {
-    color: var(--tk-brown-link);
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: underline;
-    text-align: center;
-}
+
 
 .tk-detail-desc { margin-top: 16px; }
 .tk-detail-desc .tk-desc-text {

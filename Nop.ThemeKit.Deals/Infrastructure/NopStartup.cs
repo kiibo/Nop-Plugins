@@ -24,6 +24,14 @@ public class NopStartup : INopStartup
 
         //visitor country gate (Cloudflare CF-IPCountry)
         services.AddScoped<IDealGeoService, DealGeoService>();
+
+        //product info scraping for the admin deal form
+        services.AddHttpClient("tk-deals-scraper", c =>
+        {
+            c.Timeout = TimeSpan.FromSeconds(15);
+            c.MaxResponseContentBufferSize = 1024 * 1024;
+        });
+        services.AddScoped<IDealLinkScraper, DealLinkScraper>();
     }
 
     public void Configure(IApplicationBuilder application)

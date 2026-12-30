@@ -62,7 +62,6 @@ public static class DealText
     public static string OtherDeals => T("Plugins.ThemeKit.Deals.Public.OtherDeals", "Other deals");
     public static string Share => T("Plugins.ThemeKit.Deals.Public.Share", "Share");
     public static string LinkCopied => T("Plugins.ThemeKit.Deals.Public.LinkCopied", "Link copied");
-    public static string ViewProductDetails => T("Plugins.ThemeKit.Deals.Public.ViewProductDetails", "View product details on Amazon");
 
     //share
     public static string ShareDeal => T("Plugins.ThemeKit.Deals.Public.ShareDeal", "Share deal");
