@@ -42,6 +42,12 @@ public class ConfigurationModel
     [NopResourceDisplayName("Plugins.ThemeKit.Deals.GeoAllowUnknown")]
     public bool GeoAllowUnknown { get; set; }
 
+    [NopResourceDisplayName("Plugins.ThemeKit.Deals.ShowAffiliateDisclaimer")]
+    public bool ShowAffiliateDisclaimer { get; set; }
+
+    [NopResourceDisplayName("Plugins.ThemeKit.Deals.AffiliateDisclaimerText")]
+    public string? AffiliateDisclaimerText { get; set; }
+
     [NopResourceDisplayName("Plugins.ThemeKit.Deals.ShowCouponCode")]
     public bool ShowCouponCode { get; set; } = true;
 

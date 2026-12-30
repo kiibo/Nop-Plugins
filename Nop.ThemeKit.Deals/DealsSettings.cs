@@ -58,6 +58,12 @@ public class DealsSettings : ISettings
 
     /// <summary>Show the deals when the country cannot be determined (no header / unknown). Off = visitors with an unknown country do not see the deals.</summary>
     public bool GeoAllowUnknown { get; set; } = false;
+
+    /// <summary>Show the Amazon Associates disclosure on deal pages (required by the Amazon Associates Operating Agreement on pages with affiliate links).</summary>
+    public bool ShowAffiliateDisclaimer { get; set; } = true;
+
+    /// <summary>Custom disclosure text; empty = the localized default wording.</summary>
+    public string AffiliateDisclaimerText { get; set; } = string.Empty;
 }
 
 /// <summary>Where the widget is rendered on the home page.</summary>

@@ -44,6 +44,18 @@ public class DealPublisherService : IDealPublisherService
         }
     }
 
+    /// <summary>Amazon Associates disclosure text for public pages (empty = hidden).</summary>
+    protected virtual async Task<string> AffiliateDisclaimerAsync()
+    {
+        var settings = await _settingService.LoadSettingAsync<DealsSettings>();
+        if (!settings.ShowAffiliateDisclaimer)
+            return string.Empty;
+
+        return string.IsNullOrWhiteSpace(settings.AffiliateDisclaimerText)
+            ? DealText.AffiliateDisclaimer
+            : DealFormatter.Sanitize(settings.AffiliateDisclaimerText, 1000);
+    }
+
     /// <summary>Localized value for the language, falling back to the base (entered) value.</summary>
     protected static string Localized(IList<DealLocale>? locales, int languageId, Func<DealLocale, string> selector, string fallback)
     {
@@ -127,7 +139,8 @@ public class DealPublisherService : IDealPublisherService
             Heading = heading,
             SubHeading = subHeading,
             ViewAllUrl = GetListUrl(),
-            Deals = deals.Select(d => BuildCard(d, locales.TryGetValue(d.Id, out var l) ? l : null, languageId)).ToList()
+            Deals = deals.Select(d => BuildCard(d, locales.TryGetValue(d.Id, out var l) ? l : null, languageId)).ToList(),
+            AffiliateDisclaimer = await AffiliateDisclaimerAsync()
         };
     }
 
@@ -196,6 +209,7 @@ public class DealPublisherService : IDealPublisherService
             ActiveCategorySlug = activeCategory != null ? DealFormatter.Slugify(activeCategory.Name, 60) : null,
             Deals = paged.Select(d => BuildCard(d, locales.TryGetValue(d.Id, out var l) ? l : null, languageId)).ToList(),
             Categories = categories,
+            AffiliateDisclaimer = await AffiliateDisclaimerAsync(),
             PageIndex = pageIndex,
             PageSize = pageSize,
             TotalCount = list.Count
@@ -268,7 +282,8 @@ public class DealPublisherService : IDealPublisherService
             LatestPrice = latestPrice == null ? null : BuildPriceRow(latestPrice),
             PriceHistory = priceHistory.Take(10).Select(BuildPriceRow).ToList(),
             RelatedDeals = await BuildCardsAsync(related),
-            ListingUrl = GetListUrl()
+            ListingUrl = GetListUrl(),
+            AffiliateDisclaimer = await AffiliateDisclaimerAsync()
         };
     }
 

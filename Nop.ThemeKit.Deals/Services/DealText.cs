@@ -69,6 +69,10 @@ public static class DealText
     public static string ShareSubtitle => T("Plugins.ThemeKit.Deals.Public.ShareSubtitle", "Copy the link or send it out fast.");
     public static string CopyLink => T("Plugins.ThemeKit.Deals.Public.CopyLink", "Copy link");
     public static string Facebook => T("Plugins.ThemeKit.Deals.Public.Facebook", "Facebook");
+
+    //amazon associates disclosure
+    public static string AffiliateDisclaimer => T("Plugins.ThemeKit.Deals.Public.AffiliateDisclaimer",
+        "As an Amazon Associate, we earn from qualifying purchases. This site is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com. Prices and availability are subject to change — see Amazon for the current price.");
     public static string ExpiredAlert => T("Plugins.ThemeKit.Deals.Public.ExpiredAlert", "This deal has expired — the offer may no longer be available.");
     public static string StartsSoonAlert => T("Plugins.ThemeKit.Deals.Public.StartsSoonAlert", "This deal starts soon:");
     public static string Uncategorized => T("Plugins.ThemeKit.Deals.Public.Uncategorized", "Uncategorized");

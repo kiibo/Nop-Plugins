@@ -271,6 +271,11 @@
         }
     </div>
 
+    @if (!string.IsNullOrWhiteSpace(Model.AffiliateDisclaimer))
+    {
+        <p class="tk-affiliate-disclaimer">@Model.AffiliateDisclaimer</p>
+    }
+
     @* mobile sticky action rail (appears once the in-page buy button is scrolled out of view) *@
     <div class="tk-sticky-rail" hidden>
         <div class="tk-sticky-rail-inner">

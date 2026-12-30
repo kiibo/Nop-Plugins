@@ -57,6 +57,9 @@ public class DealsWidgetModel
     public string ViewAllUrl { get; set; } = string.Empty;
     public string ViewAllText { get; set; } = "View all deals";
     public IList<DealCardModel> Deals { get; set; } = new List<DealCardModel>();
+
+    /// <summary>Amazon Associates disclosure text (empty = hidden).</summary>
+    public string AffiliateDisclaimer { get; set; } = string.Empty;
 }
 
 /// <summary>Model of the public deal listing page (/deals).</summary>
@@ -87,6 +90,9 @@ public class DealsPageModel
 
     /// <summary>Slug of the active free-form category (null = all deals).</summary>
     public string? ActiveCategorySlug { get; set; }
+
+    /// <summary>Amazon Associates disclosure text (empty = hidden).</summary>
+    public string AffiliateDisclaimer { get; set; } = string.Empty;
 
     public bool IsFiltered => CategoryId > 0 || !string.IsNullOrWhiteSpace(Search) || !string.IsNullOrWhiteSpace(ActiveCategorySlug);
 }
@@ -153,4 +159,7 @@ public class DealDetailsModel
     public IList<DealCardModel> RelatedDeals { get; set; } = new List<DealCardModel>();
 
     public string ListingUrl { get; set; } = string.Empty;
+
+    /// <summary>Amazon Associates disclosure text (empty = hidden).</summary>
+    public string AffiliateDisclaimer { get; set; } = string.Empty;
 }

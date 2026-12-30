@@ -90,6 +90,8 @@ public class DealsConfigController : BasePluginController
             GeoAllowedCountries = settings.GeoAllowedCountries,
             GeoCountryHeader = settings.GeoCountryHeader,
             GeoAllowUnknown = settings.GeoAllowUnknown,
+            ShowAffiliateDisclaimer = settings.ShowAffiliateDisclaimer,
+            AffiliateDisclaimerText = settings.AffiliateDisclaimerText,
             HomePagePositions = BuildPositionList()
         };
 
@@ -134,6 +136,8 @@ public class DealsConfigController : BasePluginController
         if (string.IsNullOrWhiteSpace(settings.GeoCountryHeader))
             settings.GeoCountryHeader = "CF-IPCountry";
         settings.GeoAllowUnknown = model.GeoAllowUnknown;
+        settings.ShowAffiliateDisclaimer = model.ShowAffiliateDisclaimer;
+        settings.AffiliateDisclaimerText = DealFormatter.Sanitize(model.AffiliateDisclaimerText, 1000);
 
         await _settingService.SaveSettingAsync(settings);
 
@@ -730,6 +734,10 @@ public class DealsConfigController : BasePluginController
             ["Plugins.ThemeKit.Deals.GeoCountryHeader"] = "Country header",
             ["Plugins.ThemeKit.Deals.GeoCountryHeader.Hint"] = "Request header carrying the visitor country. Cloudflare sets CF-IPCountry on every proxied request — keep the default when the site runs behind Cloudflare.",
             ["Plugins.ThemeKit.Deals.GeoAllowUnknown"] = "Allow unknown countries",
+            ["Plugins.ThemeKit.Deals.ShowAffiliateDisclaimer"] = "Amazon Associates disclosure",
+            ["Plugins.ThemeKit.Deals.ShowAffiliateDisclaimer.Hint"] = "Show the Amazon Associates disclosure on the deal pages and the home page widget. Required by the Amazon Associates Operating Agreement on pages with affiliate links.",
+            ["Plugins.ThemeKit.Deals.AffiliateDisclaimerText"] = "Disclosure text",
+            ["Plugins.ThemeKit.Deals.AffiliateDisclaimerText.Hint"] = "Custom disclosure wording. Leave empty to use the localized default: As an Amazon Associate, we earn from qualifying purchases. This site is a participant in the Amazon Services LLC Associates Program...",
             ["Plugins.ThemeKit.Deals.GeoAllowUnknown.Hint"] = "Show the deals when the visitor country cannot be determined (no header). Off = unknown visitors do not see the deals.",
             ["Plugins.ThemeKit.Deals.Deal.Category.Hint"] = "Store category used to group the deal on the listing page.",
             ["Plugins.ThemeKit.Deals.Deal.AmazonUrl"] = "Amazon URL",

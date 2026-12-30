@@ -88,6 +88,11 @@
     <div class="tk-deals-foot">
         <a class="tk-deals-viewall" href="@Model.ViewAllUrl">@Model.ViewAllText &rarr;</a>
     </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.AffiliateDisclaimer))
+    {
+        <p class="tk-affiliate-disclaimer">@Model.AffiliateDisclaimer</p>
+    }
 </div>
 
 <script>

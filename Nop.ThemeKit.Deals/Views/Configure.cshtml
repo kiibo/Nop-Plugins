@@ -125,6 +125,16 @@
                         <div class="col-md-3"><nop-label asp-for="GeoAllowUnknown" asp-display-hint="true" /></div>
                         <div class="col-md-9"><nop-editor asp-for="GeoAllowUnknown" /></div>
                     </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="ShowAffiliateDisclaimer" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><nop-editor asp-for="ShowAffiliateDisclaimer" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="AffiliateDisclaimerText" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><textarea asp-for="AffiliateDisclaimerText" class="form-control" rows="3" style="max-width:760px" placeholder="Leave empty for the default disclosure wording"></textarea></div>
+                    </div>
                     <div class="form-group row">
                         <div class="col-md-3"></div>
                         <div class="col-md-9">
