@@ -820,7 +820,7 @@ public class DealsConfigController : BasePluginController
 
             //deal fields
             ["Plugins.ThemeKit.Deals.Deal.Asin"] = "ASIN",
-            ["Plugins.ThemeKit.Deals.Deal.Asin.Hint"] = "Amazon Standard Identification Number, 10 alphanumeric characters (e.g. B01N5G5RNX).",
+            ["Plugins.ThemeKit.Deals.Deal.Asin.Hint"] = "Optional — Amazon Standard Identification Number, 10 alphanumeric characters (e.g. B01N5G5RNX). Only Amazon deals have one; leave empty for Woot and other stores.",
             ["Plugins.ThemeKit.Deals.Deal.ProductName"] = "Product name",
             ["Plugins.ThemeKit.Deals.Deal.ProductName.Hint"] = "Product name shown on the generated deal page and used for the SEO title.",
             ["Plugins.ThemeKit.Deals.Deal.ImageUrl"] = "Product image URL",

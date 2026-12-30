@@ -131,7 +131,7 @@ public class DealsApiController : BasePluginController
 
         var deal = new Deal
         {
-            Asin = model.Asin!.Trim().ToUpperInvariant(),
+            Asin = (model.Asin ?? string.Empty).Trim().ToUpperInvariant(),
             ProductName = DealFormatter.Sanitize(model.ProductName, 400),
             ImageUrl = DealFormatter.SafeImageUrl(model.ImageUrl),
             Description = DealFormatter.Sanitize(model.Description, 4000),
@@ -167,8 +167,9 @@ public class DealsApiController : BasePluginController
     {
         var errors = new List<string>();
 
-        if (string.IsNullOrWhiteSpace(model.Asin) || !DealFormatter.IsValidAsin(model.Asin))
-            errors.Add("A valid ASIN (10 alphanumeric characters) is required.");
+        //ASIN is optional (only Amazon deals have one) — but when provided it must be well formed
+        if (!string.IsNullOrWhiteSpace(model.Asin) && !DealFormatter.IsValidAsin(model.Asin))
+            errors.Add("Asin must be a valid ASIN (10 alphanumeric characters) when provided, or left empty for non-Amazon deals.");
 
         if (string.IsNullOrWhiteSpace(model.ProductName))
             errors.Add("ProductName is required.");

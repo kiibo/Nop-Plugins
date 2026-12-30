@@ -30,16 +30,17 @@ public class DealValidationService : IDealValidationService
 
         var checks = new List<ValidationCheckModel>();
 
-        //--- ASIN checks ---
+        //--- ASIN checks (ASIN is optional: only Amazon deals have one) ---
         var asin = (deal.Asin ?? string.Empty).Trim().ToUpperInvariant();
         if (string.IsNullOrEmpty(asin))
         {
-            checks.Add(Check("ASIN present", CheckSeverity.Error, "The deal has no ASIN."));
+            checks.Add(Check("ASIN", CheckSeverity.Passed,
+                "No ASIN — fine for non-Amazon deals (Woot and other stores)."));
         }
         else if (!DealFormatter.IsValidAsin(asin))
         {
-            checks.Add(Check("ASIN format", CheckSeverity.Error,
-                $"'{asin}' is not a valid ASIN (10 alphanumeric characters, e.g. B01N5G5RNX)."));
+            checks.Add(Check("ASIN format", CheckSeverity.Warning,
+                $"'{asin}' is not a valid ASIN (10 alphanumeric characters, e.g. B01N5G5RNX). The ASIN is optional — clear it or correct it for Amazon deals."));
         }
         else
         {
