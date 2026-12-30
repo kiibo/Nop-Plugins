@@ -20,8 +20,17 @@ public class DealModel
     [NopResourceDisplayName("Plugins.ThemeKit.Deals.Deal.Description")]
     public string? Description { get; set; }
 
-    [NopResourceDisplayName("Plugins.ThemeKit.Deals.Deal.Category")]
-    public int CategoryId { get; set; }
+    [NopResourceDisplayName("Plugins.ThemeKit.Deals.Deal.CategoryName")]
+    public string? CategoryName { get; set; }
+
+    [NopResourceDisplayName("Plugins.ThemeKit.Deals.Deal.Price")]
+    public decimal Price { get; set; }
+
+    [NopResourceDisplayName("Plugins.ThemeKit.Deals.Deal.OriginalPrice")]
+    public decimal OriginalPrice { get; set; }
+
+    [NopResourceDisplayName("Plugins.ThemeKit.Deals.Deal.BuyButtonText")]
+    public string? BuyButtonText { get; set; }
 
     [NopResourceDisplayName("Plugins.ThemeKit.Deals.Deal.AmazonUrl")]
     public string? AmazonUrl { get; set; }
@@ -52,7 +61,8 @@ public class DealModel
 
     public DateTime? CreatedOnUtc { get; set; }
 
-    public IList<SelectListItem> Categories { get; set; } = new List<SelectListItem>();
+    /// <summary>Existing free-form category names, suggested in the category input (datalist).</summary>
+    public IList<string> CategorySuggestions { get; set; } = new List<string>();
     public IList<SelectListItem> DiscountTypes { get; set; } = new List<SelectListItem>();
     public IList<SelectListItem> Statuses { get; set; } = new List<SelectListItem>();
 }

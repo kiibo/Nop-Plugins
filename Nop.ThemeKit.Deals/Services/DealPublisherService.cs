@@ -34,7 +34,7 @@ public class DealPublisherService : IDealPublisherService
         var productName = DealFormatter.Sanitize(deal.ProductName, 400);
         var discount = DealFormatter.DiscountLabel(deal);
         var coupon = (deal.CouponCode ?? string.Empty).Trim();
-        var categoryName = await GetCategoryNameAsync(deal.CategoryId);
+        var categoryName = (deal.CategoryName ?? string.Empty).Trim();
         var validUntil = deal.ExpireDate.ToString("MMM d, yyyy");
 
         //title: "Product name - 25% off Deal" (avoid "…coupon deal Deal")
@@ -85,82 +85,82 @@ public class DealPublisherService : IDealPublisherService
     public virtual async Task<DealsWidgetModel> BuildWidgetModelAsync(string heading, string subHeading, int count)
     {
         var deals = await _dealService.GetVisibleDealsAsync(count > 0 ? count : 6);
-        var categoryNames = await GetCategoryNamesAsync(deals.Select(d => d.CategoryId));
 
         return new DealsWidgetModel
         {
             Heading = heading,
             SubHeading = subHeading,
             ViewAllUrl = GetListUrl(),
-            Deals = deals.Select(d => BuildCard(d, categoryNames)).ToList()
+            Deals = deals.Select(BuildCard).ToList()
         };
     }
 
-    public virtual async Task<DealsPageModel> BuildDealsPageModelAsync(int categoryId, string? search, int pageIndex, int pageSize)
+    public virtual async Task<DealsPageModel> BuildDealsPageModelAsync(int categoryId, string? search, int pageIndex, int pageSize, string? categoryName = null)
     {
         var settings = await _settingService.LoadSettingAsync<DealsSettings>();
 
-        //category navigation with live counts
+        //category navigation with live counts — grouped by the free-form CategoryName ("大类")
         var allVisible = await _dealService.GetVisibleDealsAsync();
-        var categoryNames = await GetCategoryNamesAsync(allVisible.Select(d => d.CategoryId));
+
+        string CategoryOf(Deal d) => string.IsNullOrWhiteSpace(d.CategoryName) ? DealText.Uncategorized : d.CategoryName.Trim();
 
         var categories = allVisible
-            .GroupBy(d => d.CategoryId)
+            .GroupBy(d => CategoryOf(d), StringComparer.OrdinalIgnoreCase)
             .Select(g => new DealCategoryModel
             {
-                CategoryId = g.Key,
-                Name = categoryNames.TryGetValue(g.Key, out var name) ? name : "Uncategorized",
+                CategoryId = 0,
+                Name = g.Key,
                 DealCount = g.Count(),
-                Url = g.Key > 0 ? GetCategoryUrl(g.Key) : GetListUrl()
+                Url = $"{GetListUrl()}?category={Uri.EscapeDataString(g.Key)}"
             })
             .OrderBy(c => c.Name)
             .ToList();
 
-        //visible deals of the requested category, optionally narrowed by the search term
-        var deals = categoryId > 0
-            ? allVisible.Where(d => d.CategoryId == categoryId).ToList()
-            : allVisible;
+        //active category: by free-form name (?category=Cooling, slug-tolerant) or legacy categoryId
+        categoryName = (categoryName ?? string.Empty).Trim();
+        var activeCategory = string.IsNullOrEmpty(categoryName)
+            ? null
+            : categories.FirstOrDefault(c =>
+                string.Equals(c.Name, categoryName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(DealFormatter.Slugify(c.Name, 60), DealFormatter.Slugify(categoryName, 60), StringComparison.OrdinalIgnoreCase));
 
-        search = (search ?? string.Empty).Trim();
-        if (search.Length > 0)
-        {
-            deals = deals.Where(d =>
-                (d.ProductName ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
-                || (d.Asin ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
-                || (d.CouponCode ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-        }
+        var deals = allVisible.AsEnumerable();
+        if (activeCategory != null)
+            deals = deals.Where(d => string.Equals(CategoryOf(d), activeCategory.Name, StringComparison.OrdinalIgnoreCase));
+        else if (categoryId > 0)
+            deals = deals.Where(d => d.CategoryId == categoryId);
+
+        var list = deals.ToList();
 
         pageSize = pageSize > 0 ? pageSize : 12;
         pageIndex = Math.Max(0, pageIndex);
-        var paged = deals.Skip(pageIndex * pageSize).Take(pageSize).ToList();
+        var paged = list.Skip(pageIndex * pageSize).Take(pageSize).ToList();
 
         //SEO
         var title = $"{settings.WidgetTitle} - {settings.WidgetSubtitle}";
-        if (categoryId > 0 && categoryNames.TryGetValue(categoryId, out var currentCategory))
-            title = $"{currentCategory} Deals - {settings.WidgetTitle}";
-        else if (search.Length > 0)
-            title = $"Search: {search} - {settings.WidgetTitle}";
+        if (activeCategory != null)
+            title = $"{activeCategory.Name} Deals - {settings.WidgetTitle}";
 
         var metaDescription = $"{settings.WidgetTitle}: {settings.WidgetSubtitle}. "
-            + $"{deals.Count} live deals with coupons, discounts and smarter buying ideas — updated regularly.";
+            + $"{list.Count} live deals with coupons, discounts and smarter buying ideas — updated regularly.";
 
         return new DealsPageModel
         {
             MetaTitle = Truncate(title, 70),
             MetaDescription = Truncate(metaDescription, 160),
             MetaKeywords = "deals, discounts, coupons, savings, amazon deals, smart buying",
-            CanonicalUrl = categoryId > 0 ? GetCategoryUrl(categoryId) : GetListUrl(),
+            CanonicalUrl = activeCategory != null ? activeCategory.Url : GetListUrl(),
             Heading = settings.WidgetTitle,
             SubHeading = settings.WidgetSubtitle,
-            Search = search,
+            Search = null,
             CategoryId = categoryId,
-            CategoryName = categoryId > 0 && categoryNames.TryGetValue(categoryId, out var catName) ? catName : null,
-            Deals = paged.Select(d => BuildCard(d, categoryNames)).ToList(),
+            CategoryName = activeCategory?.Name,
+            ActiveCategorySlug = activeCategory != null ? DealFormatter.Slugify(activeCategory.Name, 60) : null,
+            Deals = paged.Select(BuildCard).ToList(),
             Categories = categories,
             PageIndex = pageIndex,
             PageSize = pageSize,
-            TotalCount = deals.Count
+            TotalCount = list.Count
         };
     }
 
@@ -175,15 +175,18 @@ public class DealPublisherService : IDealPublisherService
 
         var settings = await _settingService.LoadSettingAsync<DealsSettings>();
         var seo = await BuildSeoAsync(deal);
-        var categoryNames = await GetCategoryNamesAsync(new[] { deal.CategoryId });
         var latestPrice = await _dealService.GetLatestPriceAsync(deal.Id);
         var priceHistory = await _dealService.GetPriceHistoryAsync(deal.Id);
 
-        var related = (await _dealService.GetVisibleDealsAsync(0, deal.CategoryId))
+        //related: same free-form category first, then any other visible deal
+        var allVisible = await _dealService.GetVisibleDealsAsync();
+        var myCategory = (deal.CategoryName ?? string.Empty).Trim();
+        var related = allVisible
             .Where(d => d.Id != deal.Id)
+            .OrderByDescending(d => !string.IsNullOrEmpty(myCategory)
+                && string.Equals((d.CategoryName ?? string.Empty).Trim(), myCategory, StringComparison.OrdinalIgnoreCase))
             .Take(4)
             .ToList();
-        var relatedNames = await GetCategoryNamesAsync(related.Select(d => d.CategoryId));
 
         return new DealDetailsModel
         {
@@ -198,13 +201,22 @@ public class DealPublisherService : IDealPublisherService
             Description = DealFormatter.Sanitize(deal.Description, 4000),
             DiscountLabel = DealFormatter.DiscountLabel(deal),
             DiscountBadge = DealFormatter.DiscountBadge(deal),
+            Price = deal.Price,
+            OriginalPrice = deal.OriginalPrice,
+            PriceText = DealFormatter.HasPrice(deal) ? $"${deal.Price:0.00}" : string.Empty,
+            OriginalPriceText = deal.OriginalPrice > 0 && deal.OriginalPrice > deal.Price ? $"${deal.OriginalPrice:0.00}" : string.Empty,
+            DiscountPercent = DealFormatter.EffectiveDiscountPercent(deal),
             CouponCode = (deal.CouponCode ?? string.Empty).Trim(),
             ShowCouponCode = settings.ShowCouponCode,
-            CategoryName = categoryNames.TryGetValue(deal.CategoryId, out var name) ? name : "Uncategorized",
-            CategoryUrl = deal.CategoryId > 0 ? GetCategoryUrl(deal.CategoryId) : GetListUrl(),
+            CategoryName = string.IsNullOrWhiteSpace(deal.CategoryName) ? DealText.Uncategorized : deal.CategoryName.Trim(),
+            CategoryUrl = !string.IsNullOrWhiteSpace(deal.CategoryName)
+                ? $"{GetListUrl()}?category={Uri.EscapeDataString(deal.CategoryName.Trim())}"
+                : GetListUrl(),
             AmazonUrl = (deal.AmazonUrl ?? string.Empty).Trim(),
             BuyUrl = GetBuyUrl(deal.Id),
-            BuyButtonText = string.IsNullOrWhiteSpace(settings.BuyButtonText) ? "Get This Deal" : settings.BuyButtonText.Trim(),
+            BuyButtonText = !string.IsNullOrWhiteSpace(deal.BuyButtonText)
+                ? deal.BuyButtonText.Trim()
+                : (string.IsNullOrWhiteSpace(settings.BuyButtonText) ? DealText.GetThisDeal : settings.BuyButtonText.Trim()),
             StartDate = deal.StartDate,
             ExpireDate = deal.ExpireDate,
             ExpireLabel = DealFormatter.ExpireLabel(deal.ExpireDate),
@@ -214,7 +226,7 @@ public class DealPublisherService : IDealPublisherService
             Source = DealFormatter.Sanitize(deal.Source, 100),
             LatestPrice = latestPrice == null ? null : BuildPriceRow(latestPrice),
             PriceHistory = priceHistory.Take(10).Select(BuildPriceRow).ToList(),
-            RelatedDeals = related.Select(d => BuildCard(d, relatedNames)).ToList(),
+            RelatedDeals = related.Select(BuildCard).ToList(),
             ListingUrl = GetListUrl()
         };
     }
@@ -226,7 +238,6 @@ public class DealPublisherService : IDealPublisherService
     public virtual async Task<PublisherModel> BuildPublisherModelAsync(int categoryId, int statusId)
     {
         var deals = await _dealService.SearchDealsAsync(null, statusId, categoryId, null, 0, 500);
-        var categoryNames = await GetCategoryNamesAsync(deals.Select(d => d.CategoryId));
 
         var items = new List<PublisherItemModel>();
         foreach (var deal in deals)
@@ -236,7 +247,7 @@ public class DealPublisherService : IDealPublisherService
             {
                 Id = deal.Id,
                 ProductName = DealFormatter.Sanitize(deal.ProductName, 400),
-                CategoryName = categoryNames.TryGetValue(deal.CategoryId, out var name) ? name : "Uncategorized",
+                CategoryName = string.IsNullOrWhiteSpace(deal.CategoryName) ? DealText.Uncategorized : deal.CategoryName.Trim(),
                 DiscountLabel = DealFormatter.DiscountLabel(deal),
                 PageUrl = GetDealUrl(deal),
                 IsPublished = IsVisible(deal),
@@ -251,11 +262,11 @@ public class DealPublisherService : IDealPublisherService
 
         var allDeals = await _dealService.SearchDealsAsync(null, -1, 0, null, 0, int.MaxValue);
         var categories = allDeals
-            .GroupBy(d => d.CategoryId)
+            .GroupBy(d => string.IsNullOrWhiteSpace(d.CategoryName) ? DealText.Uncategorized : d.CategoryName.Trim(), StringComparer.OrdinalIgnoreCase)
             .Select(g => new PublisherCategoryModel
             {
-                CategoryId = g.Key,
-                Name = g.Key > 0 && categoryNames.TryGetValue(g.Key, out var n) ? n : "Uncategorized",
+                CategoryId = 0,
+                Name = g.Key,
                 DealCount = g.Count()
             })
             .OrderBy(c => c.Name)
@@ -319,8 +330,9 @@ public class DealPublisherService : IDealPublisherService
             && deal.ExpireDate >= now;
     }
 
-    protected virtual DealCardModel BuildCard(Deal deal, IDictionary<int, string> categoryNames)
+    protected virtual DealCardModel BuildCard(Deal deal)
     {
+        var settings = _settingService.LoadSettingAsync<DealsSettings>().GetAwaiter().GetResult();
         return new DealCardModel
         {
             Id = deal.Id,
@@ -330,8 +342,16 @@ public class DealPublisherService : IDealPublisherService
             ShortDescription = DealFormatter.ShortDescription(deal.Description),
             DiscountLabel = DealFormatter.DiscountLabel(deal),
             DiscountBadge = DealFormatter.DiscountBadge(deal),
+            Price = deal.Price,
+            OriginalPrice = deal.OriginalPrice,
+            PriceText = DealFormatter.HasPrice(deal) ? $"${deal.Price:0.00}" : string.Empty,
+            OriginalPriceText = deal.OriginalPrice > 0 && deal.OriginalPrice > deal.Price ? $"${deal.OriginalPrice:0.00}" : string.Empty,
+            DiscountPercent = DealFormatter.EffectiveDiscountPercent(deal),
+            BuyButtonText = !string.IsNullOrWhiteSpace(deal.BuyButtonText)
+                ? deal.BuyButtonText.Trim()
+                : (string.IsNullOrWhiteSpace(settings.BuyButtonText) ? DealText.GetThisDeal : settings.BuyButtonText.Trim()),
             CouponCode = (deal.CouponCode ?? string.Empty).Trim(),
-            CategoryName = categoryNames.TryGetValue(deal.CategoryId, out var name) ? name : "Uncategorized",
+            CategoryName = string.IsNullOrWhiteSpace(deal.CategoryName) ? DealText.Uncategorized : deal.CategoryName.Trim(),
             PageUrl = GetDealUrl(deal),
             BuyUrl = GetBuyUrl(deal.Id),
             ExpireDate = deal.ExpireDate,
@@ -348,25 +368,6 @@ public class DealPublisherService : IDealPublisherService
         RecordedOnUtc = row.RecordedOnUtc,
         VerificationSource = row.VerificationSource
     };
-
-    protected virtual async Task<string> GetCategoryNameAsync(int categoryId)
-    {
-        if (categoryId <= 0)
-            return string.Empty;
-
-        var category = await _categoryService.GetCategoryByIdAsync(categoryId);
-        return category?.Name ?? string.Empty;
-    }
-
-    protected virtual async Task<IDictionary<int, string>> GetCategoryNamesAsync(IEnumerable<int> categoryIds)
-    {
-        var names = new Dictionary<int, string>();
-        foreach (var id in categoryIds.Where(id => id > 0).Distinct())
-        {
-            names[id] = await GetCategoryNameAsync(id);
-        }
-        return names;
-    }
 
     protected static string Truncate(string value, int maxLength) =>
         string.IsNullOrEmpty(value) || value.Length <= maxLength

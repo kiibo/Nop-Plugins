@@ -16,7 +16,7 @@ public interface IDealPublisherService
     Task<DealsWidgetModel> BuildWidgetModelAsync(string heading, string subHeading, int count);
 
     /// <summary>Public listing page model (/deals, /deals/category/{id}) with paging and category nav.</summary>
-    Task<DealsPageModel> BuildDealsPageModelAsync(int categoryId, string? search, int pageIndex, int pageSize);
+    Task<DealsPageModel> BuildDealsPageModelAsync(int categoryId, string? search, int pageIndex, int pageSize, string? categoryName = null);
 
     /// <summary>Public detail page model (/deal/{id}); null when the deal is not visible (unless includeHidden).</summary>
     Task<DealDetailsModel?> BuildDealDetailsModelAsync(int dealId, bool includeHidden = false);

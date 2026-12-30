@@ -183,7 +183,7 @@
     gap: 8px;
 }
 .tk-deal-price {
-    font-size: clamp(22px, 1rem + 1vw, 26px);
+    font-size: clamp(24px, 1.1rem + 1.2vw, 30px);
     font-weight: 900;
     line-height: 1.15;
     letter-spacing: -.02em;
@@ -194,11 +194,17 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .08em;
-    color: var(--tk-brown);
-    background: var(--tk-cream);
-    border: 1px solid var(--tk-line-soft);
+    color: var(--tk-emerald-ink);
+    background: var(--tk-emerald-bg);
+    border: 1px solid rgba(4, 120, 87, .18);
     border-radius: 999px;
     padding: 3px 9px;
+}
+.tk-deal-oldprice {
+    font-size: 14px;
+    font-weight: 600;
+    color: #a8a29e;
+    text-decoration: line-through;
 }
 
 .tk-deal-name {
@@ -336,6 +342,12 @@
 }
 
 /* ================= listing page ================= */
+.deals-page,
+.deal-details-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
 .tk-deals-toolbar { margin: 0 0 16px; display: flex; justify-content: center; }
 .tk-deals-search { display: flex; gap: 8px; width: 100%; max-width: 520px; }
 .tk-deals-search-input {
@@ -642,7 +654,7 @@ a.tk-detail-media:hover img { transform: scale(1.03); }
     overflow: hidden;
 }
 .tk-related-meta { margin-top: 5px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.tk-related-price { font-size: 13px; font-weight: 700; color: var(--tk-brown); }
+.tk-related-price { font-size: 13px; font-weight: 700; color: var(--tk-ink); }
 .tk-related-off {
     font-size: 10px;
     font-weight: 700;
@@ -713,7 +725,8 @@ a.tk-detail-media:hover img { transform: scale(1.03); }
     .tk-deal-card:hover { transform: none; box-shadow: var(--tk-shadow); }
     .tk-deal-media { padding: 7px; }
     .tk-deal-body { padding: 10px 10px 12px; gap: 6px; }
-    .tk-deal-price { font-size: 19px; }
+    .tk-deal-price { font-size: 20px; }
+    .tk-deal-oldprice { font-size: 12.5px; }
     .tk-deal-name { font-size: 12.5px; min-height: 2.6em; }
     .tk-deal-posted { font-size: 9px; }
     .tk-deal-badge { top: 7px; left: 7px; font-size: 9.5px; padding: 4px 8px; }

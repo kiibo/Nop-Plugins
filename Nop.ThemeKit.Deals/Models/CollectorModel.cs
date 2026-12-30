@@ -29,7 +29,7 @@ public class CollectorModel
 
     public string? Search { get; set; }
     public int StatusId { get; set; }
-    public int CategoryId { get; set; }
+    public string? CategoryName { get; set; }
     public string? Source { get; set; }
 
     public int PageIndex { get; set; }

@@ -1,9 +1,10 @@
 @model DealDetailsModel
+@using Nop.Plugin.ThemeKit.Deals.Services
 
 @{
     Layout = "_ColumnsOne";
 
-    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.00.8");
+    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.01.0");
     NopHtml.AddTitleParts(Model.MetaTitle);
     NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
     NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
@@ -34,16 +35,17 @@
     NopHtml.AddJsonLdParts(jsonLd);
 
     var isPercent = Model.DiscountBadge.StartsWith("-");
+    var hasPrice = !string.IsNullOrEmpty(Model.PriceText);
     var hasCoupon = Model.ShowCouponCode && !string.IsNullOrWhiteSpace(Model.CouponCode);
 }
 
 <div class="page deal-details-page">
     <a class="tk-back-pill" href="@Model.ListingUrl">
-        <span aria-hidden="true">&larr;</span> Back to deals
+        <span aria-hidden="true">&larr;</span> @DealText.BackToDeals
     </a>
 
     <nav class="tk-crumbs" aria-label="Breadcrumb">
-        <a href="@Model.ListingUrl">Deals</a>
+        <a href="@Model.ListingUrl">@DealText.Deals</a>
         @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
         {
             <span> / </span>
@@ -57,27 +59,44 @@
                 <h1 class="tk-detail-title">@Model.ProductName</h1>
                 <div class="tk-detail-subline">
                     <span class="tk-detail-posted">@Model.ExpireLabel</span>
-                    <button type="button" class="tk-share-btn" data-share-url="@Model.CanonicalUrl" data-share-title="@Model.ProductName">
-                        <span aria-hidden="true">↗</span> Share
+                    <button type="button" class="tk-share-btn" data-share-url="@Model.CanonicalUrl" data-share-title="@Model.ProductName" data-copied-text="@DealText.LinkCopied" data-share-text="@DealText.Share">
+                        <span aria-hidden="true">↗</span> @DealText.Share
                     </button>
                     <div class="tk-detail-pricebox">
-                        @if (Model.LatestPrice != null)
+                        @if (hasPrice)
+                        {
+                            <div class="tk-detail-price">@Model.PriceText</div>
+                            @if (!string.IsNullOrEmpty(Model.OriginalPriceText))
+                            {
+                                <div class="tk-detail-oldprice">@Model.OriginalPriceText</div>
+                            }
+                            @if (Model.DiscountPercent > 0)
+                            {
+                                <div class="tk-detail-offrow">
+                                    <span class="tk-related-off">@(Model.DiscountPercent)% off</span>
+                                </div>
+                            }
+                        }
+                        else if (Model.LatestPrice != null)
                         {
                             <div class="tk-detail-price">@Model.LatestPrice.Price.ToString("0.00")</div>
                             @if (Model.LatestPrice.OriginalPrice > Model.LatestPrice.Price)
                             {
                                 <div class="tk-detail-oldprice">@Model.LatestPrice.OriginalPrice.ToString("0.00")</div>
                             }
+                            <div class="tk-detail-offrow">
+                                <span class="tk-related-off">@Model.DiscountLabel</span>
+                            </div>
                         }
                         else
                         {
                             <div class="tk-detail-price">@(isPercent ? Model.DiscountBadge : Model.DiscountLabel)</div>
-                        }
-                        @if (isPercent || Model.LatestPrice != null)
-                        {
-                            <div class="tk-detail-offrow">
-                                <span class="tk-related-off">@Model.DiscountLabel</span>
-                            </div>
+                            @if (isPercent)
+                            {
+                                <div class="tk-detail-offrow">
+                                    <span class="tk-related-off">@Model.DiscountLabel</span>
+                                </div>
+                            }
                         }
                     </div>
                 </div>
@@ -85,11 +104,11 @@
 
             @if (Model.IsExpired)
             {
-                <div class="tk-deal-alert">This deal has expired — the offer may no longer be available.</div>
+                <div class="tk-deal-alert">@DealText.ExpiredAlert</div>
             }
             else if (Model.IsNotYetActive)
             {
-                <div class="tk-deal-alert">This deal starts soon: @Model.StartLabel.</div>
+                <div class="tk-deal-alert">@DealText.StartsSoonAlert @Model.StartLabel.</div>
             }
 
             <div class="tk-detail-cols">
@@ -108,30 +127,38 @@
 
                 <div class="tk-detail-info">
                     <div class="tk-info-card">
-                        <div class="tk-eyebrow">Deal details</div>
+                        <div class="tk-eyebrow">@DealText.DealDetails</div>
                         <ul class="tk-facts">
-                            <li><span class="tk-fact-k">Discount</span> <span class="tk-fact-v">@Model.DiscountLabel</span></li>
-                            <li><span class="tk-fact-k">Starts</span> <span class="tk-fact-v">@Model.StartDate.ToString("MMM d, yyyy")</span></li>
-                            <li><span class="tk-fact-k">Ends</span> <span class="tk-fact-v">@Model.ExpireDate.ToString("MMM d, yyyy") · @Model.ExpireLabel</span></li>
+                            @if (hasPrice)
+                            {
+                                <li><span class="tk-fact-k">@DealText.Price</span> <span class="tk-fact-v"><strong>@Model.PriceText</strong></span></li>
+                                @if (!string.IsNullOrEmpty(Model.OriginalPriceText))
+                                {
+                                    <li><span class="tk-fact-k">@DealText.OriginalPrice</span> <span class="tk-fact-v"><span class="tk-oldprice">@Model.OriginalPriceText</span></span></li>
+                                }
+                            }
+                            <li><span class="tk-fact-k">@DealText.Discount</span> <span class="tk-fact-v">@Model.DiscountLabel</span></li>
+                            <li><span class="tk-fact-k">@DealText.Starts</span> <span class="tk-fact-v">@Model.StartDate.ToString("MMM d, yyyy")</span></li>
+                            <li><span class="tk-fact-k">@DealText.Ends</span> <span class="tk-fact-v">@Model.ExpireDate.ToString("MMM d, yyyy") · @Model.ExpireLabel</span></li>
                             @if (!string.IsNullOrWhiteSpace(Model.Asin))
                             {
-                                <li><span class="tk-fact-k">ASIN</span> <span class="tk-fact-v">@Model.Asin</span></li>
+                                <li><span class="tk-fact-k">@DealText.Asin</span> <span class="tk-fact-v">@Model.Asin</span></li>
                             }
                             @if (!string.IsNullOrWhiteSpace(Model.Source))
                             {
-                                <li><span class="tk-fact-k">Source</span> <span class="tk-fact-v">@Model.Source</span></li>
+                                <li><span class="tk-fact-k">@DealText.Source</span> <span class="tk-fact-v">@Model.Source</span></li>
                             }
                             @if (Model.LatestPrice != null)
                             {
                                 <li>
-                                    <span class="tk-fact-k">Verified price</span>
+                                    <span class="tk-fact-k">@DealText.VerifiedPrice</span>
                                     <span class="tk-fact-v">
                                         @Model.LatestPrice.Price.ToString("0.00")
                                         @if (Model.LatestPrice.OriginalPrice > Model.LatestPrice.Price)
                                         {
                                             <span class="tk-oldprice">@Model.LatestPrice.OriginalPrice.ToString("0.00")</span>
                                         }
-                                        · verified @Model.LatestPrice.RecordedOnUtc.ToString("MMM d, yyyy")
+                                        · @Model.LatestPrice.RecordedOnUtc.ToString("MMM d, yyyy")
                                     </span>
                                 </li>
                             }
@@ -141,12 +168,12 @@
                     @if (hasCoupon)
                     {
                         <div class="tk-info-card tk-coupon-card">
-                            <div class="tk-eyebrow">Promo code</div>
-                            <button type="button" class="tk-copy-btn" data-code="@Model.CouponCode">
-                                <span class="tk-copy-label">Click to copy code</span>
+                            <div class="tk-eyebrow">@DealText.PromoCode</div>
+                            <button type="button" class="tk-copy-btn" data-code="@Model.CouponCode" data-copied-text="@DealText.Copied" data-default-text="@DealText.ClickToCopyCode">
+                                <span class="tk-copy-label">@DealText.ClickToCopyCode</span>
                                 <span class="tk-copy-code">@Model.CouponCode</span>
                             </button>
-                            <p class="tk-coupon-hint">Enter this code at checkout to get the deal.</p>
+                            <p class="tk-coupon-hint">@DealText.CouponHint</p>
                         </div>
                     }
 
@@ -154,7 +181,7 @@
                         <a class="tk-buy-btn" href="@Model.BuyUrl" rel="nofollow sponsored noopener" target="_blank">@Model.BuyButtonText</a>
                         @if (!string.IsNullOrWhiteSpace(Model.AmazonUrl))
                         {
-                            <a class="tk-amazonlink" href="@Model.AmazonUrl" rel="nofollow noopener" target="_blank">View product details on Amazon</a>
+                            <a class="tk-amazonlink" href="@Model.AmazonUrl" rel="nofollow noopener" target="_blank">@DealText.ViewProductDetails</a>
                         }
                     </div>
                 </div>
@@ -163,7 +190,7 @@
             @if (!string.IsNullOrWhiteSpace(Model.Description))
             {
                 <div class="tk-info-card tk-detail-desc">
-                    <div class="tk-eyebrow">About this deal</div>
+                    <div class="tk-eyebrow">@DealText.AboutThisDeal</div>
                     <p class="tk-desc-text">@Model.Description</p>
                 </div>
             }
@@ -171,14 +198,14 @@
             @if (Model.PriceHistory.Count > 0)
             {
                 <div class="tk-info-card tk-detail-prices">
-                    <div class="tk-eyebrow">Price verification history</div>
+                    <div class="tk-eyebrow">@DealText.PriceHistory</div>
                     <table class="tk-deal-table">
                         <thead>
                             <tr>
-                                <th>Recorded</th>
-                                <th>Price</th>
-                                <th>Original price</th>
-                                <th>Verified by</th>
+                                <th>@DealText.Recorded</th>
+                                <th>@DealText.Price</th>
+                                <th>@DealText.OriginalPrice</th>
+                                <th>@DealText.VerifiedBy</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -201,11 +228,12 @@
         {
             <aside class="tk-detail-aside">
                 <div class="tk-info-card">
-                    <div class="tk-eyebrow">Other deals</div>
+                    <div class="tk-eyebrow">@DealText.OtherDeals</div>
                     <div class="tk-related-list">
                         @foreach (var deal in Model.RelatedDeals)
                         {
                             var relPercent = deal.DiscountBadge.StartsWith("-");
+                            var relHasPrice = !string.IsNullOrEmpty(deal.PriceText);
                             <a class="tk-related-item" href="@deal.PageUrl">
                                 <span class="tk-related-thumb">
                                     @if (!string.IsNullOrWhiteSpace(deal.ImageUrl))
@@ -220,8 +248,16 @@
                                 <span class="tk-related-body">
                                     <span class="tk-related-name">@deal.ProductName</span>
                                     <span class="tk-related-meta">
-                                        <span class="tk-related-price">@(relPercent ? deal.DiscountBadge : deal.DiscountLabel)</span>
-                                        @if (relPercent)
+                                        <span class="tk-related-price">@(relHasPrice ? deal.PriceText : (relPercent ? deal.DiscountBadge : deal.DiscountLabel))</span>
+                                        @if (relHasPrice && !string.IsNullOrEmpty(deal.OriginalPriceText))
+                                        {
+                                            <span class="tk-oldprice">@deal.OriginalPriceText</span>
+                                        }
+                                        @if (deal.DiscountPercent > 0)
+                                        {
+                                            <span class="tk-related-off">@(deal.DiscountPercent)% off</span>
+                                        }
+                                        else if (relPercent && !relHasPrice)
                                         {
                                             <span class="tk-related-off">@deal.DiscountLabel</span>
                                         }
@@ -240,8 +276,8 @@
         <div class="tk-sticky-rail-inner">
             @if (hasCoupon)
             {
-                <button type="button" class="tk-copy-btn" data-code="@Model.CouponCode">
-                    <span class="tk-copy-label">Copy code</span>
+                <button type="button" class="tk-copy-btn" data-code="@Model.CouponCode" data-copied-text="@DealText.Copied" data-default-text="@DealText.CopyCode">
+                    <span class="tk-copy-label">@DealText.CopyCode</span>
                     <span class="tk-copy-code">@Model.CouponCode</span>
                 </button>
             }
@@ -266,10 +302,11 @@
             if (!s) return;
             var url = s.getAttribute('data-share-url');
             var title = s.getAttribute('data-share-title');
+            var copiedText = s.getAttribute('data-copied-text') || 'Link copied';
             if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () { }); }
             else if (navigator.clipboard) {
                 navigator.clipboard.writeText(url).then(function () {
-                    var orig = s.innerHTML; s.innerHTML = '<span aria-hidden="true">✓</span> Link copied';
+                    var orig = s.innerHTML; s.innerHTML = '<span aria-hidden="true">✓</span> ' + copiedText;
                     setTimeout(function () { s.innerHTML = orig; }, 1500);
                 });
             }
@@ -282,12 +319,14 @@
             if (!b) return;
             var code = b.getAttribute('data-code') || '';
             var label = b.querySelector('.tk-copy-label');
+            var copiedText = b.getAttribute('data-copied-text') || 'Copied!';
+            var defaultText = b.getAttribute('data-default-text') || 'Click to copy code';
             var done = function () {
                 b.classList.add('copied');
-                if (label) label.textContent = 'Copied!';
+                if (label) label.textContent = copiedText;
                 setTimeout(function () {
                     b.classList.remove('copied');
-                    if (label) label.textContent = label.closest('.tk-sticky-rail') ? 'Copy code' : 'Click to copy code';
+                    if (label) label.textContent = defaultText;
                 }, 1500);
             };
             if (navigator.clipboard && navigator.clipboard.writeText) {

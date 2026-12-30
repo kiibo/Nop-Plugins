@@ -42,6 +42,22 @@ public class DealsSettings : ISettings
 
     /// <summary>Minutes between automatic expiry runs of the "Deal expiry" scheduled task.</summary>
     public int ExpiryCheckIntervalMinutes { get; set; } = 60;
+
+    /// <summary>
+    /// Restrict the public deal widget and deal pages to visitors from allowed countries
+    /// (resolved from a CDN country header, Cloudflare's CF-IPCountry by default).
+    /// The admin area and the submission API are never restricted.
+    /// </summary>
+    public bool GeoRestrictionEnabled { get; set; } = true;
+
+    /// <summary>Comma separated ISO 3166-1 alpha-2 country codes allowed to see the deals, e.g. "US,CA". Empty = worldwide.</summary>
+    public string GeoAllowedCountries { get; set; } = "US,CA";
+
+    /// <summary>Request header that carries the visitor's country code (Cloudflare sets CF-IPCountry on every request).</summary>
+    public string GeoCountryHeader { get; set; } = "CF-IPCountry";
+
+    /// <summary>Show the deals when the country cannot be determined (no header / unknown). Off = visitors with an unknown country do not see the deals.</summary>
+    public bool GeoAllowUnknown { get; set; } = false;
 }
 
 /// <summary>Where the widget is rendered on the home page.</summary>

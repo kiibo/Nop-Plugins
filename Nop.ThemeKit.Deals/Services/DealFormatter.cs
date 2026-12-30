@@ -15,17 +15,17 @@ public static partial class DealFormatter
         switch ((DealDiscountType)deal.DiscountType)
         {
             case DealDiscountType.PercentOff:
-                return deal.DiscountPercent > 0 ? $"{deal.DiscountPercent:0.##}% off" : "Percent off";
+                return deal.DiscountPercent > 0 ? DealText.PercentOffLabel($"{deal.DiscountPercent:0.##}") : DealText.PercentOffFallback;
             case DealDiscountType.FixedAmount:
-                return "Reduced price";
+                return DealText.ReducedPrice;
             case DealDiscountType.CouponCode:
-                return "Coupon deal";
+                return DealText.CouponDeal;
             case DealDiscountType.BuyOneGetOne:
-                return "Buy one get one";
+                return DealText.BuyOneGetOne;
             case DealDiscountType.FreeShipping:
-                return "Free shipping";
+                return DealText.FreeShipping;
             default:
-                return "Special deal";
+                return DealText.SpecialDeal;
         }
     }
 
@@ -50,14 +50,14 @@ public static partial class DealFormatter
     {
         var now = DateTime.UtcNow;
         if (expireDateUtc < now)
-            return "Expired";
+            return DealText.Expired;
 
         var days = (expireDateUtc.Date - now.Date).Days;
         return days switch
         {
-            0 => "Ends today",
-            1 => "Ends tomorrow",
-            _ => $"Ends in {days} days"
+            0 => DealText.EndsToday,
+            1 => DealText.EndsTomorrow,
+            _ => DealText.EndsInDays(days)
         };
     }
 
@@ -221,6 +221,26 @@ public static partial class DealFormatter
         ArgumentNullException.ThrowIfNull(deal);
         return BuildDealSlug(deal.CreatedOnUtc, deal.Source, deal.AmazonUrl, deal.AffiliateUrl, deal.ProductName);
     }
+
+    /// <summary>
+    /// Discount percent derived from the prices (80 when $9.99 down from $49.99),
+    /// falling back to the stored percent discount. 0 = no percent known.
+    /// </summary>
+    public static int EffectiveDiscountPercent(Deal? deal)
+    {
+        if (deal == null)
+            return 0;
+
+        if (deal.Price > 0 && deal.OriginalPrice > deal.Price)
+            return (int)Math.Round((1 - deal.Price / deal.OriginalPrice) * 100, MidpointRounding.AwayFromZero);
+
+        return deal.DiscountType == (int)DealDiscountType.PercentOff && deal.DiscountPercent > 0
+            ? (int)Math.Round(deal.DiscountPercent)
+            : 0;
+    }
+
+    /// <summary>True when the deal has a numeric current price to display.</summary>
+    public static bool HasPrice(Deal? deal) => deal != null && deal.Price > 0;
 
     [GeneratedRegex("^[A-Z0-9]{10}$")]
     private static partial Regex AsinRegex();

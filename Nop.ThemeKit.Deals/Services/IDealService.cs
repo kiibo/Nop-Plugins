@@ -63,4 +63,7 @@ public interface IDealService
     Task<int> GetCountByStatusAsync(DealStatus status);
     Task<int> GetTotalCountAsync();
     Task<IList<string>> GetDistinctSourcesAsync();
+
+    /// <summary>Distinct non-empty free-form category names ("大类"), ordered.</summary>
+    Task<IList<string>> GetDistinctCategoryNamesAsync();
 }

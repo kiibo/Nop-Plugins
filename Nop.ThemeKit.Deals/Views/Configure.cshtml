@@ -105,6 +105,26 @@
                         <div class="col-md-3"><nop-label asp-for="ExpiryCheckIntervalMinutes" asp-display-hint="true" /></div>
                         <div class="col-md-9"><input asp-for="ExpiryCheckIntervalMinutes" class="form-control" style="max-width:120px" /></div>
                     </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="GeoRestrictionEnabled" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><nop-editor asp-for="GeoRestrictionEnabled" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="GeoAllowedCountries" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><input asp-for="GeoAllowedCountries" class="form-control" style="max-width:320px" placeholder="US,CA" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="GeoCountryHeader" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><input asp-for="GeoCountryHeader" class="form-control" style="max-width:320px" placeholder="CF-IPCountry" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="GeoAllowUnknown" asp-display-hint="true" /></div>
+                        <div class="col-md-9"><nop-editor asp-for="GeoAllowUnknown" /></div>
+                    </div>
                     <div class="form-group row">
                         <div class="col-md-3"></div>
                         <div class="col-md-9">

@@ -1,7 +1,8 @@
 @model DealsWidgetModel
+@using Nop.Plugin.ThemeKit.Deals.Services
 
 @{
-    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.00.8");
+    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.01.0");
 }
 
 @* Discover Better Deals — home page widget (placement follows the display position setting) *@
@@ -18,9 +19,17 @@
         @foreach (var deal in Model.Deals)
         {
             var isPercent = deal.DiscountBadge.StartsWith("-");
+            var hasPrice = !string.IsNullOrEmpty(deal.PriceText);
             <article class="tk-deal-card">
                 <a class="tk-deal-media" href="@deal.PageUrl" aria-label="@deal.ProductName">
-                    <span class="tk-deal-badge@(isPercent ? " is-percent" : "")">@deal.DiscountBadge</span>
+                    @if (!hasPrice)
+                    {
+                        <span class="tk-deal-badge@(isPercent ? " is-percent" : "")">@deal.DiscountBadge</span>
+                    }
+                    else if (deal.DiscountPercent > 0)
+                    {
+                        <span class="tk-deal-badge is-percent">@(deal.DiscountPercent)% off</span>
+                    }
                     <span class="tk-deal-media-inner">
                         @if (!string.IsNullOrWhiteSpace(deal.ImageUrl))
                         {
@@ -34,7 +43,19 @@
                 </a>
                 <div class="tk-deal-body">
                     <div class="tk-deal-priceline">
-                        @if (isPercent)
+                        @if (hasPrice)
+                        {
+                            <span class="tk-deal-price">@deal.PriceText</span>
+                            if (!string.IsNullOrEmpty(deal.OriginalPriceText))
+                            {
+                                <span class="tk-deal-oldprice">@deal.OriginalPriceText</span>
+                            }
+                            if (deal.DiscountPercent > 0)
+                            {
+                                <span class="tk-deal-off">@(deal.DiscountPercent)% off</span>
+                            }
+                        }
+                        else if (isPercent)
                         {
                             <span class="tk-deal-price">@deal.DiscountBadge</span>
                             <span class="tk-deal-off">@deal.DiscountLabel</span>
@@ -50,12 +71,12 @@
                     <div class="tk-deal-posted">@deal.ExpireLabel</div>
                     @if (!string.IsNullOrWhiteSpace(deal.CouponCode))
                     {
-                        <button type="button" class="tk-copy-btn" data-code="@deal.CouponCode">
-                            <span class="tk-copy-label">Click to copy code</span>
+                        <button type="button" class="tk-copy-btn" data-code="@deal.CouponCode" data-copied-text="@DealText.Copied" data-default-text="@DealText.ClickToCopyCode">
+                            <span class="tk-copy-label">@DealText.ClickToCopyCode</span>
                             <span class="tk-copy-code">@deal.CouponCode</span>
                         </button>
                     }
-                    <a class="tk-deal-buy" href="@deal.BuyUrl" rel="nofollow sponsored noopener" target="_blank">Get this deal</a>
+                    <a class="tk-deal-buy" href="@deal.BuyUrl" rel="nofollow sponsored noopener" target="_blank">@deal.BuyButtonText</a>
                 </div>
             </article>
         }
@@ -74,12 +95,14 @@
             if (!b) return;
             var code = b.getAttribute('data-code') || '';
             var label = b.querySelector('.tk-copy-label');
+            var copiedText = b.getAttribute('data-copied-text') || 'Copied!';
+            var defaultText = b.getAttribute('data-default-text') || 'Click to copy code';
             var done = function () {
                 b.classList.add('copied');
-                if (label) label.textContent = 'Copied!';
+                if (label) label.textContent = copiedText;
                 setTimeout(function () {
                     b.classList.remove('copied');
-                    if (label) label.textContent = 'Click to copy code';
+                    if (label) label.textContent = defaultText;
                 }, 1500);
             };
             if (navigator.clipboard && navigator.clipboard.writeText) {

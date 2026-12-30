@@ -96,6 +96,15 @@ Content-Type: application/json
 | Authorized sources | 空 | 授权来源白名单（逗号分隔；空 = 不限） |
 | Expiry check interval | `60` 分钟 | 定时任务"Deal expiry check"巡检周期（自动过期） |
 
+## 5.01.0 功能
+
+- **实际折扣价**：每条优惠可填 Deal price（现价）与 Original price（原价）——卡片与详情页显示大号加粗现价 + 划线原价 + 绿色 "N% off" 标签（百分比自动按两价计算）；不填价格时回退到折扣标签展示
+- **列表页精简**：移除搜索框（每日少量优惠的场景不需要）
+- **自由大类**：类目改为自由文本（如 Cooling、Power Banks），后台输入框带已有大类联想（datalist），前台列表页按大类分组筛选——不再依赖商店商品分类
+- **访客国家限制（IP）**：后台可开关，默认开启且仅 **US、CA** 可见。国家判定读取 CDN 请求头（Cloudflare 的 `CF-IPCountry`，站点走 Cloudflare 代理时每个请求自动携带）；非允许国家访问时首页 Widget 不渲染、`/deals` 与 `/deal/*` 返回 404；可配置允许国家列表（留空=全球模式，为后续开放全球预留）、请求头名称、"无法判定国家时是否显示"开关。后台与提交 API 不受限制
+- **多语言**：前台全部固定文案（按钮、标签、提示）已资源化（en 默认 + es-MX 西语随插件安装，可在 后台 → Languages → Locale resources 中自定义/新增语言）；切换商店语言即切换文案。优惠内容本身仍为录入时的原文
+- **自定义跳转按钮文字**：每条优惠可单独设置购买按钮文字（如 `Go to Woot!`），留空用全局默认（`Get This Deal`）
+
 ## 说明与限制
 
 - 优惠页 URL：`/deals`、`/deals/category/{id}`、`/deal/{seo-slug}`、`/deal/{id}/buy`（优先级高于 `{SeName}` 通用路由）；SEO slug 在优惠首次保存时生成（日期=创建日期 UTC + 平台=amazon/来源 + 产品名），之后保持不变，产品改名不会破坏已收录 URL；旧数据首次读取时自动补齐（版本 5.00.5 迁移自动加列）

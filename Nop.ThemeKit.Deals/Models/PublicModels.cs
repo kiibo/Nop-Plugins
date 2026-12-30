@@ -11,6 +11,25 @@ public class DealCardModel
     public string ImageUrl { get; set; } = string.Empty;
 
     public string ShortDescription { get; set; } = string.Empty;
+
+    /// <summary>Numeric current price, 0 = not set (formatted in <see cref="PriceText"/>).</summary>
+    public decimal Price { get; set; }
+
+    /// <summary>Numeric original price, 0 = not set.</summary>
+    public decimal OriginalPrice { get; set; }
+
+    /// <summary>Formatted current price, e.g. "$9.99" (empty when no price).</summary>
+    public string PriceText { get; set; } = string.Empty;
+
+    /// <summary>Formatted original price, e.g. "$49.99" (empty when no original price).</summary>
+    public string OriginalPriceText { get; set; } = string.Empty;
+
+    /// <summary>Discount percent, e.g. 80 for "80% off" (0 = unknown).</summary>
+    public int DiscountPercent { get; set; }
+
+    /// <summary>Custom buy button label of the deal (e.g. "Go to Woot!").</summary>
+    public string BuyButtonText { get; set; } = string.Empty;
+
     public string DiscountLabel { get; set; } = string.Empty;
     public string CouponCode { get; set; } = string.Empty;
     public string CategoryName { get; set; } = string.Empty;
@@ -65,7 +84,11 @@ public class DealsPageModel
     public bool HasNextPage => (PageIndex + 1) * PageSize < TotalCount;
 
     public string? CategoryName { get; set; }
-    public bool IsFiltered => CategoryId > 0 || !string.IsNullOrWhiteSpace(Search);
+
+    /// <summary>Slug of the active free-form category (null = all deals).</summary>
+    public string? ActiveCategorySlug { get; set; }
+
+    public bool IsFiltered => CategoryId > 0 || !string.IsNullOrWhiteSpace(Search) || !string.IsNullOrWhiteSpace(ActiveCategorySlug);
 }
 
 public class DealCategoryModel
@@ -103,6 +126,13 @@ public class DealDetailsModel
     public string BuyUrl { get; set; } = string.Empty;
 
     public string BuyButtonText { get; set; } = "Get This Deal";
+
+    /// <summary>Numeric current price, 0 = not set.</summary>
+    public decimal Price { get; set; }
+    public decimal OriginalPrice { get; set; }
+    public string PriceText { get; set; } = string.Empty;
+    public string OriginalPriceText { get; set; } = string.Empty;
+    public int DiscountPercent { get; set; }
 
     public DateTime StartDate { get; set; }
     public DateTime ExpireDate { get; set; }

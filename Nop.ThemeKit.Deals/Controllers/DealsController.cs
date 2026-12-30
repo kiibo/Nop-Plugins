@@ -16,28 +16,41 @@ public class DealsController : BasePluginController
     protected readonly IDealService _dealService;
     protected readonly IDealPublisherService _publisherService;
     protected readonly IDealAnalyticsService _analyticsService;
+    protected readonly IDealGeoService _geoService;
 
     public DealsController(ISettingService settingService,
         IDealService dealService,
         IDealPublisherService publisherService,
-        IDealAnalyticsService analyticsService)
+        IDealAnalyticsService analyticsService,
+        IDealGeoService geoService)
     {
         _settingService = settingService;
         _dealService = dealService;
         _publisherService = publisherService;
         _analyticsService = analyticsService;
+        _geoService = geoService;
+    }
+
+    /// <summary>Master switch + visitor-country gate for every public deal page.</summary>
+    protected virtual async Task<bool> IsPublicAsync()
+    {
+        var settings = await _settingService.LoadSettingAsync<DealsSettings>();
+        if (!settings.Enabled)
+            return false;
+
+        return await _geoService.IsVisitorAllowedAsync(HttpContext);
     }
 
     /// <summary>Deal listing page (/deals and /deals/category/{categoryId}).</summary>
     [HttpGet]
-    public async Task<IActionResult> Index(int categoryId = 0, string? search = null, int pageIndex = 0)
+    public async Task<IActionResult> Index(int categoryId = 0, string? category = null, int pageIndex = 0)
     {
-        var settings = await _settingService.LoadSettingAsync<DealsSettings>();
-        if (!settings.Enabled)
+        if (!await IsPublicAsync())
             return NotFound();
 
-        var model = await _publisherService.BuildDealsPageModelAsync(categoryId, search,
-            pageIndex, settings.ListPageSize);
+        var settings = await _settingService.LoadSettingAsync<DealsSettings>();
+        var model = await _publisherService.BuildDealsPageModelAsync(categoryId, null,
+            pageIndex, settings.ListPageSize, category);
 
         return View("~/Plugins/ThemeKit.Deals/Views/DealsPage.cshtml", model);
     }
@@ -49,8 +62,7 @@ public class DealsController : BasePluginController
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
-        var settings = await _settingService.LoadSettingAsync<DealsSettings>();
-        if (!settings.Enabled)
+        if (!await IsPublicAsync())
             return NotFound();
 
         var model = await _publisherService.BuildDealDetailsModelAsync(id);
@@ -64,8 +76,7 @@ public class DealsController : BasePluginController
     [HttpGet]
     public async Task<IActionResult> DetailsBySlug(string seName)
     {
-        var settings = await _settingService.LoadSettingAsync<DealsSettings>();
-        if (!settings.Enabled)
+        if (!await IsPublicAsync())
             return NotFound();
 
         var deal = await _dealService.GetDealBySeNameAsync(seName);
@@ -92,6 +103,9 @@ public class DealsController : BasePluginController
     [HttpGet]
     public async Task<IActionResult> Buy(int id, string? campaign = null)
     {
+        if (!await IsPublicAsync())
+            return NotFound();
+
         var deal = await _dealService.GetDealByIdAsync(id);
         if (deal == null || deal.Status == (int)DealStatus.Rejected)
             return NotFound();

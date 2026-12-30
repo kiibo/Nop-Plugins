@@ -14,6 +14,18 @@ public class Deal : BaseEntity
     /// <summary>Product name shown on the generated deal page.</summary>
     public string ProductName { get; set; } = string.Empty;
 
+    /// <summary>Current (deal) price, 0 = not set.</summary>
+    public decimal Price { get; set; }
+
+    /// <summary>Original (list) price, 0 = not set. Shown struck through next to the price.</summary>
+    public decimal OriginalPrice { get; set; }
+
+    /// <summary>Free-form category name ("大类") used to group deals on the listing page. Empty = Uncategorized.</summary>
+    public string CategoryName { get; set; } = string.Empty;
+
+    /// <summary>Custom label of the outbound buy button (e.g. "Go to Woot!"); empty = the store default.</summary>
+    public string BuyButtonText { get; set; } = string.Empty;
+
     /// <summary>
     /// SEO slug of the generated deal page ("{yyyy-MM-dd}-{platform}-{product-name}",
     /// e.g. "2026-12-30-amazon-baseus-picogo-power-bank-5000mah"). Generated once when the

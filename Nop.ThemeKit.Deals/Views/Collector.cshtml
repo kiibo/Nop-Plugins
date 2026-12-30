@@ -36,7 +36,7 @@
                             <select asp-for="StatusId" asp-items="Model.Statuses" name="statusId" class="form-control"></select>
                         </div>
                         <div class="col-md-3">
-                            <select asp-for="CategoryId" asp-items="Model.Categories" name="categoryId" class="form-control"></select>
+                            <select asp-for="CategoryName" asp-items="Model.Categories" name="categoryName" class="form-control"></select>
                         </div>
                         <div class="col-md-2">
                             <select name="source" class="form-control">
@@ -129,7 +129,7 @@
                                asp-controller="DealsConfig" asp-action="Collector"
                                asp-route-search="@Model.Search"
                                asp-route-statusId="@Model.StatusId"
-                               asp-route-categoryId="@Model.CategoryId"
+                               asp-route-categoryName="@Model.CategoryName"
                                asp-route-source="@Model.Source"
                                asp-route-pageIndex="@(Model.PageIndex - 1)">&larr; Previous</a>
                         }
@@ -140,7 +140,7 @@
                                asp-controller="DealsConfig" asp-action="Collector"
                                asp-route-search="@Model.Search"
                                asp-route-statusId="@Model.StatusId"
-                               asp-route-categoryId="@Model.CategoryId"
+                               asp-route-categoryName="@Model.CategoryName"
                                asp-route-source="@Model.Source"
                                asp-route-pageIndex="@(Model.PageIndex + 1)">Next &rarr;</a>
                         }

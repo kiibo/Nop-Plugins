@@ -21,6 +21,9 @@ public class NopStartup : INopStartup
 
         //module 4 — Deal Analytics
         services.AddScoped<IDealAnalyticsService, DealAnalyticsService>();
+
+        //visitor country gate (Cloudflare CF-IPCountry)
+        services.AddScoped<IDealGeoService, DealGeoService>();
     }
 
     public void Configure(IApplicationBuilder application)

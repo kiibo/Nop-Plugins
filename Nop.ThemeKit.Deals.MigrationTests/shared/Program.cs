@@ -136,6 +136,10 @@ void AssertFullSchema(string db, string label)
     var cols = Columns(db, "TK_Deals_Deal");
     Check(cols.Contains("SeName"), $"{label}: SeName column present");
     Check(cols.Contains("ImageUrl"), $"{label}: ImageUrl column present");
+    Check(cols.Contains("Price"), $"{label}: Price column present");
+    Check(cols.Contains("OriginalPrice"), $"{label}: OriginalPrice column present");
+    Check(cols.Contains("CategoryName"), $"{label}: CategoryName column present");
+    Check(cols.Contains("BuyButtonText"), $"{label}: BuyButtonText column present");
     var idx = Indexes(db, "TK_Deals_Deal");
     Check(idx.Contains("IX_TK_Deals_Deal_SeName"), $"{label}: SeName index present");
     Check(idx.Contains("IX_TK_Deals_Deal_Asin"), $"{label}: Asin index present");
@@ -151,12 +155,14 @@ void AssertFullSchema(string db, string label)
     runner.Up(new SchemaMigration());
     runner.Up(new ImageUrlMigration());
     runner.Up(new SeNameMigration());
+    runner.Up(new DealFieldsMigration());
     AssertFullSchema(db, "S1 first run");
     try
     {
         runner.Up(new SchemaMigration());
         runner.Up(new ImageUrlMigration());
         runner.Up(new SeNameMigration());
+        runner.Up(new DealFieldsMigration());
         AssertFullSchema(db, "S1 rerun (idempotent)");
     }
     catch (Exception ex) { Check(false, $"S1 rerun threw: {ex.Message}"); }
@@ -185,12 +191,14 @@ void AssertFullSchema(string db, string label)
             Check(danglingAfterSchema.Count == 0, "S2 after SchemaMigration: no dangling index (SeName index skipped while the column is missing)");
             runner.Up(new ImageUrlMigration()); // NoMatter migrations run on install too
             runner.Up(new SeNameMigration());
+            runner.Up(new DealFieldsMigration());
             AssertFullSchema(db, "S2 install over old tables");
             try
             {
                 runner.Up(new SchemaMigration());
                 runner.Up(new ImageUrlMigration());
                 runner.Up(new SeNameMigration());
+                runner.Up(new DealFieldsMigration());
                 AssertFullSchema(db, "S2 rerun (idempotent)");
             }
             catch (Exception ex) { Check(false, $"S2 rerun threw: {ex.Message}"); }
@@ -217,6 +225,7 @@ if (mode != "old")
         runner.Up(new SchemaMigration());
         runner.Up(new ImageUrlMigration());
         runner.Up(new SeNameMigration());
+        runner.Up(new DealFieldsMigration());
         AssertFullSchema(db, "S2b install over 5.00.1 tables");
     }
     catch (Exception ex) { Check(false, $"S2b threw: {ex.Message}"); }
@@ -232,6 +241,7 @@ if (mode != "old")
     {
         runner.Up(new ImageUrlMigration());
         runner.Up(new SeNameMigration());
+        runner.Up(new DealFieldsMigration());
         AssertFullSchema(db, "S3 update path");
     }
     catch (Exception ex) { Check(false, $"S3 threw: {ex.Message}"); }

@@ -83,6 +83,10 @@ public class DealsConfigController : BasePluginController
             ApiToken = settings.ApiToken,
             AuthorizedSources = settings.AuthorizedSources,
             ExpiryCheckIntervalMinutes = settings.ExpiryCheckIntervalMinutes,
+            GeoRestrictionEnabled = settings.GeoRestrictionEnabled,
+            GeoAllowedCountries = settings.GeoAllowedCountries,
+            GeoCountryHeader = settings.GeoCountryHeader,
+            GeoAllowUnknown = settings.GeoAllowUnknown,
             HomePagePositions = BuildPositionList()
         };
 
@@ -121,6 +125,12 @@ public class DealsConfigController : BasePluginController
         settings.ApiToken = (model.ApiToken ?? string.Empty).Trim();
         settings.AuthorizedSources = DealFormatter.Sanitize(model.AuthorizedSources, 2000);
         settings.ExpiryCheckIntervalMinutes = Math.Max(5, Math.Min(1440, model.ExpiryCheckIntervalMinutes));
+        settings.GeoRestrictionEnabled = model.GeoRestrictionEnabled;
+        settings.GeoAllowedCountries = DealFormatter.Sanitize(model.GeoAllowedCountries, 200);
+        settings.GeoCountryHeader = DealFormatter.Sanitize(model.GeoCountryHeader, 100);
+        if (string.IsNullOrWhiteSpace(settings.GeoCountryHeader))
+            settings.GeoCountryHeader = "CF-IPCountry";
+        settings.GeoAllowUnknown = model.GeoAllowUnknown;
 
         await _settingService.SaveSettingAsync(settings);
 
@@ -141,14 +151,17 @@ public class DealsConfigController : BasePluginController
     #region Module 1 — Deal Collector
 
     [HttpGet]
-    public async Task<IActionResult> Collector(string? search = null, int statusId = -1, int categoryId = 0,
+    public async Task<IActionResult> Collector(string? search = null, int statusId = -1, string? categoryName = null,
         string? source = null, int pageIndex = 0)
     {
         await EnsureHintResourcesAsync();
 
         const int pageSize = 20;
-        var deals = await _dealService.SearchDealsAsync(search, statusId, categoryId, source, pageIndex, pageSize);
-        var total = await _dealService.CountDealsAsync(search, statusId, categoryId, source);
+        var deals = await _dealService.SearchDealsAsync(search, statusId, 0, source, 0, int.MaxValue);
+        if (!string.IsNullOrWhiteSpace(categoryName))
+            deals = deals.Where(d => string.Equals((d.CategoryName ?? string.Empty).Trim(), categoryName.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+        var total = deals.Count;
+        deals = deals.Skip(pageIndex * pageSize).Take(pageSize).ToList();
         var ids = deals.Select(d => d.Id).ToList();
         var views = await _analyticsService.GetPageViewsByDealAsync(ids);
         var clicks = await _analyticsService.GetPurchaseClicksByDealAsync(ids);
@@ -158,13 +171,13 @@ public class DealsConfigController : BasePluginController
         {
             Search = search,
             StatusId = statusId,
-            CategoryId = categoryId,
+            CategoryName = categoryName,
             Source = source,
             PageIndex = pageIndex,
             PageSize = pageSize,
             TotalCount = total,
             Statuses = BuildStatusList(),
-            Categories = await BuildCategoryListAsync(),
+            Categories = await BuildCategoryNameListAsync(),
             Sources = await _dealService.GetDistinctSourcesAsync(),
             ApiEnabled = settings.ApiEnabled,
             ApiConfigured = !string.IsNullOrWhiteSpace(settings.ApiToken)
@@ -178,7 +191,7 @@ public class DealsConfigController : BasePluginController
                 Asin = (deal.Asin ?? string.Empty).Trim().ToUpperInvariant(),
                 ProductName = DealFormatter.Sanitize(deal.ProductName, 400),
                 ImageUrl = DealFormatter.SafeImageUrl(deal.ImageUrl),
-                CategoryName = await GetCategoryNameAsync(deal.CategoryId),
+                CategoryName = string.IsNullOrWhiteSpace(deal.CategoryName) ? DealText.Uncategorized : deal.CategoryName.Trim(),
                 DiscountLabel = DealFormatter.DiscountLabel(deal),
                 Source = DealFormatter.Sanitize(deal.Source, 100),
                 Status = deal.Status,
@@ -232,7 +245,11 @@ public class DealsConfigController : BasePluginController
         deal.ProductName = DealFormatter.Sanitize(model.ProductName, 400);
         deal.ImageUrl = DealFormatter.Sanitize(model.ImageUrl, 1000);
         deal.Description = DealFormatter.Sanitize(model.Description, 4000);
-        deal.CategoryId = model.CategoryId > 0 ? model.CategoryId : 0;
+        deal.CategoryId = 0;
+        deal.CategoryName = DealFormatter.Sanitize(model.CategoryName, 100);
+        deal.Price = Math.Max(0, model.Price);
+        deal.OriginalPrice = Math.Max(0, model.OriginalPrice);
+        deal.BuyButtonText = DealFormatter.Sanitize(model.BuyButtonText, 100);
         deal.AmazonUrl = DealFormatter.Sanitize(model.AmazonUrl, 1000);
         deal.AffiliateUrl = DealFormatter.Sanitize(model.AffiliateUrl, 1000);
         deal.DiscountType = Enum.IsDefined(typeof(DealDiscountType), model.DiscountType)
@@ -328,7 +345,7 @@ public class DealsConfigController : BasePluginController
                     ProductName = DealFormatter.Sanitize(deal.ProductName, 400),
                     ImageUrl = DealFormatter.SafeImageUrl(deal.ImageUrl),
                     Description = DealFormatter.Sanitize(deal.Description, 4000),
-                    CategoryName = await GetCategoryNameAsync(deal.CategoryId),
+                    CategoryName = string.IsNullOrWhiteSpace(deal.CategoryName) ? DealText.Uncategorized : deal.CategoryName.Trim(),
                     AmazonUrl = (deal.AmazonUrl ?? string.Empty).Trim(),
                     AffiliateUrl = (deal.AffiliateUrl ?? string.Empty).Trim(),
                     DiscountLabel = DealFormatter.DiscountLabel(deal),
@@ -352,7 +369,7 @@ public class DealsConfigController : BasePluginController
                         RecordedOnUtc = p.RecordedOnUtc,
                         VerificationSource = p.VerificationSource
                     }).ToList(),
-                    Categories = await BuildCategoryListAsync()
+                    Categories = await BuildCategoryNameListAsync()
                 };
             }
         }
@@ -555,7 +572,10 @@ public class DealsConfigController : BasePluginController
         ProductName = deal.ProductName,
         ImageUrl = deal.ImageUrl,
         Description = deal.Description,
-        CategoryId = deal.CategoryId,
+        CategoryName = deal.CategoryName,
+        Price = deal.Price,
+        OriginalPrice = deal.OriginalPrice,
+        BuyButtonText = deal.BuyButtonText,
         AmazonUrl = deal.AmazonUrl,
         AffiliateUrl = deal.AffiliateUrl,
         DiscountType = deal.DiscountType,
@@ -570,7 +590,7 @@ public class DealsConfigController : BasePluginController
 
     protected virtual async Task FillDealSelectListsAsync(DealModel model)
     {
-        model.Categories = await BuildCategoryListAsync();
+        model.CategorySuggestions = (await _dealService.GetDistinctCategoryNamesAsync()).ToList();
         model.DiscountTypes = Enum.GetValues<DealDiscountType>()
             .Select(t => new SelectListItem
             {
@@ -582,21 +602,15 @@ public class DealsConfigController : BasePluginController
         model.Statuses = BuildStatusList();
     }
 
-    protected virtual async Task<IList<SelectListItem>> BuildCategoryListAsync()
+    protected virtual async Task<IList<SelectListItem>> BuildCategoryNameListAsync()
     {
         var items = new List<SelectListItem>
         {
-            new() { Value = "0", Text = "— Uncategorized —" }
+            new() { Value = "", Text = "All categories" }
         };
 
-        foreach (var category in await _categoryService.GetAllCategoriesAsync())
-        {
-            items.Add(new SelectListItem
-            {
-                Value = category.Id.ToString(),
-                Text = category.Name
-            });
-        }
+        foreach (var name in await _dealService.GetDistinctCategoryNamesAsync())
+            items.Add(new SelectListItem { Value = name, Text = name });
 
         return items;
     }
@@ -626,15 +640,6 @@ public class DealsConfigController : BasePluginController
         new() { Value = "3", Text = "Before the products block" },
         new() { Value = "4", Text = "Bottom of the home page" }
     };
-
-    protected virtual async Task<string> GetCategoryNameAsync(int categoryId)
-    {
-        if (categoryId <= 0)
-            return "Uncategorized";
-
-        var category = await _categoryService.GetCategoryByIdAsync(categoryId);
-        return category?.Name ?? "Uncategorized";
-    }
 
     /// <summary>
     /// nop-native label + hint resources (the ? tooltip on admin labels).
@@ -683,6 +688,22 @@ public class DealsConfigController : BasePluginController
             ["Plugins.ThemeKit.Deals.Deal.Description"] = "Description",
             ["Plugins.ThemeKit.Deals.Deal.Description.Hint"] = "English deal description. HTML is stripped automatically.",
             ["Plugins.ThemeKit.Deals.Deal.Category"] = "Category",
+            ["Plugins.ThemeKit.Deals.Deal.CategoryName"] = "Category (大类)",
+            ["Plugins.ThemeKit.Deals.Deal.CategoryName.Hint"] = "Free-form category name used to group deals on the listing page, e.g. Cooling or Power Banks. Leave empty for Uncategorized.",
+            ["Plugins.ThemeKit.Deals.Deal.Price"] = "Deal price",
+            ["Plugins.ThemeKit.Deals.Deal.Price.Hint"] = "Current price of the deal in USD, e.g. 9.99. Shown large and bold on the card and the deal page. 0 = not shown.",
+            ["Plugins.ThemeKit.Deals.Deal.OriginalPrice"] = "Original price",
+            ["Plugins.ThemeKit.Deals.Deal.OriginalPrice.Hint"] = "Original (list) price in USD, e.g. 49.99 — shown struck through next to the deal price, and the discount percent is calculated from both prices. 0 = not shown.",
+            ["Plugins.ThemeKit.Deals.Deal.BuyButtonText"] = "Buy button text",
+            ["Plugins.ThemeKit.Deals.Deal.BuyButtonText.Hint"] = "Custom label of the outbound button on this deal page, e.g. 'Go to Woot!'. Leave empty to use the store default ('Get This Deal').",
+            ["Plugins.ThemeKit.Deals.GeoRestrictionEnabled"] = "Country restriction",
+            ["Plugins.ThemeKit.Deals.GeoRestrictionEnabled.Hint"] = "When enabled, the home page deals widget and the public deal pages are only shown to visitors from the allowed countries below.",
+            ["Plugins.ThemeKit.Deals.GeoAllowedCountries"] = "Allowed countries",
+            ["Plugins.ThemeKit.Deals.GeoAllowedCountries.Hint"] = "Comma separated ISO country codes, e.g. US,CA. Leave empty to show the deals worldwide (future global mode).",
+            ["Plugins.ThemeKit.Deals.GeoCountryHeader"] = "Country header",
+            ["Plugins.ThemeKit.Deals.GeoCountryHeader.Hint"] = "Request header carrying the visitor country. Cloudflare sets CF-IPCountry on every proxied request — keep the default when the site runs behind Cloudflare.",
+            ["Plugins.ThemeKit.Deals.GeoAllowUnknown"] = "Allow unknown countries",
+            ["Plugins.ThemeKit.Deals.GeoAllowUnknown.Hint"] = "Show the deals when the visitor country cannot be determined (no header). Off = unknown visitors do not see the deals.",
             ["Plugins.ThemeKit.Deals.Deal.Category.Hint"] = "Store category used to group the deal on the listing page.",
             ["Plugins.ThemeKit.Deals.Deal.AmazonUrl"] = "Amazon URL",
             ["Plugins.ThemeKit.Deals.Deal.AmazonUrl.Hint"] = "Plain Amazon product URL (should contain the ASIN, e.g. https://www.amazon.com/dp/B01N5G5RNX).",

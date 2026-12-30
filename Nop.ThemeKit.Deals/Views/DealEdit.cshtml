@@ -61,9 +61,30 @@
                     </div>
 
                     <div class="form-group row">
-                        <div class="col-md-3"><nop-label asp-for="CategoryId" asp-display-hint="true" /></div>
+                        <div class="col-md-3"><nop-label asp-for="CategoryName" asp-display-hint="true" /></div>
                         <div class="col-md-9">
-                            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-control" style="max-width:320px"></select>
+                            <input asp-for="CategoryName" class="form-control" style="max-width:320px" list="tk-category-list"
+                                   placeholder="e.g. Cooling" />
+                            <datalist id="tk-category-list">
+                                @foreach (var name in Model.CategorySuggestions)
+                                {
+                                    <option value="@name"></option>
+                                }
+                            </datalist>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="Price" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <input asp-for="Price" class="form-control" style="max-width:160px" placeholder="9.99" />
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="OriginalPrice" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <input asp-for="OriginalPrice" class="form-control" style="max-width:160px" placeholder="49.99" />
                         </div>
                     </div>
 
@@ -100,6 +121,13 @@
                     <div class="form-group row">
                         <div class="col-md-3"><nop-label asp-for="CouponCode" asp-display-hint="true" /></div>
                         <div class="col-md-9"><input asp-for="CouponCode" class="form-control" style="max-width:260px" /></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-md-3"><nop-label asp-for="BuyButtonText" asp-display-hint="true" /></div>
+                        <div class="col-md-9">
+                            <input asp-for="BuyButtonText" class="form-control" style="max-width:320px" placeholder="Get This Deal / Go to Woot!" />
+                        </div>
                     </div>
 
                     <div class="form-group row">

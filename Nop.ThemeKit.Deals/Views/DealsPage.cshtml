@@ -1,9 +1,10 @@
 @model DealsPageModel
+@using Nop.Plugin.ThemeKit.Deals.Services
 
 @{
     Layout = "_ColumnsOne";
 
-    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.00.8");
+    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.01.0");
     NopHtml.AddTitleParts(Model.MetaTitle);
     NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
     NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
@@ -19,21 +20,14 @@
         }
     </div>
 
-    <div class="tk-deals-toolbar">
-        <form asp-controller="Deals" asp-action="Index" method="get" class="tk-deals-search">
-            <input type="hidden" name="categoryId" value="@Model.CategoryId" />
-            <input type="text" name="search" value="@Model.Search" class="tk-deals-search-input"
-                   placeholder="Search deals, ASINs or coupon codes" />
-            <button type="submit" class="tk-deals-search-btn">Search</button>
-        </form>
-    </div>
-
     <div class="tk-deals-categories">
-        <a class="tk-deals-cat @(Model.CategoryId == 0 ? "active" : null)"
-           asp-controller="Deals" asp-action="Index">All deals</a>
+        <a class="tk-deals-cat @(string.IsNullOrEmpty(Model.ActiveCategorySlug) ? "active" : null)"
+           asp-controller="Deals" asp-action="Index">@DealText.AllDeals</a>
         @foreach (var category in Model.Categories)
         {
-            <a class="tk-deals-cat @(Model.CategoryId == category.CategoryId ? "active" : null)"
+            var isActive = Model.ActiveCategorySlug != null
+                && string.Equals(DealFormatter.Slugify(category.Name, 60), Model.ActiveCategorySlug, StringComparison.OrdinalIgnoreCase);
+            <a class="tk-deals-cat @(isActive ? "active" : null)"
                href="@category.Url">
                 @category.Name <span class="tk-deals-cat-count">@category.DealCount</span>
             </a>
@@ -42,16 +36,16 @@
 
     @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
     {
-        <h2 class="tk-deals-cath2">@Model.CategoryName deals</h2>
+        <h2 class="tk-deals-cath2">@Model.CategoryName</h2>
     }
 
     @if (Model.Deals.Count == 0)
     {
         <div class="tk-deals-empty">
-            <p>@(Model.IsFiltered ? "No deals match your filter." : "No live deals right now — please check back soon.")</p>
+            <p>@(Model.IsFiltered ? DealText.NoDealsMatch : DealText.NoLiveDeals)</p>
             @if (Model.IsFiltered)
             {
-                <a asp-controller="Deals" asp-action="Index">Show all deals</a>
+                <a asp-controller="Deals" asp-action="Index">@DealText.ShowAllDeals</a>
             }
         </div>
     }
@@ -61,9 +55,17 @@
             @foreach (var deal in Model.Deals)
             {
                 var isPercent = deal.DiscountBadge.StartsWith("-");
+                var hasPrice = !string.IsNullOrEmpty(deal.PriceText);
                 <article class="tk-deal-card">
                     <a class="tk-deal-media" href="@deal.PageUrl" aria-label="@deal.ProductName">
-                        <span class="tk-deal-badge@(isPercent ? " is-percent" : "")">@deal.DiscountBadge</span>
+                        @if (!hasPrice)
+                        {
+                            <span class="tk-deal-badge@(isPercent ? " is-percent" : "")">@deal.DiscountBadge</span>
+                        }
+                        else if (deal.DiscountPercent > 0)
+                        {
+                            <span class="tk-deal-badge is-percent">@(deal.DiscountPercent)% off</span>
+                        }
                         <span class="tk-deal-media-inner">
                             @if (!string.IsNullOrWhiteSpace(deal.ImageUrl))
                             {
@@ -77,7 +79,19 @@
                     </a>
                     <div class="tk-deal-body">
                         <div class="tk-deal-priceline">
-                            @if (isPercent)
+                            @if (hasPrice)
+                            {
+                                <span class="tk-deal-price">@deal.PriceText</span>
+                                if (!string.IsNullOrEmpty(deal.OriginalPriceText))
+                                {
+                                    <span class="tk-deal-oldprice">@deal.OriginalPriceText</span>
+                                }
+                                if (deal.DiscountPercent > 0)
+                                {
+                                    <span class="tk-deal-off">@(deal.DiscountPercent)% off</span>
+                                }
+                            }
+                            else if (isPercent)
                             {
                                 <span class="tk-deal-price">@deal.DiscountBadge</span>
                                 <span class="tk-deal-off">@deal.DiscountLabel</span>
@@ -93,12 +107,12 @@
                         <div class="tk-deal-posted">@deal.ExpireLabel</div>
                         @if (!string.IsNullOrWhiteSpace(deal.CouponCode))
                         {
-                            <button type="button" class="tk-copy-btn" data-code="@deal.CouponCode">
-                                <span class="tk-copy-label">Click to copy code</span>
+                            <button type="button" class="tk-copy-btn" data-code="@deal.CouponCode" data-copied-text="@DealText.Copied" data-default-text="@DealText.ClickToCopyCode">
+                                <span class="tk-copy-label">@DealText.ClickToCopyCode</span>
                                 <span class="tk-copy-code">@deal.CouponCode</span>
                             </button>
                         }
-                        <a class="tk-deal-buy" href="@deal.BuyUrl" rel="nofollow sponsored noopener" target="_blank">Get this deal</a>
+                        <a class="tk-deal-buy" href="@deal.BuyUrl" rel="nofollow sponsored noopener" target="_blank">@deal.BuyButtonText</a>
                     </div>
                 </article>
             }
@@ -111,18 +125,16 @@
                 {
                     <a class="tk-deals-pager-link"
                        asp-controller="Deals" asp-action="Index"
-                       asp-route-categoryId="@Model.CategoryId"
-                       asp-route-search="@Model.Search"
-                       asp-route-pageIndex="@(Model.PageIndex - 1)">&larr; Previous</a>
+                       asp-route-category="@Model.CategoryName"
+                       asp-route-pageIndex="@(Model.PageIndex - 1)">&larr; @DealText.Previous</a>
                 }
-                <span class="tk-deals-pager-info">Page @(Model.PageIndex + 1)</span>
+                <span class="tk-deals-pager-info">@DealText.Page @(Model.PageIndex + 1)</span>
                 @if (Model.HasNextPage)
                 {
                     <a class="tk-deals-pager-link"
                        asp-controller="Deals" asp-action="Index"
-                       asp-route-categoryId="@Model.CategoryId"
-                       asp-route-search="@Model.Search"
-                       asp-route-pageIndex="@(Model.PageIndex + 1)">Next &rarr;</a>
+                       asp-route-category="@Model.CategoryName"
+                       asp-route-pageIndex="@(Model.PageIndex + 1)">@DealText.Next &rarr;</a>
                 }
             </div>
         }
@@ -137,12 +149,14 @@
             if (!b) return;
             var code = b.getAttribute('data-code') || '';
             var label = b.querySelector('.tk-copy-label');
+            var copiedText = b.getAttribute('data-copied-text') || 'Copied!';
+            var defaultText = b.getAttribute('data-default-text') || 'Click to copy code';
             var done = function () {
                 b.classList.add('copied');
-                if (label) label.textContent = 'Copied!';
+                if (label) label.textContent = copiedText;
                 setTimeout(function () {
                     b.classList.remove('copied');
-                    if (label) label.textContent = 'Click to copy code';
+                    if (label) label.textContent = defaultText;
                 }, 1500);
             };
             if (navigator.clipboard && navigator.clipboard.writeText) {

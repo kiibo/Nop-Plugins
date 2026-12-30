@@ -64,6 +64,10 @@ public class DealsPlugin : BasePlugin, IWidgetPlugin
 
         await Controllers.DealsConfigController.EnsureHintResourcesAsync(_localizationService);
 
+        //storefront texts (English + Spanish defaults; merchants can customize them)
+        var languageService = Nop.Core.Infrastructure.EngineContext.Current.Resolve<Nop.Services.Localization.ILanguageService>();
+        await Services.DealPublicResources.InstallAsync(_localizationService, languageService);
+
         if (!_widgetSettings.ActiveWidgetSystemNames.Contains(DealsDefaults.SystemName))
         {
             _widgetSettings.ActiveWidgetSystemNames.Add(DealsDefaults.SystemName);

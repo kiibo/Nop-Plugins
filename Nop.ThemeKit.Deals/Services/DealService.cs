@@ -301,4 +301,15 @@ public class DealService : IDealService
             .Distinct()
             .OrderBy(s => s)
             .ToListAsync();
+
+    public virtual async Task<IList<string>> GetDistinctCategoryNamesAsync() =>
+        (await _dealRepository.Table
+            .Select(d => d.CategoryName)
+            .Distinct()
+            .ToListAsync())
+            .Where(n => !string.IsNullOrWhiteSpace(n))
+            .Select(n => n.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+            .ToList();
 }

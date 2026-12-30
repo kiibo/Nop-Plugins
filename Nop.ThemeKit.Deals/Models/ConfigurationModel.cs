@@ -30,6 +30,18 @@ public class ConfigurationModel
     [NopResourceDisplayName("Plugins.ThemeKit.Deals.BuyButtonText")]
     public string? BuyButtonText { get; set; }
 
+    [NopResourceDisplayName("Plugins.ThemeKit.Deals.GeoRestrictionEnabled")]
+    public bool GeoRestrictionEnabled { get; set; }
+
+    [NopResourceDisplayName("Plugins.ThemeKit.Deals.GeoAllowedCountries")]
+    public string? GeoAllowedCountries { get; set; }
+
+    [NopResourceDisplayName("Plugins.ThemeKit.Deals.GeoCountryHeader")]
+    public string? GeoCountryHeader { get; set; }
+
+    [NopResourceDisplayName("Plugins.ThemeKit.Deals.GeoAllowUnknown")]
+    public bool GeoAllowUnknown { get; set; }
+
     [NopResourceDisplayName("Plugins.ThemeKit.Deals.ShowCouponCode")]
     public bool ShowCouponCode { get; set; } = true;
 
