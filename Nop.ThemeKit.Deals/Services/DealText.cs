@@ -70,6 +70,10 @@ public static class DealText
     public static string CopyLink => T("Plugins.ThemeKit.Deals.Public.CopyLink", "Copy link");
     public static string Facebook => T("Plugins.ThemeKit.Deals.Public.Facebook", "Facebook");
 
+    //listing / widget heading (localized, falls back to the configured value)
+    public static string Heading(string fallback) => T("Plugins.ThemeKit.Deals.Public.Heading", fallback);
+    public static string SubHeading(string fallback) => T("Plugins.ThemeKit.Deals.Public.SubHeading", fallback);
+
     //amazon associates disclosure
     public static string AffiliateDisclaimer => T("Plugins.ThemeKit.Deals.Public.AffiliateDisclaimer",
         "As an Amazon Associate, we earn from qualifying purchases. This site is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com. Prices and availability are subject to change — see Amazon for the current price.");

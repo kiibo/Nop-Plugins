@@ -95,6 +95,23 @@ public class DealsConfigController : BasePluginController
             HomePagePositions = BuildPositionList()
         };
 
+        //per-language heading / subtitle (resource value, falling back to the configured default)
+        var languages = await _languageService.GetAllLanguagesAsync(false);
+        foreach (var language in languages)
+        {
+            var heading = await _localizationService.GetResourceAsync("Plugins.ThemeKit.Deals.Public.Heading",
+                language.Id, logIfNotFound: false, defaultValue: string.Empty, returnEmptyIfNotFound: true);
+            var subHeading = await _localizationService.GetResourceAsync("Plugins.ThemeKit.Deals.Public.SubHeading",
+                language.Id, logIfNotFound: false, defaultValue: string.Empty, returnEmptyIfNotFound: true);
+            model.HeadingLocales.Add(new HeadingLocaleModel
+            {
+                LanguageId = language.Id,
+                LanguageName = language.Name,
+                Heading = string.IsNullOrWhiteSpace(heading) ? settings.WidgetTitle : heading,
+                SubHeading = string.IsNullOrWhiteSpace(subHeading) ? settings.WidgetSubtitle : subHeading
+            });
+        }
+
         model.TotalDeals = await _dealService.GetTotalCountAsync();
         model.ActiveDeals = await _dealService.GetCountByStatusAsync(DealStatus.Active);
         model.PendingDeals = await _dealService.GetCountByStatusAsync(DealStatus.Pending);
@@ -140,6 +157,22 @@ public class DealsConfigController : BasePluginController
         settings.AffiliateDisclaimerText = DealFormatter.Sanitize(model.AffiliateDisclaimerText, 1000);
 
         await _settingService.SaveSettingAsync(settings);
+
+        //per-language heading / subtitle saved as locale resources
+        if (model.HeadingLocales != null)
+        {
+            foreach (var row in model.HeadingLocales.Where(l => l.LanguageId > 0))
+            {
+                var heading = DealFormatter.Sanitize(row.Heading, 200);
+                var subHeading = DealFormatter.Sanitize(row.SubHeading, 300);
+                if (!string.IsNullOrWhiteSpace(heading))
+                    await _localizationService.AddOrUpdateLocaleResourceAsync(
+                        new Dictionary<string, string> { ["Plugins.ThemeKit.Deals.Public.Heading"] = heading }, row.LanguageId);
+                if (!string.IsNullOrWhiteSpace(subHeading))
+                    await _localizationService.AddOrUpdateLocaleResourceAsync(
+                        new Dictionary<string, string> { ["Plugins.ThemeKit.Deals.Public.SubHeading"] = subHeading }, row.LanguageId);
+            }
+        }
 
         //keep the scheduled expiry task in sync with the interval
         var task = await _scheduleTaskService.GetTaskByTypeAsync(DealsDefaults.ExpiryTaskType);
@@ -735,6 +768,8 @@ public class DealsConfigController : BasePluginController
             ["Plugins.ThemeKit.Deals.GeoCountryHeader.Hint"] = "Request header carrying the visitor country. Cloudflare sets CF-IPCountry on every proxied request — keep the default when the site runs behind Cloudflare.",
             ["Plugins.ThemeKit.Deals.GeoAllowUnknown"] = "Allow unknown countries",
             ["Plugins.ThemeKit.Deals.ShowAffiliateDisclaimer"] = "Amazon Associates disclosure",
+            ["Plugins.ThemeKit.Deals.HeadingLocales"] = "Heading translations",
+            ["Plugins.ThemeKit.Deals.HeadingLocales.Hint"] = "Heading and subtitle of the widget and the /deals page per language. The store shows the value matching the visitor's language; the fields above are the fallback when a language has no value.",
             ["Plugins.ThemeKit.Deals.ShowAffiliateDisclaimer.Hint"] = "Show the Amazon Associates disclosure on the deal pages and the home page widget. Required by the Amazon Associates Operating Agreement on pages with affiliate links.",
             ["Plugins.ThemeKit.Deals.AffiliateDisclaimerText"] = "Disclosure text",
             ["Plugins.ThemeKit.Deals.AffiliateDisclaimerText.Hint"] = "Custom disclosure wording. Leave empty to use the localized default: As an Amazon Associate, we earn from qualifying purchases. This site is a participant in the Amazon Services LLC Associates Program...",

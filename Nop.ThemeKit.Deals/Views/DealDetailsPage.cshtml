@@ -4,7 +4,7 @@
 @{
     Layout = "_ColumnsOne";
 
-    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.01.0");
+    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.02.4");
     NopHtml.AddTitleParts(Model.MetaTitle);
     NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
     NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
@@ -222,6 +222,10 @@
                     </table>
                 </div>
             }
+            @if (!string.IsNullOrWhiteSpace(Model.AffiliateDisclaimer))
+            {
+                <p class="tk-affiliate-disclaimer tk-affiliate-disclaimer--incard">@Model.AffiliateDisclaimer</p>
+            }
         </article>
 
         @if (Model.RelatedDeals.Count > 0)
@@ -270,11 +274,6 @@
             </aside>
         }
     </div>
-
-    @if (!string.IsNullOrWhiteSpace(Model.AffiliateDisclaimer))
-    {
-        <p class="tk-affiliate-disclaimer">@Model.AffiliateDisclaimer</p>
-    }
 
     @* mobile sticky action rail (appears once the in-page buy button is scrolled out of view) *@
     <div class="tk-sticky-rail" hidden>

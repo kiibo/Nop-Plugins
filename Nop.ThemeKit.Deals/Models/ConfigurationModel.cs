@@ -48,6 +48,9 @@ public class ConfigurationModel
     [NopResourceDisplayName("Plugins.ThemeKit.Deals.AffiliateDisclaimerText")]
     public string? AffiliateDisclaimerText { get; set; }
 
+    /// <summary>Per-language heading / subtitle of the widget and listing page.</summary>
+    public IList<HeadingLocaleModel> HeadingLocales { get; set; } = new List<HeadingLocaleModel>();
+
     [NopResourceDisplayName("Plugins.ThemeKit.Deals.ShowCouponCode")]
     public bool ShowCouponCode { get; set; } = true;
 
@@ -71,4 +74,13 @@ public class ConfigurationModel
     public int PendingDeals { get; set; }
     public int ExpiredDeals { get; set; }
     public int RejectedDeals { get; set; }
+}
+
+/// <summary>Localized frontend heading / subtitle for one language.</summary>
+public class HeadingLocaleModel
+{
+    public int LanguageId { get; set; }
+    public string LanguageName { get; set; } = string.Empty;
+    public string? Heading { get; set; }
+    public string? SubHeading { get; set; }
 }

@@ -66,14 +66,21 @@ public static class DealPublicResources
     };
 
     /// <summary>Installs the resources for all active languages (es* cultures get the Spanish values, everything else English).</summary>
-    public static async Task InstallAsync(ILocalizationService localizationService, ILanguageService languageService)
+    public static async Task InstallAsync(ILocalizationService localizationService, ILanguageService languageService,
+        string? heading = null, string? subHeading = null)
     {
+        var all = new Dictionary<string, (string En, string EsMx)>(Resources);
+        if (!string.IsNullOrWhiteSpace(heading))
+            all["Plugins.ThemeKit.Deals.Public.Heading"] = (heading, heading);
+        if (!string.IsNullOrWhiteSpace(subHeading))
+            all["Plugins.ThemeKit.Deals.Public.SubHeading"] = (subHeading, subHeading);
+
         var languages = await languageService.GetAllLanguagesAsync(false);
         foreach (var language in languages)
         {
             var culture = (language.LanguageCulture ?? string.Empty).ToLowerInvariant();
             var isSpanish = culture.StartsWith("es");
-            foreach (var (key, values) in Resources)
+            foreach (var (key, values) in all)
             {
                 var value = isSpanish ? values.EsMx : values.En;
 

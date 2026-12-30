@@ -130,6 +130,10 @@ public class DealPublisherService : IDealPublisherService
 
     public virtual async Task<DealsWidgetModel> BuildWidgetModelAsync(string heading, string subHeading, int count)
     {
+        //localized heading / subtitle (fall back to the configured values)
+        heading = DealText.Heading(heading);
+        subHeading = DealText.SubHeading(subHeading);
+
         var deals = await _dealService.GetVisibleDealsAsync(count > 0 ? count : 6);
         var languageId = await CurrentLanguageIdAsync();
         var locales = await _dealService.GetDealLocalesByDealIdsAsync(deals.Select(d => d.Id).ToList());
@@ -147,6 +151,8 @@ public class DealPublisherService : IDealPublisherService
     public virtual async Task<DealsPageModel> BuildDealsPageModelAsync(int categoryId, string? search, int pageIndex, int pageSize, string? categoryName = null)
     {
         var settings = await _settingService.LoadSettingAsync<DealsSettings>();
+        var heading = DealText.Heading(settings.WidgetTitle);
+        var subHeading = DealText.SubHeading(settings.WidgetSubtitle);
 
         //category navigation with live counts — grouped by the free-form CategoryName ("大类")
         var allVisible = await _dealService.GetVisibleDealsAsync();
@@ -188,11 +194,11 @@ public class DealPublisherService : IDealPublisherService
         var locales = await _dealService.GetDealLocalesByDealIdsAsync(paged.Select(d => d.Id).ToList());
 
         //SEO
-        var title = $"{settings.WidgetTitle} - {settings.WidgetSubtitle}";
+        var title = $"{heading} - {subHeading}";
         if (activeCategory != null)
-            title = $"{activeCategory.Name} Deals - {settings.WidgetTitle}";
+            title = $"{activeCategory.Name} Deals - {heading}";
 
-        var metaDescription = $"{settings.WidgetTitle}: {settings.WidgetSubtitle}. "
+        var metaDescription = $"{heading}: {subHeading}. "
             + $"{list.Count} live deals with coupons, discounts and smarter buying ideas — updated regularly.";
 
         return new DealsPageModel
@@ -201,8 +207,8 @@ public class DealPublisherService : IDealPublisherService
             MetaDescription = Truncate(metaDescription, 160),
             MetaKeywords = "deals, discounts, coupons, savings, amazon deals, smart buying",
             CanonicalUrl = activeCategory != null ? activeCategory.Url : GetListUrl(),
-            Heading = settings.WidgetTitle,
-            SubHeading = settings.WidgetSubtitle,
+            Heading = heading,
+            SubHeading = subHeading,
             Search = null,
             CategoryId = categoryId,
             CategoryName = activeCategory?.Name,

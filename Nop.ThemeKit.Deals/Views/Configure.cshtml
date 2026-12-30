@@ -53,6 +53,33 @@
                         <div class="col-md-3"><nop-label asp-for="WidgetSubtitle" asp-display-hint="true" /></div>
                         <div class="col-md-9"><input asp-for="WidgetSubtitle" class="form-control" style="max-width:640px" /></div>
                     </div>
+
+                    @if (Model.HeadingLocales.Count > 0)
+                    {
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="HeadingLocales" asp-display-hint="true" /></div>
+                            <div class="col-md-9">
+                                @for (var i = 0; i < Model.HeadingLocales.Count; i++)
+                                {
+                                    <div class="card mb-2">
+                                        <div class="card-header py-1"><strong>@Model.HeadingLocales[i].LanguageName</strong></div>
+                                        <div class="card-body py-2">
+                                            <input type="hidden" asp-for="HeadingLocales[i].LanguageId" />
+                                            <input type="hidden" asp-for="HeadingLocales[i].LanguageName" />
+                                            <div class="mb-2">
+                                                <label class="form-label small mb-1">Heading</label>
+                                                <input asp-for="HeadingLocales[i].Heading" class="form-control form-control-sm" />
+                                            </div>
+                                            <div>
+                                                <label class="form-label small mb-1">Subtitle</label>
+                                                <input asp-for="HeadingLocales[i].SubHeading" class="form-control form-control-sm" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
                     <div class="form-group row">
                         <div class="col-md-3"><nop-label asp-for="BuyButtonText" asp-display-hint="true" /></div>
                         <div class="col-md-9"><input asp-for="BuyButtonText" class="form-control" style="max-width:320px" /></div>

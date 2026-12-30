@@ -104,6 +104,7 @@ Content-Type: application/json
 - **访客国家限制（IP）**：后台可开关，默认开启且仅 **US、CA** 可见。国家判定读取 CDN 请求头（Cloudflare 的 `CF-IPCountry`，站点走 Cloudflare 代理时每个请求自动携带）；非允许国家访问时首页 Widget 不渲染、`/deals` 与 `/deal/*` 返回 404；可配置允许国家列表（留空=全球模式，为后续开放全球预留）、请求头名称、"无法判定国家时是否显示"开关。后台与提交 API 不受限制
 - **多语言**：前台全部固定文案（按钮、标签、提示）已资源化（en 默认 + es-MX 西语随插件安装，可在 后台 → Languages → Locale resources 中自定义/新增语言）；切换商店语言即切换文案。优惠内容本身仍为录入时的原文
 - **自定义跳转按钮文字**：每条优惠可单独设置购买按钮文字（如 `Go to Woot!`），留空用全局默认（`Get This Deal`）
+- **标题/副标题多语言**：Widget 与 /deals 页的 Heading/Subtitle 按访客语言显示（资源 `Plugins.ThemeKit.Deals.Public.Heading` / `.SubHeading`，缺省回退配置值）；后台配置页可为每种语言分别编辑
 - **Amazon 联盟披露**：详情页、列表页与首页 Widget 底部显示联盟声明（"As an Amazon Associate, we earn from qualifying purchases..." + 价格以 Amazon 为准提示）——满足 Amazon Associates 运营协议对含联盟链接页面的披露要求；后台可开关、可自定义文案，默认文案已本地化（en/es-MX）
 - **分享**：列表卡片右上角分享图标、详情页 Share 按钮，点击弹出 "Share deal" 弹窗——Copy link（一键复制链接）+ Facebook 分享，文案随语言本地化
 - **优惠内容多语言**：后台录入页可为每条优惠按语言填写翻译（产品名 / 描述 / 购买按钮文字）；前台按访客当前语言显示对应翻译，未填写的项自动回退基础值；翻译存独立表 `TK_Deals_DealLocale`（NoMatter 迁移自动建表）
@@ -144,5 +145,7 @@ Content-Type: application/json
 1. **加列的迁移必须用默认的 `MigrationProcessType.NoMatter`**（不写第三个参数即可）——安装和更新时都会真实执行，且内部用 `Column(...).Exists()` / `Index(...).Exists()` 守卫保证幂等；
 2. **安装迁移里对新列建索引前必须先检查列存在**：`if (Schema.Table(t).Column(nameof(Entity.NewCol)).Exists()) CreateDealIndex(...)`；
 3. 发布前用真实数据库验证四条路径：全新安装、旧结构表重装（卸载保留表的场景）、纯升级、重复执行幂等。
+
+**每次发版检查清单**：所有视图中的 `styles.css?v=x.y.z` 必须与 plugin.json 的版本号一致——5.02.3 发布时忘记递增 `?v=`（停留在 5.01.0），CDN 继续投喂旧 CSS，新增样式全部丢失。发布前 `grep -rn "styles.css?v=" Views/` 自查。
 
 **另一个真实教训（CDN 缓存投毒）**：5.00.6 发布前，开发时用最终 URL `styles.css?v=5.00.6` 探测过生产环境（当时源站还是旧文件），CDN 把**旧内容**以这个 URL 缓存了下来；用户安装新版后新视图恰好引用 `?v=5.00.6` → 所有访客拿到被污染的旧 CSS，新 UI 完全无样式。规则：**新版本的 `?v=` 值在新版本部署完成前，绝不能以最终形式请求生产环境**（探测时用随机参数如 `?v=5.00.8&probe=123`）；若已污染，只能换新的 `?v=` 值重新发版。

@@ -2,7 +2,7 @@
 @using Nop.Plugin.ThemeKit.Deals.Services
 
 @{
-    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.01.0");
+    NopHtml.AddCssFileParts("~/Plugins/ThemeKit.Deals/Content/css/styles.css?v=5.02.4");
 }
 
 @* Discover Better Deals — home page widget (placement follows the display position setting) *@
@@ -91,7 +91,9 @@
 
     @if (!string.IsNullOrWhiteSpace(Model.AffiliateDisclaimer))
     {
-        <p class="tk-affiliate-disclaimer">@Model.AffiliateDisclaimer</p>
+        <div class="tk-deals-footer">
+            <p class="tk-affiliate-disclaimer">@Model.AffiliateDisclaimer</p>
+        </div>
     }
 </div>
 
